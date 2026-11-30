@@ -166,7 +166,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();$('err').textContent='';
 let SITEPW='';
 async function boot(){
  const d0=await fetch('/data.txt?nc='+Date.now(),{cache:'no-store'});const u0=b2u((await d0.text()).trim());SALT=u0.slice(0,16);KEY=await deriveKey(SITEPW,SALT,['encrypt','decrypt']);
- await loadAll();$('login').style.display='none';$('app').style.display='block';
+ await loadAll();await loadDnD();$('login').style.display='none';$('app').style.display='block';
  $('role').textContent=ROLE=='owner'?'المالك':'محرر';$('tabst').hidden=ROLE!='owner';
  normaliseUi();renderAll()}
 $('lo').onclick=()=>{try{parent.doLogout()}catch(e){sessionStorage.clear();top.location='/'}};
@@ -186,6 +186,11 @@ async function saveToken(){const v=$('tkin').value.trim();if(!v)return;
  const j=await r.json();if(j.permissions&&!j.permissions.push){toast('الرمز بدون صلاحية كتابة (Contents: Read and write)',true);return}
  localStorage.setItem('tf_gh_token',v);toast('تم حفظ الرمز على هذا الجهاز');await loadAll();normaliseUi();renderAll()}
 function bars(rows,max){const m=Math.max(...rows.map(r=>r[1]),1);return rows.slice(0,max||99).map(([k,v])=>`<div class="bar"><i title="${esc(k)}">${esc(k)}</i><div><u style="width:${v/m*100}%"></u></div><em>${v}</em></div>`).join('')}
+
+const RULES={c:/محترق|بدون ارض|لا يوجد ارض|تسريب|مكسور|تالف/,m:/زيت|سليك|سيلك|سيكا/,open:/يلزم|محتاج|مطلوب/};
+let DNX={};
+async function loadDnD(){try{const r=await fetch('/dn.txt?nc='+Date.now(),{cache:'no-store'});if(r.ok)DNX=JSON.parse(new TextDecoder().decode(await decBytes(b2u((await r.text()).trim()))))}catch(e){DNX={}}}
+function openLv(d){let w='';const all=(d.mn||[]).concat(DNX[d.id]||[]);for(const n of all){const t=norm(n.t),c=RULES.c.test(t);if(!(RULES.open.test(t)||c))continue;const l=c?'c':(RULES.m.test(t)&&!/قاطع/.test(t))?'m':'l';if(l==='c')w='c';else if(l==='m'&&w!=='c')w='m';else if(!w)w='l'}return w}
 function overview(){
  const cnt=f=>D.filter(f).length,by=f=>{const m={};D.forEach(d=>{const k=f(d);m[k]=(m[k]||0)+1});return Object.entries(m)};
  const notes=D.reduce((a,d)=>a+(d.mn||[]).length,0),totalK=D.reduce((a,d)=>a+(+d.k||0),0);
@@ -198,6 +203,9 @@ function overview(){
  <div class="st"><b>${totalK.toLocaleString('en-US',{maximumFractionDigits:0})}</b><span>إجمالي القدرة kVA</span></div>
  <div class="st"><b>${up.length}</b><span>تم تطويرها</span></div>
  <div class="st"><b>${notes}</b><span>ملاحظات صيانة</span></div>
+ <div class="st"><b style="color:#ff5c5c">${D.filter(d=>openLv(d)==='c').length}</b><span>ملاحظة حرجة مفتوحة</span></div>
+ <div class="st"><b style="color:#ff9d2e">${D.filter(d=>openLv(d)==='m').length}</b><span>ملاحظة متوسطة مفتوحة</span></div>
+ <div class="st"><b style="color:#9a9a9a">${D.filter(d=>openLv(d)==='l').length}</b><span>ملاحظة عادية مفتوحة</span></div>
  <div class="st"><b>${MAN.length}</b><span>صور مشفرة</span></div>
  <div class="st"><b>${cnt(d=>d.p)}</b><span>خاص / ${cnt(d=>!d.p)} عام</span></div>
  <div class="st"><b>${cnt(d=>!(d.la&&d.lo))}</b><span>بدون إحداثيات</span></div>
