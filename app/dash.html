@@ -249,6 +249,7 @@ function drawEd(){
  <div><label>Tap</label><input id="x_tp" type="number" step="any" value="${c.tp??''}"></div><div><label>عدد السورتيهات</label><input id="x_sa" type="number" step="any" value="${c.sa??''}"></div>
  <div><label>طول الكابل</label><input id="x_cl" type="number" step="any" value="${c.cl??''}"></div><div><label>مقطع الكابل</label><input id="x_cs" style="direction:ltr;text-align:left" value="${esc(c.cs||'')}"></div>
  <div class="w"><label>نوع الكابل</label><input id="x_ct" value="${esc(c.ct||'')}"></div>
+ <div class="w"><label>طول الكابل المقاس (ميداني)</label><input id="x_cm" value="${esc(c.cm||'')}"></div>
  <div class="w"><label><input type="checkbox" id="x_ro"${c.ro?' checked':''}> القراءات قبل الترقية (قديمة)</label></div>
  <div class="w"><label>تعارض / ملاحظة مراجعة (امسحها بعد الحل)</label><input id="x_cf" value="${esc(c.cf||'')}"></div></div></div>
  <div class="sec"><h3>تسجيل ترقية (يحدّث السعة والشارة والملاحظة معاً)</h3><div class="f2"><div><label>القدرة الجديدة kVA</label><input id="uk" type="number" inputmode="numeric"></div><div><label>التاريخ</label><input id="ud" type="date" value="${today()}"></div></div><div style="margin-top:8px"><button class="btn s" id="ub">تطبيق</button></div></div>
@@ -267,8 +268,8 @@ function addNote(){const t=$('nt').value.trim(),d=$('nd').value;if(!t||!d){toast
 function readForm(){const c=CUR;c.n=$('fn').value.trim();c.f=$('ff').value.trim();c.st=$('fst').value.trim();c.b=$('fb').value.trim();
  c.k=$('fk').value?+$('fk').value:null;c.t=$('ft').value;c.p=+$('fp').value;c.up=$('fu').checked?1:0;c.note=$('fno').value.trim();
  const nv=id=>{const v=$(id).value.trim();return v===''?null:+v},sv=id=>$(id).value.trim();
- c.nm=$('fnm').checked?1:0;c.cd=sv('x_cd');c.rg=sv('x_rg');c.mf=sv('x_mf');c.ld=nv('x_ld');c.sv=nv('x_sv');c.dl=nv('x_dl');c.al=nv('x_al');c.tp=nv('x_tp');c.sa=nv('x_sa');c.cl=nv('x_cl');c.cs=sv('x_cs');c.ct=sv('x_ct');c.ro=$('x_ro').checked?1:0;c.cf=sv('x_cf');
- ['cd','rg','mf','cs','ct','cf'].forEach(k=>{if(!c[k])delete c[k]});['nm','ro'].forEach(k=>{if(!c[k])delete c[k]});['ld','sv','dl','al','tp','sa','cl'].forEach(k=>{if(c[k]==null)delete c[k]});
+ c.nm=$('fnm').checked?1:0;c.cd=sv('x_cd');c.rg=sv('x_rg');c.mf=sv('x_mf');c.ld=nv('x_ld');c.sv=nv('x_sv');c.dl=nv('x_dl');c.al=nv('x_al');c.tp=nv('x_tp');c.sa=nv('x_sa');c.cl=nv('x_cl');c.cs=sv('x_cs');c.ct=sv('x_ct');c.ro=$('x_ro').checked?1:0;c.cf=sv('x_cf');c.cm=sv('x_cm');
+ ['cd','rg','mf','cs','ct','cf','cm'].forEach(k=>{if(!c[k])delete c[k]});['nm','ro'].forEach(k=>{if(!c[k])delete c[k]});['ld','sv','dl','al','tp','sa','cl'].forEach(k=>{if(c[k]==null)delete c[k]});
  const v=$('fc').value.trim();if(!v){c.la=null;c.lo=null}else{
   let m=v.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||v.match(/(-?\d+\.\d+)\s*[,،\s]\s*(-?\d+\.\d+)/)||v.match(/query=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/);
   if(!m)return 'الإحداثيات غير مفهومة';const la=+m[1],lo=+m[2];if(Math.abs(la)>90||Math.abs(lo)>180)return 'الإحداثيات خارج النطاق';c.la=+la.toFixed(6);c.lo=+lo.toFixed(6)}
