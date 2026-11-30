@@ -37,9 +37,9 @@ async function load(){
  $('info').textContent='تاريخ الكروكي: '+D.date+' - مسودة، المصدر: ملف DWG';
  const fr=$('fr');fr.innerHTML='<option value="">كل الكروكي</option>'+Object.entries(D.groups).filter(([k])=>k!='-1').map(([k,v])=>`<option value="${k}">${v.replace(/\s+/g,' ').slice(0,40)}</option>`).join('');
  const ly=$('ly');D.layers.forEach(l=>{ly.insertAdjacentHTML('beforeend',`<option value="${l}">${l}</option>`)});
- fr.onchange=()=>{const v=fr.value;svg.querySelectorAll('[data-g]').forEach(g=>{g.style.display=(!v||g.dataset.g==v||g.dataset.g=='-1')?'':'none'});
-  if(v&&D.frames[v]){const f=D.frames[v];setVB([f[0]-10,-f[3]-10,f[2]-f[0]+20,f[3]-f[1]+20])}else setVB(VB0.slice())};
- ly.onchange=()=>{const v=ly.value;svg.querySelectorAll('[data-l]').forEach(g=>{g.style.display=(!v||g.dataset.l==v)?'':'none'})};
+ fr.addEventListener('change',()=>{const v=fr.value;svg.querySelectorAll('[data-g]').forEach(g=>{g.style.display=(!v||g.dataset.g==v||g.dataset.g=='-1')?'':'none'});
+  if(v&&D.frames[v]){const f=D.frames[v];setVB([f[0]-10,-f[3]-10,f[2]-f[0]+20,f[3]-f[1]+20])} else setVB(VB0.slice())});
+ ly.addEventListener('change',()=>{const v=ly.value;svg.querySelectorAll('[data-l]').forEach(g=>{g.style.display=(!v||g.dataset.l==v)?'':'none'})});
  apply();size();
 }
 function setVB(v){VB=v;apply()}
@@ -51,7 +51,7 @@ function zoom(f,cx,cy){const r=svg.getBoundingClientRect();const a=r.width/r.hei
  const px=VB[0]+((cx-r.left)-ox)*sc,py=VB[1]+((cy-r.top)-oy)*sc;
  VB=[px-(px-VB[0])/f,py-(py-VB[1])/f,VB[2]/f,VB[3]/f];apply()}
 function ctr(){const r=svg.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
-$('zi').onclick=()=>zoom(1.5,...ctr());$('zo').onclick=()=>zoom(1/1.5,...ctr());$('zr').onclick=()=>{$('fr').value='';$('ly').value='';$('fr').onchange();$('ly').onchange()};
+$('zi').onclick=()=>zoom(1.5,...ctr());$('zo').onclick=()=>zoom(1/1.5,...ctr());$('zr').onclick=()=>{$('fr').value='';$('ly').value='';$('fr').dispatchEvent(new Event('change'));$('ly').dispatchEvent(new Event('change'))};
 $('bg').onclick=()=>{const c=document.body.style.background=='rgb(255, 255, 255)';document.body.style.background=c?'':'#fff';$('cv').style.background=c?'':'#fff'};
 const P=new Map();let pd=0;
 $('cv').addEventListener('wheel',e=>{if(!svg)return;e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
@@ -62,5 +62,5 @@ $('cv').addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!svg)return;c
   const d0=Math.hypot(o2[0][0]-o2[1][0],o2[0][1]-o2[1][1]),d1=Math.hypot(n[0][0]-n[1][0],n[0][1]-n[1][1]);if(d0>0)zoom(d1/d0,(n[0][0]+n[1][0])/2,(n[0][1]+n[1][1])/2)}
  P.set(e.pointerId,[e.clientX,e.clientY])});
 ['pointerup','pointercancel'].forEach(t=>$('cv').addEventListener(t,e=>P.delete(e.pointerId)));
-load().catch(e=>{$('ld').textContent='تعذر التحميل'});
+load().catch(e=>{console.error(e);$('ld').textContent='تعذر التحميل: '+e})
 </script></body></html>
