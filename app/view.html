@@ -87,6 +87,8 @@ mark{background:#d4af5f55;color:inherit;border-radius:3px}
 .cfl{margin-top:4px;font-size:12px;color:#ff8a8a}
 .dt{margin-top:8px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px;font-size:12px;line-height:1.8;display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.dt[hidden]{display:none}.dt div span{color:var(--mu)}.dt .w{grid-column:1/-1}
 .bt button.d3{flex:.8}
+.ob{display:inline-block;border-radius:6px;padding:0 7px;font-size:11px;font-weight:700;margin-inline-start:6px;color:#fff}.ob-c{background:#d62b2b}.ob-m{background:#e0861a}.ob-l{background:#6b6b6b}
+.mn2{margin-top:8px;border:1px solid #3a3320;border-radius:10px;font-size:12px;line-height:1.7;padding:4px 10px}.mn2 summary{cursor:pointer;color:#d4af37;font-weight:700}.mn2 .md{color:#9a8e72;margin-top:6px}.mn2 .mi2{display:flex;gap:6px;align-items:flex-start;padding:2px 0}.mn2 .op{color:#ff9d6b;font-weight:700}.mn2 .dn{opacity:.7}.mn2 button{background:none;border:0;cursor:pointer;font-size:14px}
 </style>
 </head>
 <body>
@@ -124,7 +126,7 @@ const SH={"ground": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"
 const badge=k=>(SH[k]||'')+'<b>'+({u:'؟',pole:'معلق',kiosk:'كشك',ground:'قاعدة',room:'حجرة'})[k]+'</b>';
 const TN={u:'النوع غير محدد',pole:'معلق',kiosk:'كشك',ground:'قاعدة',room:'حجرة'},CYC=['u','pole','kiosk','ground','room'],COL={u:'#9a8e72',pole:'#ffd36b',kiosk:'#d4af5f',ground:'#fff1c2',room:'#c98a4b'};
 const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
-let ex='',lv='',tv='',D=[],types=JSON.parse(localStorage.getItem('tf_types')||'{}'),fd='',pv=0,kv='',view='list',lim=60,map,layer;
+let nv='',ex='',lv='',tv='',D=[],types=JSON.parse(localStorage.getItem('tf_types')||'{}'),fd='',pv=0,kv='',view='list',lim=60,map,layer;
 const typ=d=>types[d.id]||d.t||'u';
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function hl(t,qs){let h=esc(t);if(!qs.length)return h;for(const w of qs){if(!w)continue;try{h=h.replace(new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<mark>$1</mark>')}catch(e){}}return h}
@@ -137,7 +139,7 @@ function filtered(){
   if(kv&&String(d.k)!==kv)return false;
   if(tv&&typ(d)!==tv)return false;
   if(lv==='h'&&!(d.ld>=80))return false;if(lv==='m'&&!(d.ld>=60&&d.ld<80))return false;if(lv==='l'&&!(d.ld<60))return false;
-  if(ex==='nm'&&!d.nm)return false;if(ex==='cf'&&!d.cf)return false;if(ex==='up'&&!d.up)return false;if(ex==='ph'&&!(PH[d.id]||[]).length)return false;if(ex==='pk'&&!(PH[d.id]||[]).some(e=>e.l==='الاكشاك المدهونة'))return false;
+  if(nv==='c'&&d._ob!=='c')return false;if(nv==='m'&&!(d._ob==='c'||d._ob==='m'))return false;if(nv==='o'&&!d._ob)return false;if(nv==='h'&&!(d.mn&&d.mn.length))return false;if(ex==='nm'&&!d.nm)return false;if(ex==='cf'&&!d.cf)return false;if(ex==='up'&&!d.up)return false;if(ex==='ph'&&!(PH[d.id]||[]).length)return false;if(ex==='pk'&&!(PH[d.id]||[]).some(e=>e.l==='الاكشاك المدهونة'))return false;
   if(qs.length&&!qs.every(w=>d._s.includes(w)))return false;
   return true;});
 }
@@ -149,9 +151,9 @@ function render(){
  if(view=='map'){drawMap(r);return}
  const sh=r.slice(0,lim);
  $('list').innerHTML=sh.length?sh.map(d=>{const t=typ(d),g=gm(d);return `<div class="c"><div class="ic t-${t}" data-t="${d.id}" title="${TN[t]} (اضغط للتغيير)">${badge(t)}</div>
- <div class="bd"><div class="nm">${hl(d.n||'بدون اسم',qs)}${d.up?'<span class="upg">تم التطوير</span>':''}</div>
+ <div class="bd"><div class="nm">${hl(d.n||'بدون اسم',qs)}${obBadge(d)}${d.up?'<span class="upg">تم التطوير</span>':''}</div>
  <div class="sub"><span>مغذي: ${hl(d.f||'-',qs)}</span><span>${hl(d.st||'',qs)}${d.b?' / '+hl(d.b,qs):''}</span></div>
- ${d.note?`<div class="sub" style="color:var(--wr)">${hl(d.note,qs)}</div>`:''}${(d.mn&&d.mn.length)?`<div class="mn" id="mn${d.id}" hidden><b>ملاحظات صيانة</b>${mnHtml(d.mn,qs)}</div>`:''}${d.cd?`<div class="cd">${hl(d.cd,qs)}</div>`:''}${d.cf?`<div class="cfl">⚠ ${esc(d.cf)}</div>`:''}<div class="tg"><span class="k">${d.k??'-'} kVA</span>${d.ld!=null?`<span class="lb2 ${d.ld>=80?'ld-r':d.ld>=60?'ld-y':'ld-g'}${d.ro?' ld-o':''}" title="${d.ro?'القراءة قبل الترقية':'نسبة التحميل'}">${d.ld}%${d.ro?' (قبل الترقية)':''}</span>`:''}${d.nm?'<span class="lb2 nmx">بدون عداد</span>':''}<span class="${d.p?'pr':''}">${d.p?'خاص':'عام'}</span><span>${TN[t]}</span></div><div class="bt"><button data-g="${d.id}"${(PH[d.id]||[]).length?'':' disabled'}>الصور${(PH[d.id]||[]).length?' ('+PH[d.id].length+')':''}</button><button data-n="${d.id}"${(d.mn&&d.mn.length)?'':' disabled'}>الملاحظات${(d.mn&&d.mn.length)?' ('+d.mn.length+')':''}</button>${d.cd?`<button class="d3" data-d="${d.id}">التفاصيل</button>`:''}</div>${d.cd?`<div class="dt" id="dt${d.id}" hidden>${detHtml(d)}</div>`:''}</div>
+ ${d.note?`<div class="sub" style="color:var(--wr)">${hl(d.note,qs)}</div>`:''}${(d.mn&&d.mn.length)?`<details class="mn2"><summary>ملاحظات الصيانة (${d.mn.length})</summary>${mnHtml2(d,qs)}</details>`:''}${d.cd?`<div class="cd">${hl(d.cd,qs)}</div>`:''}${d.cf?`<div class="cfl">⚠ ${esc(d.cf)}</div>`:''}<div class="tg"><span class="k">${d.k??'-'} kVA</span>${d.ld!=null?`<span class="lb2 ${d.ld>=80?'ld-r':d.ld>=60?'ld-y':'ld-g'}${d.ro?' ld-o':''}" title="${d.ro?'القراءة قبل الترقية':'نسبة التحميل'}">${d.ld}%${d.ro?' (قبل الترقية)':''}</span>`:''}${d.nm?'<span class="lb2 nmx">بدون عداد</span>':''}<span class="${d.p?'pr':''}">${d.p?'خاص':'عام'}</span><span>${TN[t]}</span></div><div class="bt"><button data-g="${d.id}"${(PH[d.id]||[]).length?'':' disabled'}>الصور${(PH[d.id]||[]).length?' ('+PH[d.id].length+')':''}</button><button data-n="${d.id}"${(d.mn&&d.mn.length)?'':' disabled'}>الملاحظات${(d.mn&&d.mn.length)?' ('+d.mn.length+')':''}</button>${d.cd?`<button class="d3" data-d="${d.id}">التفاصيل</button>`:''}</div>${d.cd?`<div class="dt" id="dt${d.id}" hidden>${detHtml(d)}</div>`:''}</div>
  <div class="ac">${g?`<a class="gm" href="${g}" target="_blank" rel="noopener" title="افتح في جوجل مابس">${PIN}</a>`:'<span class="gm off">—</span><span class="mp" style="color:var(--mu)">بدون إحداثيات</span>'}</div></div>`}).join('')
  +(r.length>lim?'<button class="more" id="mr">عرض المزيد ('+(r.length-lim)+')</button>':''):'<div class="em">مفيش نتائج</div>';
 }
@@ -174,19 +176,31 @@ function filters(){
  <span class="tcg" id="st2">${Object.entries(TN).filter(x=>x[0]!='u').map(([k,v])=>`<button class="tc t-${k}${tv==k?' on':''}" data-tc="${k}" title="${v}">${badge(k)}</button>`).join('')}</span>
  <select id="sl"><option value="">كل التحميل</option><option value="h">80% فأكثر</option><option value="m">60 إلى 80%</option><option value="l">أقل من 60%</option></select>
  <select id="sx"><option value="">الكل</option><option value="nm">بدون عداد</option><option value="cf">تعارضات</option><option value="up">تم التطوير</option><option value="ph">صور</option><option value="pk">الاكشاك المدهونة</option></select>
+ <select id="sn"><option value="">كل الملاحظات</option><option value="c">حرج (مفتوح)</option><option value="m">متوسط أو أعلى (مفتوح)</option><option value="o">أي ملاحظة مفتوحة</option><option value="h">لها سجل ملاحظات</option></select>
  <button class="ch on" data-p="0">الكل</button><button class="ch" data-p="1">عام</button><button class="ch" data-p="2">خاص</button>`;
  $('sf').onchange=e=>{fd=e.target.value;lim=60;render()};
  $('sk').onchange=e=>{kv=e.target.value;lim=60;render()};
- $('st2').onclick=e=>{const b=e.target.closest('[data-tc]');if(!b)return;tv=tv==b.dataset.tc?'':b.dataset.tc;$('st2').querySelectorAll('.tc').forEach(x=>x.classList.toggle('on',x.dataset.tc==tv));lim=60;render()};$('sl').onchange=e=>{lv=e.target.value;lim=60;render()};$('sx').onchange=e=>{ex=e.target.value;lim=60;render()};
+ $('st2').onclick=e=>{const b=e.target.closest('[data-tc]');if(!b)return;tv=tv==b.dataset.tc?'':b.dataset.tc;$('st2').querySelectorAll('.tc').forEach(x=>x.classList.toggle('on',x.dataset.tc==tv));lim=60;render()};$('sl').onchange=e=>{lv=e.target.value;lim=60;render()};$('sx').onchange=e=>{ex=e.target.value;lim=60;render()};$('sn').onchange=e=>{nv=e.target.value;lim=60;render()};
  $('fl').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{pv=+b.dataset.p;$('fl').querySelectorAll('.ch').forEach(x=>x.classList.toggle('on',x==b));lim=60;render()});
 }
 async function start(pw){
- D=await unlock(pw);
+ D=await unlock(pw);await loadDn();
  D.forEach(d=>d._s=norm([d.n,d.f,d.st,d.b,d.note,d.cd,d.mf,d.rg,d.nm?'بدون عداد':'',d.cf?'تعارض':'',(d.mn||[]).map(n=>n.t).join(' '),d.up?'تم التطوير':'',d.k,d.k?d.k+' kva':'',d.p?'خاص':'عام'].join(' ')));
  $('login').style.display='none';$('app').style.display='block';
  filters();render();loadPh();
 }
 
+
+const RULES={c:/محترق|بدون ارض|لا يوجد ارض|تسريب|مكسور|تالف/,m:/زيت|سليك|سيلك|سيكا/,open:/يلزم|محتاج|مطلوب/};
+const LN={c:'حرج',m:'متوسط',l:'عادي'};
+function lvOf(t){const n=norm(t);if(RULES.c.test(n))return 'c';if(RULES.m.test(n)&&!/قاطع/.test(n))return 'm';return 'l'}
+function isOpen(t){const n=norm(t);return RULES.open.test(n)||RULES.c.test(n)}
+async function loadDn(){let X={};try{X=JSON.parse(new TextDecoder().decode(await dec('dn.bin')))}catch(e){}
+ D.forEach(d=>{const add=(X[d.id]||[]).map(n=>({d:n.d,t:n.t,ph:n.ph}));const have=new Set((d.mn||[]).map(n=>n.d+n.t));d.mn=(d.mn||[]).concat(add.filter(n=>!have.has(n.d+n.t)));
+  d.mn.forEach(n=>{n._l=lvOf(n.t);n._o=isOpen(n.t)});let w='';d.mn.forEach(n=>{if(!n._o)return;if(n._l==='c')w='c';else if(n._l==='m'&&w!=='c')w='m';else if(!w)w='l'});d._ob=w})}
+const obBadge=d=>d._ob?`<span class="ob ob-${d._ob}" title="ملاحظة مفتوحة">${LN[d._ob]}</span>`:'';
+const mnHtml2=(d,qs)=>{const g={};d.mn.forEach(n=>(g[n.d]=g[n.d]||[]).push(n));return Object.keys(g).sort().reverse().map(k=>`<div class="md">${AD(k)}</div>${g[k].map(n=>`<div class="mi2 ${n._o?'':'dn'}"><span class="ob ob-${n._l}">${LN[n._l]}</span><span>${n._o?'<span class="op">يلزم</span> ':'تم: '}${hl(n._o?n.t.replace(/^\s*(يلزم|محتاج)\s*/,''):n.t,qs)}</span>${n.ph&&(PH[d.id]||[]).length?`<button data-gp="${d.id}" title="الصور">📷</button>`:''}</div>`).join('')}`).join('')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gp]');if(b){e.preventDefault();openG(b.dataset.gp)}});
 async function dec(path){const r=await fetch(path.replace('.bin','.txt'),{cache:'no-cache'});if(!r.ok)throw 0;const u=Uint8Array.from(atob((await r.text()).trim()),c=>c.charCodeAt(0));return await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},KEY,u.slice(12))}
 async function loadPh(){try{const m=JSON.parse(new TextDecoder().decode(await dec('m.bin')));PH={};m.forEach(e=>{(PH[e.t]=PH[e.t]||[]).push(e)});render()}catch(e){PH={}}}
 const AD=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
