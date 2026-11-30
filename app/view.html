@@ -137,7 +137,7 @@ function filtered(){
   if(kv&&String(d.k)!==kv)return false;
   if(tv&&typ(d)!==tv)return false;
   if(lv==='h'&&!(d.ld>=80))return false;if(lv==='m'&&!(d.ld>=60&&d.ld<80))return false;if(lv==='l'&&!(d.ld<60))return false;
-  if(ex==='nm'&&!d.nm)return false;if(ex==='cf'&&!d.cf)return false;if(ex==='up'&&!d.up)return false;if(ex==='ph'&&!(PH[d.id]||[]).length)return false;
+  if(ex==='nm'&&!d.nm)return false;if(ex==='cf'&&!d.cf)return false;if(ex==='up'&&!d.up)return false;if(ex==='ph'&&!(PH[d.id]||[]).length)return false;if(ex==='pk'&&!(PH[d.id]||[]).some(e=>e.l==='الاكشاك المدهونة'))return false;
   if(qs.length&&!qs.every(w=>d._s.includes(w)))return false;
   return true;});
 }
@@ -173,7 +173,7 @@ function filters(){
  <select id="sk"><option value="">كل السعات</option>${ks.map(k=>`<option value="${k}">${k} kVA</option>`).join('')}</select>
  <span class="tcg" id="st2">${Object.entries(TN).filter(x=>x[0]!='u').map(([k,v])=>`<button class="tc t-${k}${tv==k?' on':''}" data-tc="${k}" title="${v}">${badge(k)}</button>`).join('')}</span>
  <select id="sl"><option value="">كل التحميل</option><option value="h">80% فأكثر</option><option value="m">60 إلى 80%</option><option value="l">أقل من 60%</option></select>
- <select id="sx"><option value="">الكل</option><option value="nm">بدون عداد</option><option value="cf">تعارضات</option><option value="up">تم التطوير</option><option value="ph">صور</option></select>
+ <select id="sx"><option value="">الكل</option><option value="nm">بدون عداد</option><option value="cf">تعارضات</option><option value="up">تم التطوير</option><option value="ph">صور</option><option value="pk">الاكشاك المدهونة</option></select>
  <button class="ch on" data-p="0">الكل</button><button class="ch" data-p="1">عام</button><button class="ch" data-p="2">خاص</button>`;
  $('sf').onchange=e=>{fd=e.target.value;lim=60;render()};
  $('sk').onchange=e=>{kv=e.target.value;lim=60;render()};
