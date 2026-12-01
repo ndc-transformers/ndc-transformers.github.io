@@ -21,6 +21,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
 <div id="cv"><div id="im"></div><div id="ld">جاري التحميل...</div><div id="st"></div></div>
 <script>
 const $=id=>document.getElementById(id),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const FD=[['f1','1 - لوحة توزيع العزيزة والمحطة'],['f6','6 - مغذي الزيني'],['f8','8 - مغذي الفروسات'],['f9','9 - مغذي العامرة'],['f10','10 - مغذي أبو الأخضر'],['f11','11 - مغذي ميت شريف'],['f12','12 - مغذي البصراط'],['f13','13 - مغذي المواجد']];
 const R=[['ov','كل الكروكي'],...[0,1,2,3,4,5,6,7,8,9,10,11,13].map(k=>[String(k),'منطقة '+(k+1)])];
 let KEY=null,cache={},tx=0,ty=0,sc=1,iw=1,ih=1;
 async function getImg(name){
@@ -34,6 +35,7 @@ let kc={};async function key(salt){const s=Array.from(salt).join(',');if(kc[s])r
 function setT(){$('im').style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;$('st').textContent=Math.round(sc*100)+'%'}
 function fit(){const r=$('cv').getBoundingClientRect();sc=Math.min(r.width/iw,r.height/ih);tx=(r.width-iw*sc)/2;ty=(r.height-ih*sc)/2;setT()}
 async function show(k){
+ $('warn').style.display=/^f\d/.test(k)?'none':'';$('info').textContent=/^f\d/.test(k)?'من رسم لوحات هندسة قرى المنزلة بتاريخ 1-12-2025 (فهرس رقم '+k.slice(1)+'). الرسم كما هو، ليس من بيانات الموقع.':'تاريخ الكروكي: ديسمبر 2025 - مسودة، صور عالية الدقة من ملف DWG';size();
  $('ld').style.display='flex';$('ld').textContent='جاري التحميل...';
  try{
   const names=k=='ov'?['ova','ovb']:[k];const urls=await Promise.all(names.map(getImg));
@@ -47,7 +49,7 @@ addEventListener('resize',()=>{size()});
 function zoomAt(f,cx,cy){const r=$('cv').getBoundingClientRect();const x=cx-r.left,y=cy-r.top;const n=Math.min(Math.max(sc*f,0.02),8);f=n/sc;tx=x-(x-tx)*f;ty=y-(y-ty)*f;sc=n;setT()}
 function ctr(){const r=$('cv').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
 $('zi').onclick=()=>zoomAt(1.5,...ctr());$('zo').onclick=()=>zoomAt(1/1.5,...ctr());$('zr').onclick=fit;
-$('fr').innerHTML=R.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('fr').addEventListener('change',()=>show($('fr').value));
+$('fr').innerHTML='<optgroup label="مغذيات هندسة قرى المنزلة (رسم 1-12-2025)">'+FD.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')+'</optgroup><optgroup label="منطقة الكروكي (DWG)">'+R.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')+'</optgroup>';$('fr').addEventListener('change',()=>show($('fr').value));
 $('info').textContent='تاريخ الكروكي: ديسمبر 2025 - مسودة، صور عالية الدقة من ملف DWG';
 const P=new Map();
 $('cv').addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
