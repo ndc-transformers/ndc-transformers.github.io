@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
 <title>برنامج الشهر</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -27,9 +27,10 @@ select{padding:6px 8px;background:var(--bg);border:1px solid var(--bd);border-ra
 .rem{font-size:12px;color:var(--wr);margin-top:4px}
 textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:6px 8px;margin-top:6px;min-height:44px}
 .fl{font-size:12px;color:#ffb27a;margin-top:4px}
+.syn{display:block;margin-top:2px;font-size:11px;color:#ffd36b}.syn.ok{color:#bff0cd}.syn.er{color:#ffb3b3}
 .ft{font-size:11px;color:var(--mu);margin:14px 2px}
 </style></head><body><div class="w">
-<div class="dft">مسودة للتجربة (غير منشورة): الحالة بتتحفظ على الجهاز ده بس. الأرقام منقولة من ورقة البرنامج وما اتراجعتش بعد.</div>
+<div class="dft">الأرقام منقولة من ورقة البرنامج وبتحتاج مراجعة. <span id="syn" class="syn"></span></div>
 <h1 id="ti">برنامج الصيانة الدورية</h1>
 <div class="card" id="sum"></div>
 <div class="tabs" id="tabs"></div>
@@ -38,24 +39,37 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radiu
 </div>
 <script>
 const $=id=>document.getElementById(id),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let P=null,ST={},tab='tr',flt='',SK='prog_2026_12';
+let P=null,S={},OP={},tab='tr',flt='',SK='prog_2026_12_v2',KEY=null,SYNC='local',tmr=null,busy=false;const REPO='ndc-transformers/ndc-transformers.github.io',BR='main',SF='prog_state.txt',API='https://api.github.com/repos/'+REPO;
+const tv=(k,t)=>S[k]&&S[k].t&&S[k].t[t]&&S[k].t[t][0]||'';
 const TT=[['oil','منسوب الزيت'],['load','توازن الأحمال'],['ir','كاميرا حرارية'],['cap','قياس المكثفات'],['brk','عينة زيت وجهد الكسر'],['ph','صور قبل وبعد']];
 const TM=[['mt','الصيانة'],['ir','كاميرا حرارية']];
 const N=n=>n.toString().replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 async function unlock(pw){const r=await fetch('/data.txt',{cache:'no-store'});const x=b64((await r.text()).trim());
  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
- const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:x.slice(0,16),iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:x.slice(0,16),iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt','encrypt']);KEY=k;
  const r2=await fetch('/prog.txt',{cache:'no-store'});const u=b64((await r2.text()).trim());
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))))}
 function items(){const a=[];P.tr.forEach((x,i)=>a.push({k:'tr'+i,g:'tr',st:x.s,f:x.f,n:x.n,sub:N(x.k)+' kVA · '+x.t+(x.m?' · '+x.m:'')+(x.w?' · '+x.w:''),T:TT,fl:x.fl,sn:x.sn}));
  P.mv.forEach((x,i)=>a.push({k:'mv'+i,g:'mv',st:x.s,f:x.f,n:'خط جهد متوسط: '+x.f,sub:x.km?N(x.km)+' كم':'بدون طول مذكور',T:TM,fl:[]}));
  P.cp.forEach((x,i)=>a.push({k:'cp'+i,g:'cp',st:'',f:x.f,n:x.n,sub:'مغذي '+x.f+(x.pos?' (حسب مكانه في الورقة، يحتاج تأكيد)':''),T:TM,fl:[]}));
  P.au.forEach((x,i)=>a.push({k:'au'+i,g:'au',st:'',f:x.f,n:x.n,sub:'مغذي '+x.f,T:TM,fl:[]}));return a}
-function stat(it){const s=ST[it.k]||{t:{}};const d=it.T.filter(t=>s.t&&s.t[t[0]]).length,n=it.T.length;
+function stat(it){const d=it.T.filter(t=>tv(it.k,t[0])).length,n=it.T.length;
  if(!d)return todayStr()>P.due?{c:'pl',x:'متأخر (عدّى ٣١/١٢)',d,n}:{c:'p0',x:'لم يبدأ',d,n};
  if(d<n)return {c:'p1',x:'جزئي '+N(d)+'/'+N(n),d,n};return {c:'p2',x:'تم',d,n}}
 const todayStr=()=>new Date().toISOString().slice(0,10);
-function save(){try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}}
+function save(){try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
+function saveOP(){try{localStorage.setItem('prog_open',JSON.stringify(OP))}catch(e){}}
+const TOKEN=()=>localStorage.getItem('tf_gh_token')||'';
+const u8b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+async function encS(o){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,new TextEncoder().encode(JSON.stringify(o))));const r=new Uint8Array(12+ct.length);r.set(iv);r.set(ct,12);return u8b64(r)}
+async function decS(t){const u=b64(t.replace(/\s/g,''));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},KEY,u.slice(12))))}
+function merge(a,b){const o={};for(const src of [a,b])for(const k in src){const x=src[k]||{},d=o[k]=o[k]||{t:{}};for(const t in (x.t||{})){const v=x.t[t];if(Array.isArray(v)&&(!d.t[t]||v[1]>d.t[t][1]))d.t[t]=v}if(Array.isArray(x.n)&&(!d.n||x.n[1]>d.n[1]))d.n=x.n}return o}
+function setSync(m){SYNC=m;const e=$('syn');if(!e)return;const T={local:'محفوظ على الجهاز ده بس. علشان يتشارك بين الأجهزة: ضيف رمز GitHub من لوحة التحكم > الإعدادات.',saving:'جارٍ الحفظ المشترك...',saved:'تم الحفظ المشترك على الموقع.',pulled:'متزامن مع الموقع.',err:'تعذّر الحفظ المشترك (الحالة محفوظة على الجهاز وهيتعاد المحاولة).'};e.textContent=T[m]||m;e.className='syn '+(m=='saved'||m=='pulled'?'ok':m=='err'?'er':'')}
+async function remoteGet(){const t=TOKEN();let r;if(t){r=await fetch(API+'/contents/'+SF+'?ref='+BR,{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'},cache:'no-store'});if(r.status==404)return{o:{},sha:null};if(!r.ok)throw new Error('get '+r.status);const j=await r.json();return{o:await decS(atob(j.content.replace(/\n/g,''))),sha:j.sha}}
+ r=await fetch('/'+SF+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return{o:{},sha:null};return{o:await decS(await r.text()),sha:null}}
+async function pull(){try{const r=await remoteGet();S=merge(S,r.o);save();setSync(TOKEN()?'pulled':'local');if(!(document.activeElement&&document.activeElement.tagName=='TEXTAREA'))render()}catch(e){setSync('err')}}
+function queue(){save();if(!TOKEN()){setSync('local');return}clearTimeout(tmr);tmr=setTimeout(push,3000);setSync('saving')}
+async function push(){if(busy){tmr=setTimeout(push,2000);return}busy=true;try{for(let i=0;i<3;i++){const r=await remoteGet();S=merge(S,r.o);save();const body={message:'prog state',content:btoa(await encS(S)),branch:BR};if(r.sha)body.sha=r.sha;const res=await fetch(API+'/contents/'+SF,{method:'PUT',headers:{Authorization:'Bearer '+TOKEN(),Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});if(res.ok){setSync('saved');return}if(res.status==409||res.status==422)continue;throw new Error('put '+res.status)}throw new Error('conflict')}catch(e){setSync('err');clearTimeout(tmr);tmr=setTimeout(push,60000)}finally{busy=false}}
 function render(){const A=items();const c={all:A.length,done:0,part:0,no:0,late:0};A.forEach(i=>{const s=stat(i);if(s.d==s.n)c.done++;else if(s.d)c.part++;else c.no++;if(s.c=='pl')c.late++});
  const tot=A.reduce((a,i)=>a+i.T.length,0),dn=A.reduce((a,i)=>a+stat(i).d,0);
  $('sum').innerHTML=`<div class="mu">${P.title}</div><div class="mu">التسليم للمكتب الفني خلال ديسمبر (آخر يوم ٣١/١٢/٢٠٢٦)</div><div class="bar"><i style="width:${tot?Math.round(dn*100/tot):0}%"></i></div><div class="mu">${N(dn)} من ${N(tot)} بند عمل منفّذ</div><div class="g"><div class="st"><b>${N(c.all)}</b><span>بنود البرنامج</span></div><div class="st"><b>${N(c.done)}</b><span>مكتمل</span></div><div class="st"><b>${N(c.part)}</b><span>جزئي</span></div><div class="st"><b>${N(c.no)}</b><span>لم يبدأ</span></div><div class="st"><b>${N(P.tr.filter(x=>x.fl.length).length)}</b><span>فروق عن الموقع</span></div><div class="st"><b>${N(c.late)}</b><span>متأخر</span></div></div>`;
@@ -65,15 +79,15 @@ function render(){const A=items();const c={all:A.length,done:0,part:0,no:0,late:
  const L=A.filter(i=>tab=='cp'?(i.g=='cp'||i.g=='au'):i.g==tab).filter(i=>{const s=stat(i);return !flt||(flt=='no'&&!s.d)||(flt=='part'&&s.d&&s.d<s.n)||(flt=='done'&&s.d==s.n)||(flt=='fl'&&i.fl.length)});
  let h='',last='';
  L.forEach(i=>{const grp=i.g=='tr'?((i.st?'محطة '+i.st+' · ':'')+i.f):'';if(i.g=='tr'&&grp!==last){h+=`<div class="fh">${grp}</div>`;last=grp}
-  const s=stat(i),st=ST[i.k]||{t:{},n:''},rem=i.T.filter(t=>!(st.t&&st.t[t[0]])).map(t=>t[1]);
-  h+=`<div class="it ${st.o?'o':''}" data-k="${i.k}"><div class="hd"><span class="nm">${i.n}</span><span class="mu">${i.sub}</span>${i.fl.length?'<span class="pill pf">فرق</span>':''}<span class="pill ${s.c}">${s.x}</span></div><div class="bd">${i.T.map(t=>{const d=st.t&&st.t[t[0]];return `<label class="tk"><input type="checkbox" data-k="${i.k}" data-t="${t[0]}" ${d?'checked':''}><span>${t[1]}</span><span class="d">${d?d.split('-').reverse().join('/'):''}</span></label>`}).join('')}${rem.length&&rem.length<i.T.length?`<div class="rem">المتبقي: ${rem.join('، ')}</div>`:''}<textarea data-k="${i.k}" placeholder="ملاحظات التنفيذ، أي عيب يلزم يتصلح...">${st.n||''}</textarea>${i.fl.length?`<div class="fl">فرق عن الموقع${i.sn?' ('+i.sn+')':''}: ${i.fl.join(' · ')}. لم يُعدَّل شيء في سجل المحول.</div>`:''}</div></div>`});
+  const s=stat(i),rem=i.T.filter(t=>!tv(i.k,t[0])).map(t=>t[1]);
+  h+=`<div class="it ${OP[i.k]?'o':''}" data-k="${i.k}"><div class="hd"><span class="nm">${i.n}</span><span class="mu">${i.sub}</span>${i.fl.length?'<span class="pill pf">فرق</span>':''}<span class="pill ${s.c}">${s.x}</span></div><div class="bd">${i.T.map(t=>{const d=tv(i.k,t[0]);return `<label class="tk"><input type="checkbox" data-k="${i.k}" data-t="${t[0]}" ${d?'checked':''}><span>${t[1]}</span><span class="d">${d?d.split('-').reverse().join('/'):''}</span></label>`}).join('')}${rem.length&&rem.length<i.T.length?`<div class="rem">المتبقي: ${rem.join('، ')}</div>`:''}<textarea data-k="${i.k}" placeholder="ملاحظات التنفيذ، أي عيب يلزم يتصلح...">${(S[i.k]&&S[i.k].n&&S[i.k].n[0])||''}</textarea>${i.fl.length?`<div class="fl">فرق عن الموقع${i.sn?' ('+i.sn+')':''}: ${i.fl.join(' · ')}. لم يُعدَّل شيء في سجل المحول.</div>`:''}</div></div>`});
  $('lst').innerHTML=h||'<div class="mu">لا بنود</div>';
  $('ftn').textContent='البنود والمهام مأخوذة من نص الورقة وتحتاج مراجعة. "متأخر" يظهر فقط بعد ٣١/١٢/٢٠٢٦ للبنود غير المكتملة. كل مهمة تتعلّم لوحدها، ومفيش زر واحد يعلّم البند كله.'}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t&&t.closest('#tabs')){tab=t.dataset.t;render();return}
- const h=e.target.closest('.hd');if(h){const k=h.parentNode.dataset.k;(ST[k]=ST[k]||{t:{}}).o=!(ST[k]||{}).o;save();render()}});
+ const h=e.target.closest('.hd');if(h){const k=h.parentNode.dataset.k;OP[k]=!OP[k];saveOP();render()}});
 document.addEventListener('change',e=>{const c=e.target;if(c.id=='fs'){flt=c.value;render();return}
- if(c.type=='checkbox'){const s=ST[c.dataset.k]=ST[c.dataset.k]||{t:{}};s.t=s.t||{};if(c.checked)s.t[c.dataset.t]=todayStr();else delete s.t[c.dataset.t];s.o=true;save();render()}
- else if(c.tagName=='TEXTAREA'){const s=ST[c.dataset.k]=ST[c.dataset.k]||{t:{}};s.n=c.value;s.o=true;save()}});
+ if(c.type=='checkbox'){const s=S[c.dataset.k]=S[c.dataset.k]||{t:{}};s.t=s.t||{};s.t[c.dataset.t]=[c.checked?todayStr():'',Date.now()];OP[c.dataset.k]=true;saveOP();queue();render()}
+ else if(c.tagName=='TEXTAREA'){const s=S[c.dataset.k]=S[c.dataset.k]||{t:{}};s.n=[c.value,Date.now()];OP[c.dataset.k]=true;saveOP();queue()}});
 (async()=>{const k=sessionStorage.getItem('tf_k');if(!k){location.replace('/');return}
- try{P=await unlock(k);try{ST=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){ST={}};$('ti').textContent=P.title;render()}catch(e){document.body.innerHTML='<div class="w mu">تعذّر الفتح، سجّل الدخول من جديد.</div>'}})();
+ try{P=await unlock(k);try{S=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){S={}};try{OP=JSON.parse(localStorage.getItem('prog_open')||'{}')}catch(e){OP={}};try{const old=JSON.parse(localStorage.getItem('prog_2026_12')||'null');if(old&&!localStorage.getItem(SK)){for(const k in old){const x=old[k],d=S[k]={t:{}};for(const t in (x.t||{}))d.t[t]=[x.t[t],1];if(x.n)d.n=[x.n,1]}save()}}catch(e){}$('ti').textContent=P.title;render();setSync(TOKEN()?'saving':'local');pull();document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})}catch(e){document.body.innerHTML='<div class="w mu">تعذّر الفتح، سجّل الدخول من جديد.</div>'}})();
 </script></body></html>
