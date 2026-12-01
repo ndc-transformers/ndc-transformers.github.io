@@ -23,7 +23,7 @@ const $=id=>document.getElementById(id),b64=s=>Uint8Array.from(atob(s),c=>c.char
 function showTab(t){const d=t=='dash';$('fd').hidden=!d;$('fv').hidden=t!='view';$('fc').hidden=t!='crok';$('fp').hidden=t!='prog';$('tpg').classList.toggle('on',t=='prog');$('tdash').classList.toggle('on',d);$('tview').classList.toggle('on',t=='view');$('tcr').classList.toggle('on',t=='crok');sessionStorage.setItem('tf_tab',t)}
 function doLogout(){sessionStorage.clear();location.replace('/')}
 function enter(){$('login').style.display='none';$('shell').style.display='flex';
- if(!$('fd').src){$('fd').src='/app/dash.html';$('fv').src='/app/view.html';$('fc').src='/app/crok.html';$('fp').src='/app/prog.html'}showTab(sessionStorage.getItem('tf_tab')||'dash')}
+ if(!$('fd').src){$('fd').src='/app/dash.html';$('fv').src='/app/view_d.html';$('fc').src='/app/crok.html';$('fp').src='/app/prog.html'}showTab(sessionStorage.getItem('tf_tab')||'dash')}
 $('tdash').onclick=()=>showTab('dash');$('tview').onclick=()=>{try{$('fv').contentWindow.location.reload()}catch(e){}showTab('view')};$('tcr').onclick=()=>showTab('crok');$('tpg').onclick=()=>showTab('prog');$('lo').onclick=doLogout;
 $('lf').onsubmit=async e=>{e.preventDefault();$('err').textContent='';const u=$('u').value.trim().toLowerCase(),p=$('p').value;
  try{if(u!=='admin')throw 0;const r=await fetch('/data.txt',{cache:'no-store'});const x=b64((await r.text()).trim());
