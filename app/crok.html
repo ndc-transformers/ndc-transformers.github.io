@@ -27,7 +27,7 @@ const R=[['ov','كل الكروكي'],...[0,1,2,3,4,5,6,7,8,9,10,11,13].map(k=>[
 let KEY=null,cache={},tx=0,ty=0,sc=1,iw=1,ih=1;
 async function getImg(name){
  if(cache[name])return cache[name];
- const r=await fetch('/crk-'+name+'.txt',{cache:'force-cache'});if(!r.ok)throw 0;const u=b64((await r.text()).trim());
+ const r=await fetch('/crk-'+name+(/^[fo]\d/.test(name)?'k':'')+'.txt',{cache:'force-cache'});if(!r.ok)throw 0;const u=b64((await r.text()).trim());
  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(16,28)},await key(u.slice(0,16)),u.slice(28));
  return cache[name]=URL.createObjectURL(new Blob([pt],{type:'image/png'}));}
 let kc={};async function key(salt){const s=Array.from(salt).join(',');if(kc[s])return kc[s];
