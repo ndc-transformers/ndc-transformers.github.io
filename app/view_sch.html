@@ -73,7 +73,7 @@ mark{background:#d4af5f55;color:inherit;border-radius:3px}
 #sw .ln1,#sw .ln2{display:inline-block;width:24px;height:0;border-top:4px solid #1f9d55;vertical-align:middle;margin-inline-end:5px}
 #sw .ln2{border-top:3px dashed #e0861a}
 #sw .dm{display:inline-block;width:10px;height:10px;background:#fff;border:2px solid #7a5cff;transform:rotate(45deg);margin-inline-end:6px;vertical-align:middle}
-.rmu{background:none;border:0}.rmu i{display:block;width:12px;height:12px;background:#fff;border:2px solid #7a5cff;transform:rotate(45deg)}
+.rmu{background:none;border:0}.schtip.hub{background:#7a5cffdd;font-weight:700}.rmu span{position:absolute;top:22px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#7a5cffdd;color:#fff;font:700 11px Tajawal,sans-serif;padding:1px 6px;border-radius:6px}.rmu i{display:block;width:16px;height:16px;background:#fff;border:2px solid #7a5cff;transform:rotate(45deg)}
 #sv{margin-inline-start:8px}#sv.on{background:var(--ac,#d4af5f);color:#000}
 .dot i{display:block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0007}
 .more{display:block;margin:10px auto;padding:8px 20px;border-radius:9px;border:1px solid var(--bd);background:var(--card);cursor:pointer}
@@ -196,15 +196,15 @@ function drawSch(fit){
  if(!sOn){return}
  const P={},N={};SCH.nodes.forEach(n=>N[n.k]=n);
  SCH.nodes.filter(n=>n.t=='T').forEach(n=>{const d=D.find(x=>x.id==n.id);if(d&&d.la&&d.lo)P[n.k]=[d.la,d.lo]});
- for(let it=0;it<3;it++)SCH.nodes.filter(n=>n.t=='R'&&!P[n.k]).forEach(n=>{const q=n.at.map(k=>P[k]).filter(Boolean);if(q.length==n.at.length&&q.length)P[n.k]=[q.reduce((s,x)=>s+x[0],0)/q.length,q.reduce((s,x)=>s+x[1],0)/q.length]});
+ SCH.nodes.filter(n=>n.t=='R').forEach(n=>{const q=P[n.near[0]];if(q)P[n.k]=[q[0]+n.near[1]/111000,q[1]+n.near[2]/(111000*Math.cos(q[0]*Math.PI/180))]});
  const nm=k=>N[k].t=='T'?((D.find(x=>x.id==N[k].id)||{}).n||N[k].code):N[k].n;
  const pts=[];
  SCH.edges.forEach(e=>{const a=P[e.a],b=P[e.b];if(!a||!b)return;pts.push(a,b);
   const ln=L.polyline([a,b],e.c==1?{color:'#1f9d55',weight:5,opacity:.95}:e.c==2?{color:'#1f9d55',weight:3,opacity:.85}:{color:'#e0861a',weight:3,opacity:.95,dashArray:'8 8'}).addTo(sLayer);
   const w=N[e.a].t=='R'||N[e.b].t=='R';
-  ln.bindPopup(`<b>${esc(nm(e.a))} ↔ ${esc(nm(e.b))}</b><br>${e.c==1?'وصلة مباشرة، مؤكدة من مخطط حسن':e.c==2?'مؤكدة من مخطط حسن عبر RMU (موضع الـ RMU على الخريطة تقريبي)':'غير مؤكدة'}${e.c==1?'<br>المسافة بخط مستقيم بين الموقعين: '+Math.round(hvd(a,b))+' م':''}<br><i>للتخطيط فقط، ليست مسار الكابل الفعلي</i>`)});
+  ln.bindPopup(`<b>${esc(nm(e.a))} ↔ ${esc(nm(e.b))}</b><br>${e.c==1?'وصلة مباشرة، مؤكدة من مخطط حسن':e.c==2?'مؤكدة من مخطط حسن: وصلة إلى نقطة تجميع الكومباكت (موضع الكومباكت تقريبي)':'غير مؤكدة'}${e.c==1?'<br>المسافة بخط مستقيم بين الموقعين: '+Math.round(hvd(a,b))+' م':''}<br><i>للتخطيط فقط، ليست مسار الكابل الفعلي</i>`)});
  SCH.nodes.filter(n=>n.t=='T'&&P[n.k]).forEach(n=>{L.circleMarker(P[n.k],{radius:11,color:'#1f9d55',weight:3,fill:false,interactive:false}).bindTooltip(esc(nm(n.k)),{permanent:true,direction:'top',offset:[0,-8],className:'schtip'}).addTo(sLayer)});
- SCH.nodes.filter(n=>n.t=='R'&&P[n.k]).forEach(n=>{pts.push(P[n.k]);L.marker(P[n.k],{icon:L.divIcon({className:'rmu',html:'<i></i>',iconSize:[12,12]})}).bindPopup(`<b>${esc(n.n)}</b><br>موضع تقريبي (متوسط المحولات المتصلة به). لا توجد إحداثيات له في الموقع.`).addTo(sLayer)});
+ SCH.nodes.filter(n=>n.t=='R'&&P[n.k]).forEach(n=>{pts.push(P[n.k]);const cn=SCH.edges.filter(e=>e.a==n.k||e.b==n.k).map(e=>nm(e.a==n.k?e.b:e.a));L.marker(P[n.k],{icon:L.divIcon({className:'rmu',html:'<i></i><span'+(/الصرف 2/.test(n.n)?' style="top:-22px"':'')+'>'+esc(n.n.replace(/ \(.*\)/,''))+'</span>',iconSize:[18,18]})}).bindPopup(`<b>${esc(n.n)}</b><br>نقطة تجميع مشتركة (${n.cells} وصلات): ${cn.map(esc).join('، ')}<br><i>موضع تقريبي (قرب المحول المسمى باسمه)، بانتظار تأكيد حسن</i>`).addTo(sLayer)});
  if(fit&&pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:17});
 }
 let sCtl=null;
@@ -212,7 +212,7 @@ function schUI(){$('sv').classList.toggle('on',sOn);if(sCtl){map.removeControl(s
  const nk=SCH.edges.filter(e=>e.c==1).length,nr=SCH.edges.filter(e=>e.c==2).length,nu=SCH.edges.filter(e=>!e.c).length;
  sCtl=L.control({position:'topright'});sCtl.onAdd=()=>{const w=L.DomUtil.create('div','');w.id='sw';L.DomEvent.disableClickPropagation(w);
  w.innerHTML=`<b>للتخطيط فقط / غير مؤكد:</b> الوصلات مؤكدة من المخطط وليست مسار الكابل الفعلي.
- <div class="lg2"><span><i class="ln1"></i>وصلة مباشرة مؤكدة (${nk})</span><span><i class="ln1" style="border-top-width:2px"></i>مؤكدة عبر RMU (${nr})</span>${nu?`<span><i class="ln2"></i>غير مؤكدة (${nu})</span>`:""}<span><i class="dm"></i>RMU تقريبي</span></div>
+ <div class="lg2"><span><i class="ln1"></i>وصلة مباشرة مؤكدة (${nk})</span><span><i class="ln1" style="border-top-width:2px"></i>مؤكدة بين محول والكومباكت (${nr})</span>${nu?`<span><i class="ln2"></i>غير مؤكدة (${nu})</span>`:""}<span><i class="dm"></i>كومباكت (نقطة تجميع، موضع تقريبي)</span></div>
  <details><summary>تفاصيل</summary>المصدر: ${esc(SCH.src)}. المخطط ليس خريطة: الخطوط مستقيمة بين المواقع. راجع الشبكة الفعلية قبل أي تشغيل أو فصل.<br>تجربة على مغذي واحد: ${esc(SCH.feeder)}، ${SCH.nodes.filter(n=>n.t=='T').length} محولات.${(SCH.notes||[]).map(x=>'<br>'+esc(x)).join('')}${SCH.skipped.length?'<br>غير ظاهر: محول K00072-P موجود في الرسم وغير موجود في الموقع، ومصدر المغذي (DP154) بلا إحداثيات.':''}</details>`;return w};sCtl.addTo(map)}
 function setView(v){view=v;$('sv').hidden=!(SCH&&v=='map');$('list').style.display=v=='list'?'grid':'none';$('map').style.display=v=='map'?'block':'none';$('vt').textContent=v=='map'?'القائمة':'الخريطة';render()}
 function filters(){
