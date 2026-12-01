@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>برنامج الشهر</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070707;--card:#121110;--bd:#2a2418;--tx:#f1e9d6;--mu:#9a8e72;--ac:#d4af5f;--ac2:#e8d9a8;--ok:#5fbf7a;--wr:#e6b34a;--rd:#d62b2b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Tajawal,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.w{max-width:760px;margin:0 auto;padding:10px}
+.dft{background:#3a2b00;color:#ffd36b;font-size:12px;padding:6px 10px;border-radius:9px;margin-bottom:8px}
+h1{font-size:16px;margin:4px 0;color:var(--ac2)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;margin-bottom:8px}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ac)}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.st{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:6px;text-align:center}.st b{display:block;font-size:18px;color:var(--ac)}.st span{font-size:11px;color:var(--mu)}
+.mu{color:var(--mu);font-size:12px}
+.tabs{display:flex;gap:6px;margin:8px 0;overflow-x:auto}.tabs button{flex:none;padding:6px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--card);cursor:pointer}.tabs button.on{background:var(--ac);color:#1a1303;font-weight:700;border-color:var(--ac)}
+select{padding:6px 8px;background:var(--bg);border:1px solid var(--bd);border-radius:9px}
+.fh{color:var(--ac);font-weight:700;margin:12px 2px 4px}
+.it{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-bottom:6px}
+.hd{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;flex-wrap:wrap}
+.hd .nm{font-weight:700;flex:1;min-width:110px}
+.pill{display:inline-block;border-radius:6px;padding:0 7px;font-size:11px;font-weight:700;white-space:nowrap}
+.p0{background:#3a2b00;color:#ffd36b}.p1{background:#4a3a10;color:#ffe08a}.p2{background:#1f4d2c;color:#bff0cd}.pl{background:#6a1b1b;color:#ffb3b3}.pf{background:#5a2a12;color:#ffb27a}
+.bd{display:none;padding:2px 10px 10px;border-top:1px solid var(--bd)}.it.o .bd{display:block}
+.tk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px}.tk input[type=checkbox]{width:18px;height:18px;accent-color:#d4af5f}.tk .d{margin-inline-start:auto;font-size:11px;color:var(--mu)}
+.rem{font-size:12px;color:var(--wr);margin-top:4px}
+textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:6px 8px;margin-top:6px;min-height:44px}
+.fl{font-size:12px;color:#ffb27a;margin-top:4px}
+.ft{font-size:11px;color:var(--mu);margin:14px 2px}
+</style></head><body><div class="w">
+<div class="dft">مسودة للتجربة (غير منشورة): الحالة بتتحفظ على الجهاز ده بس. الأرقام منقولة من ورقة البرنامج وما اتراجعتش بعد.</div>
+<h1 id="ti">برنامج الصيانة الدورية</h1>
+<div class="card" id="sum"></div>
+<div class="tabs" id="tabs"></div>
+<div id="lst"></div>
+<div class="ft" id="ftn"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let P=null,ST={},tab='tr',flt='',SK='prog_2026_12';
+const TT=[['oil','منسوب الزيت'],['load','توازن الأحمال'],['ir','كاميرا حرارية'],['cap','قياس المكثفات'],['brk','عينة زيت وجهد الكسر'],['ph','صور قبل وبعد']];
+const TM=[['mt','الصيانة'],['ir','كاميرا حرارية']];
+const N=n=>n.toString().replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+async function unlock(pw){const r=await fetch('/data.txt',{cache:'no-store'});const x=b64((await r.text()).trim());
+ const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:x.slice(0,16),iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ const r2=await fetch('/prog.txt',{cache:'no-store'});const u=b64((await r2.text()).trim());
+ return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))))}
+function items(){const a=[];P.tr.forEach((x,i)=>a.push({k:'tr'+i,g:'tr',st:x.s,f:x.f,n:x.n,sub:N(x.k)+' kVA · '+x.t+(x.m?' · '+x.m:'')+(x.w?' · '+x.w:''),T:TT,fl:x.fl,sn:x.sn}));
+ P.mv.forEach((x,i)=>a.push({k:'mv'+i,g:'mv',st:x.s,f:x.f,n:'خط جهد متوسط: '+x.f,sub:x.km?N(x.km)+' كم':'بدون طول مذكور',T:TM,fl:[]}));
+ P.cp.forEach((x,i)=>a.push({k:'cp'+i,g:'cp',st:'',f:x.f,n:x.n,sub:'مغذي '+x.f+(x.pos?' (حسب مكانه في الورقة، يحتاج تأكيد)':''),T:TM,fl:[]}));
+ P.au.forEach((x,i)=>a.push({k:'au'+i,g:'au',st:'',f:x.f,n:x.n,sub:'مغذي '+x.f,T:TM,fl:[]}));return a}
+function stat(it){const s=ST[it.k]||{t:{}};const d=it.T.filter(t=>s.t&&s.t[t[0]]).length,n=it.T.length;
+ if(!d)return todayStr()>P.due?{c:'pl',x:'متأخر (عدّى ٣١/١٢)',d,n}:{c:'p0',x:'لم يبدأ',d,n};
+ if(d<n)return {c:'p1',x:'جزئي '+N(d)+'/'+N(n),d,n};return {c:'p2',x:'تم',d,n}}
+const todayStr=()=>new Date().toISOString().slice(0,10);
+function save(){try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}}
+function render(){const A=items();const c={all:A.length,done:0,part:0,no:0,late:0};A.forEach(i=>{const s=stat(i);if(s.d==s.n)c.done++;else if(s.d)c.part++;else c.no++;if(s.c=='pl')c.late++});
+ const tot=A.reduce((a,i)=>a+i.T.length,0),dn=A.reduce((a,i)=>a+stat(i).d,0);
+ $('sum').innerHTML=`<div class="mu">${P.title}</div><div class="mu">التسليم للمكتب الفني خلال ديسمبر (آخر يوم ٣١/١٢/٢٠٢٦)</div><div class="bar"><i style="width:${tot?Math.round(dn*100/tot):0}%"></i></div><div class="mu">${N(dn)} من ${N(tot)} بند عمل منفّذ</div><div class="g"><div class="st"><b>${N(c.all)}</b><span>بنود البرنامج</span></div><div class="st"><b>${N(c.done)}</b><span>مكتمل</span></div><div class="st"><b>${N(c.part)}</b><span>جزئي</span></div><div class="st"><b>${N(c.no)}</b><span>لم يبدأ</span></div><div class="st"><b>${N(P.tr.filter(x=>x.fl.length).length)}</b><span>فروق عن الموقع</span></div><div class="st"><b>${N(c.late)}</b><span>متأخر</span></div></div>`;
+ const TB=[['tr','المحولات ('+N(P.tr.length)+')'],['mv','خطوط الجهد المتوسط'],['cp','كومباكتات وجهاز فصل']];
+ $('tabs').innerHTML=TB.map(t=>`<button data-t="${t[0]}" class="${tab==t[0]?'on':''}">${t[1]}</button>`).join('')+`<select id="fs"><option value="">كل الحالات</option><option value="no">لم يبدأ</option><option value="part">جزئي</option><option value="done">تم</option><option value="fl">فيه فرق عن الموقع</option></select>`;
+ $('fs').value=flt;
+ const L=A.filter(i=>tab=='cp'?(i.g=='cp'||i.g=='au'):i.g==tab).filter(i=>{const s=stat(i);return !flt||(flt=='no'&&!s.d)||(flt=='part'&&s.d&&s.d<s.n)||(flt=='done'&&s.d==s.n)||(flt=='fl'&&i.fl.length)});
+ let h='',last='';
+ L.forEach(i=>{const grp=i.g=='tr'?((i.st?'محطة '+i.st+' · ':'')+i.f):'';if(i.g=='tr'&&grp!==last){h+=`<div class="fh">${grp}</div>`;last=grp}
+  const s=stat(i),st=ST[i.k]||{t:{},n:''},rem=i.T.filter(t=>!(st.t&&st.t[t[0]])).map(t=>t[1]);
+  h+=`<div class="it ${st.o?'o':''}" data-k="${i.k}"><div class="hd"><span class="nm">${i.n}</span><span class="mu">${i.sub}</span>${i.fl.length?'<span class="pill pf">فرق</span>':''}<span class="pill ${s.c}">${s.x}</span></div><div class="bd">${i.T.map(t=>{const d=st.t&&st.t[t[0]];return `<label class="tk"><input type="checkbox" data-k="${i.k}" data-t="${t[0]}" ${d?'checked':''}><span>${t[1]}</span><span class="d">${d?d.split('-').reverse().join('/'):''}</span></label>`}).join('')}${rem.length&&rem.length<i.T.length?`<div class="rem">المتبقي: ${rem.join('، ')}</div>`:''}<textarea data-k="${i.k}" placeholder="ملاحظات التنفيذ، أي عيب يلزم يتصلح...">${st.n||''}</textarea>${i.fl.length?`<div class="fl">فرق عن الموقع${i.sn?' ('+i.sn+')':''}: ${i.fl.join(' · ')}. لم يُعدَّل شيء في سجل المحول.</div>`:''}</div></div>`});
+ $('lst').innerHTML=h||'<div class="mu">لا بنود</div>';
+ $('ftn').textContent='البنود والمهام مأخوذة من نص الورقة وتحتاج مراجعة. "متأخر" يظهر فقط بعد ٣١/١٢/٢٠٢٦ للبنود غير المكتملة. كل مهمة تتعلّم لوحدها، ومفيش زر واحد يعلّم البند كله.'}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-t]');if(t&&t.closest('#tabs')){tab=t.dataset.t;render();return}
+ const h=e.target.closest('.hd');if(h){const k=h.parentNode.dataset.k;(ST[k]=ST[k]||{t:{}}).o=!(ST[k]||{}).o;save();render()}});
+document.addEventListener('change',e=>{const c=e.target;if(c.id=='fs'){flt=c.value;render();return}
+ if(c.type=='checkbox'){const s=ST[c.dataset.k]=ST[c.dataset.k]||{t:{}};s.t=s.t||{};if(c.checked)s.t[c.dataset.t]=todayStr();else delete s.t[c.dataset.t];s.o=true;save();render()}
+ else if(c.tagName=='TEXTAREA'){const s=ST[c.dataset.k]=ST[c.dataset.k]||{t:{}};s.n=c.value;s.o=true;save()}});
+(async()=>{const k=sessionStorage.getItem('tf_k');if(!k){location.replace('/');return}
+ try{P=await unlock(k);try{ST=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){ST={}};$('ti').textContent=P.title;render()}catch(e){document.body.innerHTML='<div class="w mu">تعذّر الفتح، سجّل الدخول من جديد.</div>'}})();
+</script></body></html>
