@@ -34,6 +34,7 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0 8px}
 .sb input:focus{border-color:var(--ac)}
 .sb .x{position:absolute;left:8px;top:7px;width:26px;height:26px;border:0;background:none;color:var(--mu);font-size:18px;cursor:pointer}
 .fl{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+@media(min-width:700px){.fl{flex-wrap:wrap;overflow-x:visible}.fl>*{flex:0 0 auto}}
 .fl::-webkit-scrollbar{display:none}
 .ch,.fl select{flex:none;padding:4px 11px;border-radius:999px;border:1px solid var(--bd);background:var(--card);font-size:12px;cursor:pointer;white-space:nowrap}
 .ch.on{background:var(--ac);color:#1a1303;border-color:var(--ac);font-weight:700}
@@ -79,6 +80,13 @@ mark{background:#d4af5f55;color:inherit;border-radius:3px}
 #lb{position:fixed;inset:0;z-index:60;background:#000e;display:none;align-items:center;justify-content:center}
 #lb img{max-width:100%;max-height:100%}
 #lb button{position:absolute;top:10px;left:10px}
+#lb .nv{top:50%;transform:translateY(-50%);width:48px;height:64px;padding:0;font-size:34px;line-height:1;border-radius:12px;background:#000a;color:var(--ac2);border:1px solid var(--ac);cursor:pointer;z-index:2}
+#lb .nv,#lb #lc{direction:ltr;unicode-bidi:isolate}
+#lb .nv:hover{background:var(--ac);color:#1a1303}
+#lb #ln{left:14px}#lb #lp{right:14px;left:auto}
+#lb #lc{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#000a;color:var(--ac2);padding:3px 12px;border-radius:12px;font-size:13px}
+#lb img{max-width:calc(100% - 150px);max-height:100%;touch-action:pan-y}
+@media(max-width:600px){#lb img{max-width:100%}#lb .nv{width:40px;height:54px;font-size:28px}#lb #ln{left:6px}#lb #lp{right:6px}}
 #lo{display:none!important}
 .lb2{display:inline-block;padding:0 7px;border-radius:6px;font-size:11px;border:1px solid var(--bd)}
 .ld-g{color:#6fcf8a;border-color:#6fcf8a}.ld-y{color:#e6b34a;border-color:#e6b34a}.ld-r{color:#ff6b6b;border-color:#ff6b6b;font-weight:700}.ld-o{opacity:.6;font-style:italic}
@@ -105,7 +113,7 @@ mark{background:#d4af5f55;color:inherit;border-radius:3px}
 <div class="meta"><span id="cnt"></span></div>
 <div id="list"></div>
 <div id="map"></div>
-<div id="gal"><div class="gh"><b id="gt"></b><button class="ib" id="gx">إغلاق</button></div><div id="gb"></div></div><div id="lb"><button class="ib" id="lx">إغلاق</button><img alt=""></div>
+<div id="gal"><div class="gh"><b id="gt"></b><button class="ib" id="gx">إغلاق</button></div><div id="gb"></div></div><div id="lb"><button class="ib" id="lx">إغلاق</button><button class="nv" id="ln" aria-label="التالي">‹</button><button class="nv" id="lp" aria-label="السابق">›</button><span id="lc"></span><img alt=""></div>
 <footer class="foot"><span class="credit">Designed by <b>Eng. Hassan El-Tamimy</b></span></footer>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -211,7 +219,12 @@ async function openG(id){
  $('gb').innerHTML=Object.keys(by).map(k=>`<div class="gd">${AD(k.split('|')[0])}${k.split('|')[1]?' - '+esc(k.split('|')[1]):''}</div><div class="gg">${by[k].map(e=>`<div class="t" data-f="${e.f}"></div>`).join('')}</div>`).join('');
  for(const el of $('gb').querySelectorAll('.t')){dec(el.dataset.f).then(b=>{const u=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));el.dataset.u=u;el.style.backgroundImage=`url(${u})`}).catch(()=>{})}
 }
-$('gb').onclick=e=>{const t=e.target.closest('.t');if(t&&t.dataset.u){$('lb').querySelector('img').src=t.dataset.u;$('lb').style.display='flex'}};
+let LI=0,LT=[];
+function lbShow(i){LT=[...$('gb').querySelectorAll('.t')].filter(x=>x.dataset.u);if(!LT.length)return;LI=(i+LT.length)%LT.length;$('lb').querySelector('img').src=LT[LI].dataset.u;$('lb').style.display='flex';$('lc').textContent=(LI+1)+' / '+LT.length;const m=LT.length<2?'none':'';$('ln').style.display=m;$('lp').style.display=m}
+$('gb').onclick=e=>{const t=e.target.closest('.t');if(t&&t.dataset.u){LT=[...$('gb').querySelectorAll('.t')].filter(x=>x.dataset.u);lbShow(LT.indexOf(t))}};
+$('ln').onclick=e=>{e.stopPropagation();lbShow(LI+1)};$('lp').onclick=e=>{e.stopPropagation();lbShow(LI-1)};
+document.addEventListener('keydown',e=>{if($('lb').style.display!='flex')return;if(e.key=='ArrowLeft'){lbShow(LI+1);e.preventDefault()}else if(e.key=='ArrowRight'){lbShow(LI-1);e.preventDefault()}else if(e.key=='Escape'){$('lb').style.display='none'}});
+{let sx=null;$('lb').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});$('lb').addEventListener('touchend',e=>{if(sx===null)return;const d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>50)lbShow(LI+(d>0?1:-1))},{passive:true})}
 $('gx').onclick=()=>{$('gal').style.display='none';document.body.style.overflow=''};
 $('lx').onclick=()=>$('lb').style.display='none';
 $('lb').onclick=e=>{if(e.target.id=='lb')$('lb').style.display='none'};
