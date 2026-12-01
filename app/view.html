@@ -198,11 +198,11 @@ function drawSch(fit){
  if(!sOn){if(lbLayer)lbLayer.clearLayers();return}
  const P={},N={};SCH.nodes.forEach(n=>N[n.k]=n);
  SCH.nodes.filter(n=>n.t=='T').forEach(n=>{const d=D.find(x=>x.id==n.id);if(d&&d.la&&d.lo)P[n.k]=[d.la,d.lo]});
- SCH.nodes.filter(n=>n.t=='R').forEach(n=>{const q=P[n.near[0]];if(n.pos)P[n.k]=n.pos;else if(q)P[n.k]=[q[0]+n.near[1]/111000,q[1]+n.near[2]/(111000*Math.cos(q[0]*Math.PI/180))]});
+ SCH.nodes.filter(n=>n.t=='R').forEach(n=>{const q=P[n.near[0]];if(n.at&&P[n.at])P[n.k]=P[n.at];else if(n.pos)P[n.k]=n.pos;else if(q)P[n.k]=[q[0]+n.near[1]/111000,q[1]+n.near[2]/(111000*Math.cos(q[0]*Math.PI/180))]});
  SCH.nodes.filter(n=>n.t=='S'||n.t=='B').forEach(n=>P[n.k]=(n.t=='S'&&sMode==1)?n.rpos:n.pos);
  const nm=k=>N[k].t=='T'?((D.find(x=>x.id==N[k].id)||{}).n||N[k].code):N[k].n;
  const pts=[];LB=[];SLN=[];
- SCH.edges.forEach(e=>{const a=P[e.a],b=P[e.b];if(!a||!b)return;if(!(sMode==1&&e.c==4))pts.push(a,b);
+ SCH.edges.forEach(e=>{const a=P[e.a],b=P[e.b];if(!a||!b)return;if(Math.abs(a[0]-b[0])*111000<7&&Math.abs(a[1]-b[1])*95000<7)return;if(!(sMode==1&&e.c==4))pts.push(a,b);
   const BN=(e.bm!==undefined&&sMode==1)?e.bm:e.bend;const bz=BN?(()=>{const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],kx=Math.cos(a[0]*Math.PI/180),dx=(b[1]-a[1])*kx,dy=b[0]-a[0],c=[m[0]+dx*BN,m[1]-dy*BN/kx],o=[];for(let i=0;i<=20;i++){const t=i/20,u=1-t;o.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]])}return o})():[a,b];
   SLN.push(bz);schExtra(e,bz,sLayer);const ln=L.polyline(bz,e.c==4?{color:'#2f6fdb',weight:4,opacity:.95}:e.c==5?{color:'#1f9d55',weight:4,opacity:.95}:e.c==1?{color:'#1f9d55',weight:5,opacity:.95}:e.c==2?{color:'#1f9d55',weight:3,opacity:.85}:{color:'#e0861a',weight:3,opacity:.95,dashArray:'8 8'}).addTo(sLayer);
   const w=N[e.a].t=='R'||N[e.b].t=='R';
