@@ -73,7 +73,7 @@ mark{background:#d4af5f55;color:inherit;border-radius:3px}
 #sw .ln1,#sw .ln2{display:inline-block;width:24px;height:0;border-top:4px solid #1f9d55;vertical-align:middle;margin-inline-end:5px}
 #sw .ln2{border-top:3px dashed #e0861a}
 #sw .dm{display:inline-block;width:10px;height:10px;background:#fff;border:2px solid #7a5cff;transform:rotate(45deg);margin-inline-end:6px;vertical-align:middle}
-.rmu{background:none;border:0}.schtip.hub{background:#7a5cffdd;font-weight:700}.rmu span{position:absolute;left:50%;top:22px;transform:translateX(-50%);white-space:nowrap;background:#7a5cffdd;color:#fff;font:700 11px Tajawal,sans-serif;padding:1px 6px;border-radius:6px}.sl span{position:absolute;white-space:nowrap;font:600 11px Tajawal,sans-serif;padding:1px 6px;border-radius:6px;color:#fff;pointer-events:none}.sl .lt{background:#000b;border:1px solid #fff3}.sl .lh{background:#7a5cffdd;font-weight:700}.sl{background:none;border:0}@media(max-width:600px){#sw{max-width:190px;font-size:11px;padding:6px 8px}#sw .lg2{display:none}}.rmu span.top{top:-22px}.rmu span.left{top:50%;left:-6px;transform:translate(-100%,-50%)}.rmu span.right{top:50%;left:24px;transform:translateY(-50%)}.rmu i{display:block;width:16px;height:16px;background:#fff;border:2px solid #7a5cff;transform:rotate(45deg)}
+.rmu{background:none;border:0}.schtip.hub{background:#7a5cffdd;font-weight:700}.rmu span{position:absolute;left:50%;top:22px;transform:translateX(-50%);white-space:nowrap;background:#7a5cffdd;color:#fff;font:700 11px Tajawal,sans-serif;padding:1px 6px;border-radius:6px}.sl span{position:absolute;white-space:nowrap;font:600 11px Tajawal,sans-serif;padding:1px 6px;border-radius:6px;color:#fff;pointer-events:none}.sl .lt{background:#000b;border:1px solid #fff3}.sl .lh{background:#7a5cffdd;font-weight:700}.sl{background:none;border:0}@media(max-width:600px){#sw{max-width:190px;font-size:11px;padding:6px 8px}#sw .lg2{display:none}}.swm,.cellm,.stm{background:none;border:0}.swm i{display:block;width:10px;height:10px;background:#e03131;border:2px solid #fff}.cellm i{display:block;width:12px;height:12px;border-radius:50%;background:#2f6fdb;border:2px solid #fff}.stm i{display:block;margin:auto}.stm i.st{width:20px;height:20px;background:#b34700;border:3px solid #fff;border-radius:4px;margin-top:3px}.stm i.bd{width:24px;height:14px;background:#2f6fdb;border:3px solid #fff;border-radius:3px;margin-top:6px}.sl .ls{background:#b34700dd;font-weight:700}.sl .lc{background:#2f6fdbdd;font-weight:700}.sl .lk{background:#e03131dd}.sl .lg{background:#000a;border:1px solid #fff3;font-size:10px;padding:0 4px;line-height:14px}.rmu span.top{top:-22px}.rmu span.left{top:50%;left:-6px;transform:translate(-100%,-50%)}.rmu span.right{top:50%;left:24px;transform:translateY(-50%)}.rmu i{display:block;width:16px;height:16px;background:#fff;border:2px solid #7a5cff;transform:rotate(45deg)}
 #sv{margin-inline-start:8px}#sv.on{background:var(--ac,#d4af5f);color:#000}
 .dot i{display:block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0007}
 .more{display:block;margin:10px auto;padding:8px 20px;border-radius:9px;border:1px solid var(--bd);background:var(--card);cursor:pointer}
@@ -144,7 +144,7 @@ const SH={"ground": "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><rect x=\"
 const badge=k=>(SH[k]||'')+'<b>'+({u:'؟',pole:'معلق',kiosk:'كشك',ground:'قاعدة',room:'حجرة'})[k]+'</b>';
 const TN={u:'النوع غير محدد',pole:'معلق',kiosk:'كشك',ground:'قاعدة',room:'حجرة'},CYC=['u','pole','kiosk','ground','room'],COL={u:'#9a8e72',pole:'#ffd36b',kiosk:'#d4af5f',ground:'#fff1c2',room:'#c98a4b'};
 const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>';
-let LB=[],SLN=[],lbLayer=null,SCH=null,sLayer=null,sOn=false;
+let LB=[],SLN=[],lbLayer=null,SCH=null,sLayer=null,sOn=false,sMode=0;
 let nv='',ex='',lv='',tv='',D=[],types=JSON.parse(localStorage.getItem('tf_types')||'{}'),fd='',pv=0,kv='',view='list',lim=60,map,layer;
 const typ=d=>types[d.id]||d.t||'u';
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -197,13 +197,15 @@ function drawSch(fit){
  const P={},N={};SCH.nodes.forEach(n=>N[n.k]=n);
  SCH.nodes.filter(n=>n.t=='T').forEach(n=>{const d=D.find(x=>x.id==n.id);if(d&&d.la&&d.lo)P[n.k]=[d.la,d.lo]});
  SCH.nodes.filter(n=>n.t=='R').forEach(n=>{const q=P[n.near[0]];if(n.pos)P[n.k]=n.pos;else if(q)P[n.k]=[q[0]+n.near[1]/111000,q[1]+n.near[2]/(111000*Math.cos(q[0]*Math.PI/180))]});
+ SCH.nodes.filter(n=>n.t=='S'||n.t=='B').forEach(n=>P[n.k]=(n.t=='S'&&sMode==1)?n.rpos:n.pos);
  const nm=k=>N[k].t=='T'?((D.find(x=>x.id==N[k].id)||{}).n||N[k].code):N[k].n;
  const pts=[];LB=[];SLN=[];
- SCH.edges.forEach(e=>{const a=P[e.a],b=P[e.b];if(!a||!b)return;pts.push(a,b);
-  const bz=e.bend?(()=>{const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],kx=Math.cos(a[0]*Math.PI/180),dx=(b[1]-a[1])*kx,dy=b[0]-a[0],c=[m[0]+dx*e.bend,m[1]-dy*e.bend/kx],o=[];for(let i=0;i<=20;i++){const t=i/20,u=1-t;o.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]])}return o})():[a,b];
-  SLN.push(bz);const ln=L.polyline(bz,e.c==1?{color:'#1f9d55',weight:5,opacity:.95}:e.c==2?{color:'#1f9d55',weight:3,opacity:.85}:{color:'#e0861a',weight:3,opacity:.95,dashArray:'8 8'}).addTo(sLayer);
+ SCH.edges.forEach(e=>{const a=P[e.a],b=P[e.b];if(!a||!b)return;if(!(sMode==1&&e.c==4))pts.push(a,b);
+  const BN=(e.bm!==undefined&&sMode==1)?e.bm:e.bend;const bz=BN?(()=>{const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],kx=Math.cos(a[0]*Math.PI/180),dx=(b[1]-a[1])*kx,dy=b[0]-a[0],c=[m[0]+dx*BN,m[1]-dy*BN/kx],o=[];for(let i=0;i<=20;i++){const t=i/20,u=1-t;o.push([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]])}return o})():[a,b];
+  SLN.push(bz);schExtra(e,bz,sLayer);const ln=L.polyline(bz,e.c==4?{color:'#2f6fdb',weight:4,opacity:.95}:e.c==5?{color:'#1f9d55',weight:4,opacity:.95}:e.c==1?{color:'#1f9d55',weight:5,opacity:.95}:e.c==2?{color:'#1f9d55',weight:3,opacity:.85}:{color:'#e0861a',weight:3,opacity:.95,dashArray:'8 8'}).addTo(sLayer);
   const w=N[e.a].t=='R'||N[e.b].t=='R';
-  ln.bindPopup(`<b>${esc(nm(e.a))} ↔ ${esc(nm(e.b))}</b><br>${e.c==1?'وصلة مباشرة، مؤكدة من مخطط حسن':e.c==2?'مؤكدة من مخطط حسن: وصلة إلى نقطة تجميع الكومباكت (موضع الكومباكت تقريبي)':'غير مؤكدة'}${e.c==1?'<br>المسافة بخط مستقيم بين الموقعين: '+Math.round(hvd(a,b))+' م':''}<br><i>للتخطيط فقط، ليست مسار الكابل الفعلي</i>`)});
+  ln.bindPopup(`<b>${esc(nm(e.a))} ↔ ${esc(nm(e.b))}</b>${e.cell?'<br>خلية '+e.cell+' في المحطة'+(e.sz?'، كابل '+e.sz+' Xlpe':''):''}${e.leg?'<br>'+esc(e.leg)+'، '+e.len+' م '+e.sz+' Xlpe، سكينة على الخط':''}${e.c<4&&e.len?'<br>طول الكابل (تصميم، من الرسم): '+e.len+' م'+(e.sz?' '+e.sz+' Xlpe':''):''}${e.note?'<br>'+esc(e.note):''}<br>${e.c>=4?'مأخوذ من رسم لوحة توزيع العزيزة (PDF) ومن كلام حسن؛ الموضع تخطيطي':e.c==1?'وصلة مباشرة، مؤكدة من مخطط حسن':e.c==2?'مؤكدة من مخطط حسن: وصلة إلى نقطة تجميع الكومباكت (موضع الكومباكت تقريبي)':'غير مؤكدة'}${e.c==1?'<br>المسافة بخط مستقيم بين الموقعين: '+Math.round(hvd(a,b))+' م':''}<br><i>للتخطيط فقط، ليست مسار الكابل الفعلي</i>`)});
+ schNodes(P,N,pts,sLayer);
  SCH.nodes.filter(n=>n.t=='T'&&P[n.k]).forEach(n=>{LB.push({ll:P[n.k],t:nm(n.k),c:'t'});L.circleMarker(P[n.k],{radius:11,color:'#1f9d55',weight:3,fill:false,interactive:false}).addTo(sLayer)});
  SCH.nodes.filter(n=>n.t=='R'&&P[n.k]).forEach(n=>{pts.push(P[n.k]);LB.push({ll:P[n.k],t:n.n.replace(/ \(.*\)/,''),c:'hub'});const cn=SCH.edges.filter(e=>e.a==n.k||e.b==n.k).map(e=>nm(e.a==n.k?e.b:e.a));L.marker(P[n.k],{icon:L.divIcon({className:'rmu',html:'<i></i>',iconSize:[18,18]})}).bindPopup(`<b>${esc(n.n)}</b><br>نقطة تجميع مشتركة (${n.cells} وصلات): ${cn.map(esc).join('، ')}<br><i>موضع تقريبي (قرب المحول المسمى باسمه)، بانتظار تأكيد حسن</i>`).addTo(sLayer)});
  if(fit&&pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:17});
@@ -217,10 +219,10 @@ function placeLabels(){
  const z=map.getZoom(),pp=ll=>map.latLngToContainerPoint(ll);
  const segs=[];SLN.forEach(pl=>{const q=pl.map(pp);for(let i=0;i<q.length-1;i++){const a=q[i],b=q[i+1],n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.y-a.y)/3));for(let t=0;t<=n;t++)segs.push([a.x+(b.x-a.x)*t/n,a.y+(b.y-a.y)*t/n])}});
  const pins=LB.map(l=>pp(l.ll));
- const els=LB.map(l=>{const m=L.marker(l.ll,{interactive:false,icon:L.divIcon({className:'sl',html:'<span class="'+(l.c=='hub'?'lh':'lt')+'">'+esc(l.t)+'</span>',iconSize:[0,0]})}).addTo(lbLayer);return m.getElement().firstChild});
+ const els=LB.map(l=>{const m=L.marker(l.ll,{interactive:false,icon:L.divIcon({className:'sl',html:'<span class="'+({hub:'lh',stn:'ls',cell:'lc',sw:'lk',len:'lg'}[l.c]||'lt')+'">'+esc(l.t)+'</span>',iconSize:[0,0]})}).addTo(lbLayer);return m.getElement().firstChild});
  const sz=els.map(e=>[e.offsetWidth,e.offsetHeight]);
  const placed=[];
- const order=LB.map((l,i)=>i).sort((a,b)=>(LB[b].c=='hub')-(LB[a].c=='hub'));
+ const PR={stn:3,hub:3,t:2,cell:1,sw:1,len:0},order=LB.map((l,i)=>i).sort((a,b)=>(PR[LB[b].c]||0)-(PR[LB[a].c]||0));
  const hit=(bx,by,w,h,pad)=>bx<by?0:0;
  order.forEach(i=>{const [w,h]=sz[i],p=pins[i];let best=null;
   for(const g of [15,24,36,52]){for(const [dx,dy] of [[0,-1],[0,1],[1,0],[-1,0],[1,-1],[-1,-1],[1,1],[-1,1]]){
@@ -232,18 +234,28 @@ function placeLabels(){
    if(!best||sc<best.sc)best={sc,x0,y0,x1,y1}}
    if(best&&best.sc<1.5+g*0.15)break}
   const e=els[i];
-  if(LB[i].c=='hub'&&best.sc>=8&&z<17){e.style.display='none';return}
+  if((LB[i].c=='hub'&&best.sc>=8&&z<17)||(['len','sw','cell'].includes(LB[i].c)&&best.sc>=8)){e.style.display='none';return}
   e.style.left=(best.x0-p.x)+'px';e.style.top=(best.y0-p.y)+'px';placed.push([best.x0,best.y0,best.x1,best.y1]);
   window._lbscore=(window._lbscore||[]);
  });
 }
 let sCtl=null;
-function schUI(){$('sv').classList.toggle('on',sOn);if(sCtl){map.removeControl(sCtl);sCtl=null}if(!sOn||!map)return;
+function schUI(){$('sv').classList.toggle('on',sOn);$('sv').textContent=['العرض بالمخطط','+ المحطة واللوحة (تخطيطي)','إخفاء المخطط'][sMode];if(sCtl){map.removeControl(sCtl);sCtl=null}if(!sOn||!map)return;
  const nk=SCH.edges.filter(e=>e.c==1).length,nr=SCH.edges.filter(e=>e.c==2).length,nu=SCH.edges.filter(e=>!e.c).length;
  sCtl=L.control({position:'topright'});sCtl.onAdd=()=>{const w=L.DomUtil.create('div','');w.id='sw';L.DomEvent.disableClickPropagation(w);
  w.innerHTML=`<b>للتخطيط فقط / غير مؤكد:</b> الوصلات مؤكدة من المخطط وليست مسار الكابل الفعلي.
  <div class="lg2"><span><i class="ln1"></i>وصلة مباشرة مؤكدة (${nk})</span><span><i class="ln1" style="border-top-width:2px"></i>مؤكدة بين محول والكومباكت (${nr})</span>${nu?`<span><i class="ln2"></i>غير مؤكدة (${nu})</span>`:""}<span><i class="dm"></i>كومباكت (نقطة تجميع، موضع تقريبي)</span></div>
- <details><summary>تفاصيل</summary>المصدر: ${esc(SCH.src)}. المخطط ليس خريطة: الخطوط مستقيمة بين المواقع. راجع الشبكة الفعلية قبل أي تشغيل أو فصل.<br>تجربة على مغذي واحد: ${esc(SCH.feeder)}، ${SCH.nodes.filter(n=>n.t=='T').length} محولات.${(SCH.notes||[]).map(x=>'<br>'+esc(x)).join('')}${SCH.skipped.length?'<br>غير ظاهر: محول K00072-P موجود في الرسم وغير موجود في الموقع، ومصدر المغذي (DP154) بلا إحداثيات.':''}</details>`;return w};sCtl.addTo(map)}
+ ${sMode==1?'<div class="lg2"><span><i class="ln1" style="border-color:#2f6fdb"></i>خطا K4 وK14 إلى المحطة (تخرجان من الشاشة جنوب غرب، خط مستقيم وليس مسار الكابل)</span></div>':'<div class="lg2"><span>المحطة: موضع تخطيطي فقط (قرب اللوحة). اللوحة في موقعها الحقيقي</span><span><i class="ln1" style="border-color:#2f6fdb"></i>خلايا المحطة K4 وK14</span></div>'}<details><summary>تفاصيل</summary>المصدر: ${esc(SCH.src)}. المخطط ليس خريطة: الخطوط مستقيمة بين المواقع. راجع الشبكة الفعلية قبل أي تشغيل أو فصل.<br>تجربة على مغذي واحد: ${esc(SCH.feeder)}، ${SCH.nodes.filter(n=>n.t=='T').length} محولات.${(SCH.notes||[]).map(x=>'<br>'+esc(x)).join('')}${SCH.skipped.length?'<br>غير ظاهر: محول K00072-P موجود في الرسم وغير موجود في الموقع، ومصدر المغذي (DP154) بلا إحداثيات.':''}</details>`;return w};sCtl.addTo(map)}
+
+function ptAt(bz,t){const n=bz.length-1,f=t*n,i=Math.min(n-1,Math.floor(f)),u=f-i;return [bz[i][0]+(bz[i+1][0]-bz[i][0])*u,bz[i][1]+(bz[i+1][1]-bz[i][1])*u]}
+function schExtra(e,bz,lay){
+ if(e.sw){const p=ptAt(bz,.3);L.marker(p,{interactive:false,icon:L.divIcon({className:'swm',html:'<i></i>',iconSize:[12,12]})}).addTo(lay);LB.push({ll:p,t:'سكينة',c:'sw'})}
+ if(e.cell){const p=ptAt(bz,.5);L.marker(p,{interactive:false,icon:L.divIcon({className:'cellm',html:'<i></i>',iconSize:[14,14]})}).addTo(lay);LB.push({ll:p,t:e.cell,c:'cell'})}
+ if(e.len)LB.push({ll:ptAt(bz,e.sw?.65:.5),t:e.len+' م',c:'len'})
+}
+function schNodes(P,N,pts,lay){
+ SCH.nodes.filter(n=>(n.t=='S'||n.t=='B')&&P[n.k]).forEach(n=>{const sc=n.t=='S'&&sMode==2;if(!(n.t=='S'&&sMode==1))pts.push(P[n.k]);L.marker(P[n.k],{icon:L.divIcon({className:'stm',html:'<i class="'+(n.t=='S'?'st':'bd')+'"></i>',iconSize:[26,26]})}).bindPopup('<b>'+esc(n.n)+'</b><br>'+(sc?'موضع تخطيطي فقط (قرب اللوحة للرسم)؛ موقعها الحقيقي: 31.1653655, 31.9136541 (من حسن)، حوالي 4.6 كم غرب اللوحة':n.t=='S'?'الموقع من حسن: 31.1653655, 31.9136541 (دبوس بدون اسم)، خارج الشاشة جنوب غرب الحلقة':'الموقع من حسن (رابط خرائط جوجل، باسم محطة توليد الكهرباء بالعزيزة): '+n.pos.join(', '))).addTo(lay);LB.push({ll:P[n.k],t:n.n+(sc?' (موضع تخطيطي)':''),c:'stn'})})
+}
 function setView(v){view=v;$('sv').hidden=!(SCH&&v=='map');$('list').style.display=v=='list'?'grid':'none';$('map').style.display=v=='map'?'block':'none';$('vt').textContent=v=='map'?'القائمة':'الخريطة';render()}
 function filters(){
  const fs=[...new Set(D.map(d=>d.f).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
@@ -304,7 +316,7 @@ $('lo').onclick=()=>{try{parent.doLogout()}catch(e){sessionStorage.clear();top.l
 $('q').oninput=()=>{lim=60;render()};
 $('cx').onclick=()=>{$('q').value='';render();$('q').focus()};
 $('vt').onclick=()=>setView(view=='list'?'map':'list');
-$('sv').onclick=()=>{sOn=!sOn;schUI();drawSch(true);if(sOn)setTimeout(()=>{const h=document.querySelector('header');window.scrollTo({top:$('map').getBoundingClientRect().top+scrollY-(h?h.offsetHeight:0)-8,behavior:'instant'})},80)};
+$('sv').onclick=()=>{sMode=(sMode+1)%3;sOn=sMode>0;schUI();drawSch(true);if(sOn)setTimeout(()=>{const h=document.querySelector('header');window.scrollTo({top:$('map').getBoundingClientRect().top+scrollY-(h?h.offsetHeight:0)-8,behavior:'instant'})},80)};
 const f1=x=>x==null||x===''?'-':x;
 function detHtml(d){const i=d.i||[];return `<div><span>الكود:</span> <b style="direction:ltr;display:inline-block">${esc(d.cd)}</b></div><div><span>المنطقة:</span> ${esc(f1(d.rg))}</div><div><span>الشركة المصنعة:</span> ${esc(f1(d.mf))}</div><div><span>Tap:</span> ${f1(d.tp)}</div><div><span>عدد السورتيهات:</span> ${f1(d.sa)}</div><div><span>جهد الثانوي:</span> ${f1(d.sv)}</div><div><span>التيارات N/T/S/R:</span> ${i.map(f1).join(' / ')}</div><div><span>الحمل التصميمي:</span> ${f1(d.dl)}</div><div><span>متوسط الحمل:</span> ${f1(d.al)}</div><div><span>نسبة التحميل:</span> ${d.ld!=null?d.ld+'%':'-'}</div><div><span>كابل (طول):</span> ${f1(d.cl)} م</div><div><span>مقطع الكابل:</span> ${esc(f1(d.cs))}</div><div><span>نوع الكابل:</span> ${esc(f1(d.ct))}</div>${d.cm?`<div><span>طول الكابل المقاس:</span> ${esc(d.cm)}</div>`:''}${d.ro?'<div class="w" style="color:var(--wr)">قراءات الأحمال قبل الترقية</div>':''}${d.nm?'<div class="w" style="color:#ff9d5c">لم يُركب له عداد</div>':''}`}
 const mnHtml=(mn,qs)=>{const g={};mn.forEach(n=>(g[n.d]=g[n.d]||[]).push(n.t));return Object.keys(g).sort().reverse().map(k=>`<div class="mg"><div class="md">${AD(k)}</div>${g[k].map(x=>`<div class="mi">${hl(x,qs)}</div>`).join('')}</div>`).join('')};const updTh=()=>{$('th').textContent=document.documentElement.dataset.theme=='dark'?'وضع ليلي':'وضع نهاري'};updTh();$('th').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme=='dark'?'light':'dark';localStorage.setItem('tf_th',h.dataset.theme);updTh()};
