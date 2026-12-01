@@ -38,7 +38,7 @@ async function show(k){
  $('warn').style.display=/^f\d/.test(k)?'none':'';$('info').textContent=/^f\d/.test(k)?'من رسم لوحات هندسة قرى المنزلة بتاريخ 1-12-2025 (فهرس رقم '+k.slice(1)+'). الرسم كما هو، ليس من بيانات الموقع.':'تاريخ الكروكي: ديسمبر 2025 - مسودة، صور عالية الدقة من ملف DWG';size();
  $('ld').style.display='flex';$('ld').textContent='جاري التحميل...';
  try{
-  const names=k=='ov'?['ova','ovb']:[k];const urls=await Promise.all(names.map(getImg));
+  const names=k=='ov'?['ova','ovb']:k=='f10'?['f10a','f10b']:[k];const urls=await Promise.all(names.map(getImg));
   const box=$('im');box.innerHTML='';const ims=urls.map(u=>{const i=new Image();i.src=u;box.appendChild(i);return i});
   await Promise.all(ims.map(i=>i.decode()));iw=ims.reduce((a,i)=>a+i.naturalWidth,0);ih=Math.max(...ims.map(i=>i.naturalHeight));
   $('ld').style.display='none';fit();
