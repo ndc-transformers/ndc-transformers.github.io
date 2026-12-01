@@ -50,8 +50,8 @@ addEventListener('resize',()=>{size()});
 function zoomAt(f,cx,cy){const r=$('cv').getBoundingClientRect();const x=cx-r.left,y=cy-r.top;const n=Math.min(Math.max(sc*f,0.02),8);f=n/sc;tx=x-(x-tx)*f;ty=y-(y-ty)*f;sc=n;setT()}
 function ctr(){const r=$('cv').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]}
 $('zi').onclick=()=>zoomAt(1.5,...ctr());$('zo').onclick=()=>zoomAt(1/1.5,...ctr());$('zr').onclick=fit;
-const ALL=[...FD,...OD],G=k=>ALL.find(x=>x[0]==k),ORD=['f1','o1','o2','o4','o5','f6','o7','f8','f9','f10','f13','f12','f11','o3'];
-$('fr').innerHTML='<option value="ov">الكروكي كامل</option>'+ORD.map(k=>`<option value="${k}">${G(k)[1]}</option>`).join('')+'<optgroup label="منطقة الكروكي (DWG)">'+R.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')+'</optgroup>';$('fr').addEventListener('change',()=>show($('fr').value));
+const ALL=[...FD,...OD],G=k=>ALL.find(x=>x[0]==k),ORD=['f1','o1','o2','o4','o5','f6','o7','f8','f9','f10','f13','f12','f11'];
+$('fr').innerHTML='<option value="ov">الكروكي كامل</option>'+ORD.map(k=>`<option value="${k}">${G(k)[1]}</option>`).join('');$('fr').addEventListener('change',()=>show($('fr').value));
 $('info').textContent='تاريخ الكروكي: ديسمبر 2025 - مسودة، صور عالية الدقة من ملف DWG';
 const P=new Map();
 $('cv').addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
