@@ -208,7 +208,7 @@ function drawSch(fit){
   const w=N[e.a].t=='R'||N[e.b].t=='R';
   ln.bindPopup(`<b>${esc(nm(e.a))} ↔ ${esc(nm(e.b))}</b>${e.cell?'<br>خلية '+e.cell+' في المحطة'+(e.sz?'، كابل '+e.sz+' Xlpe':''):''}${e.leg?'<br>'+esc(e.leg)+'، '+e.len+' م '+e.sz+' Xlpe، سكينة على الخط':''}${e.c<4&&e.len?'<br>طول الكابل (تصميم، من الرسم): '+e.len+' م'+(e.sz?' '+e.sz+' Xlpe':''):''}${e.note?'<br>'+esc(e.note):''}<br>${e.c>=4?'مأخوذ من رسم لوحة توزيع العزيزة (PDF) ومن كلام حسن؛ الموضع تخطيطي':e.c==1?'وصلة مباشرة، مؤكدة من مخطط حسن':e.c==2?'مؤكدة من مخطط حسن: وصلة إلى نقطة تجميع الكومباكت (موضع الكومباكت تقريبي)':'غير مؤكدة'}${e.c==1?'<br>المسافة بخط مستقيم بين الموقعين: '+Math.round(hvd(a,b))+' م':''}<br><i>للتخطيط فقط، ليست مسار الكابل الفعلي</i>`)});
  schNodes(P,N,pts,sLayer);
- if(SCH.inc&&P.STN&&sMode>0)schInc(P.STN,sLayer);
+ if(SCH.inc&&P.STN&&P.DP&&sMode>0)schInc(P.STN,P.DP,sLayer);
  SCH.nodes.filter(n=>n.t=='T'&&P[n.k]).forEach(n=>{LB.push({ll:P[n.k],t:nm(n.k),c:'t'});L.circleMarker(P[n.k],{radius:11,color:'#1f9d55',weight:3,fill:false,interactive:false}).addTo(sLayer)});
  SCH.nodes.filter(n=>n.t=='R'&&P[n.k]).forEach(n=>{pts.push(P[n.k]);LB.push({ll:P[n.k],t:n.n.replace(/ \(.*\)/,''),c:'hub'});const cn=SCH.edges.filter(e=>e.a==n.k||e.b==n.k).map(e=>nm(e.a==n.k?e.b:e.a));L.marker(P[n.k],{icon:L.divIcon({className:'rmu',html:'<i></i>',iconSize:[18,18]})}).bindPopup(`<b>${esc(n.n)}</b><br>نقطة تجميع مشتركة (${n.cells} وصلات): ${cn.map(esc).join('، ')}<br><i>موضع تقريبي (قرب المحول المسمى باسمه)، بانتظار تأكيد حسن</i>`).addTo(sLayer)});
  if(fit&&pts.length)map.fitBounds(pts,{padding:[40,40],maxZoom:17});
@@ -248,7 +248,7 @@ function schUI(){$('sv').classList.toggle('on',sOn);$('sv').textContent=['الع
  sCtl=L.control({position:'topright'});sCtl.onAdd=()=>{const w=L.DomUtil.create('div','');w.id='sw';L.DomEvent.disableClickPropagation(w);
  w.innerHTML=`<b>للتخطيط فقط / غير مؤكد:</b> الوصلات مؤكدة من المخطط وليست مسار الكابل الفعلي.
  <div class="lg2"><span><i class="ln1"></i>وصلة مباشرة مؤكدة (${nk})</span><span><i class="ln1" style="border-top-width:2px"></i>مؤكدة بين محول والكومباكت (${nr})</span>${nu?`<span><i class="ln2"></i>غير مؤكدة (${nu})</span>`:""}<span><i class="dm"></i>كومباكت (نقطة تجميع، موضع تقريبي)</span></div>
- ${sMode==1?'<div class="lg2"><span><i class="ln1" style="border-color:#2f6fdb"></i>خطا K4 وK14 إلى المحطة (تخرجان من الشاشة جنوب غرب، خط مستقيم وليس مسار الكابل)</span></div>':'<div class="lg2"><span>المحطة: موضع تخطيطي فقط (قرب اللوحة). اللوحة في موقعها الحقيقي</span><span><i class="ln1" style="border-color:#2f6fdb"></i>خلايا المحطة K4 وK14</span></div>'}${SCH.inc?'<div class="lg2"><span><i class="ln2"></i>مدخلات المحطة (خلايا 6 و7 و8 و11 و12): رسم قصير توضيحي، أصل كل خط غير مبين (مسودة)</span></div>':''}<details><summary>تفاصيل</summary>المصدر: ${esc(SCH.src)}. المخطط ليس خريطة: الخطوط مستقيمة بين المواقع. راجع الشبكة الفعلية قبل أي تشغيل أو فصل.<br>تجربة على مغذي واحد: ${esc(SCH.feeder)}، ${SCH.nodes.filter(n=>n.t=='T').length} محولات.${(SCH.notes||[]).map(x=>'<br>'+esc(x)).join('')}${SCH.skipped.length?'<br>غير ظاهر: محول K00072-P موجود في الرسم وغير موجود في الموقع، ومصدر المغذي (DP154) بلا إحداثيات.':''}</details>`;return w};sCtl.addTo(map)}
+ ${sMode==1?'<div class="lg2"><span><i class="ln1" style="border-color:#2f6fdb"></i>خطا K4 وK14 إلى المحطة (تخرجان من الشاشة جنوب غرب، خط مستقيم وليس مسار الكابل)</span></div>':'<div class="lg2"><span>المحطة: موضع تخطيطي فقط (قرب اللوحة). اللوحة في موقعها الحقيقي</span><span><i class="ln1" style="border-color:#2f6fdb"></i>خلايا المحطة K4 وK14</span></div>'}${SCH.inc?'<div class="lg2"><span><i class="ln2"></i>مدخلات المحطة (خلايا 6 و7 و8 و11 و12): 3 هوائي (متقطع) و2 كابلي بين المحطة واللوحة، رسم توضيحي، المسار والأصل الحقيقي غير مبينين</span>'+SCH.inc.map(c=>'<span>'+esc(c.lab)+'</span>').join('')+'</div>':''}<details><summary>تفاصيل</summary>المصدر: ${esc(SCH.src)}. المخطط ليس خريطة: الخطوط مستقيمة بين المواقع. راجع الشبكة الفعلية قبل أي تشغيل أو فصل.<br>تجربة على مغذي واحد: ${esc(SCH.feeder)}، ${SCH.nodes.filter(n=>n.t=='T').length} محولات.${(SCH.notes||[]).map(x=>'<br>'+esc(x)).join('')}${SCH.skipped.length?'<br>غير ظاهر: محول K00072-P موجود في الرسم وغير موجود في الموقع، ومصدر المغذي (DP154) بلا إحداثيات.':''}</details>`;return w};sCtl.addTo(map)}
 
 function ptAt(bz,t){const n=bz.length-1,f=t*n,i=Math.min(n-1,Math.floor(f)),u=f-i;return [bz[i][0]+(bz[i+1][0]-bz[i][0])*u,bz[i][1]+(bz[i+1][1]-bz[i][1])*u]}
 function schExtra(e,bz,lay){
@@ -256,13 +256,17 @@ function schExtra(e,bz,lay){
  if(e.cell){const p=ptAt(bz,.5);L.marker(p,{interactive:false,icon:L.divIcon({className:'cellm',html:'<i></i>',iconSize:[14,14]})}).addTo(lay);LB.push({ll:p,t:e.cell,c:'cell'})}
  if(e.len)LB.push({ll:ptAt(bz,e.sw?.65:.5),t:e.len+' م',c:'len'})
 }
-function schInc(s,lay){
- const kx=111000*Math.cos(s[0]*Math.PI/180);
- SCH.inc.forEach(c=>{const r=c.b*Math.PI/180,e=[s[0]+95*Math.cos(r)/111000,s[1]+95*Math.sin(r)/kx];
-  const ln=L.polyline([s,e],{color:'#e0861a',weight:3,opacity:.95,dashArray:'6 6'}).addTo(lay);SLN.push([s,e]);
-  ln.bindPopup('<b>خلية '+c.cell+' (مدخل) '+esc(c.ty)+' '+c.sz+'</b><br>'+esc(c.pop)+'<br>رسم توضيحي قصير: ليس مسارًا حقيقيًا.');
-  L.circleMarker(e,{radius:6,color:'#e0861a',weight:3,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(lay);
-  LB.push({ll:e,t:c.lab,c:'inc'})})}
+function schInc(s,dp,lay){
+ const BD={7:-0.18,8:-0.09,11:0,6:0.09,12:0.18},TT={12:.2,6:.35,11:.5,8:.65,7:.8},f=sMode==1?0.2:1;
+ SCH.inc.forEach(c=>{const a=s,b=dp,BN=(BD[c.cell]||0)*f;
+  const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],kx=Math.cos(a[0]*Math.PI/180),dx=(b[1]-a[1])*kx,dy=b[0]-a[0],cc=[m[0]+dx*BN,m[1]-dy*BN/kx],bz=[];
+  for(let i=0;i<=20;i++){const t=i/20,u=1-t;bz.push([u*u*a[0]+2*u*t*cc[0]+t*t*b[0],u*u*a[1]+2*u*t*cc[1]+t*t*b[1]])}
+  const cab=c.ty=='كابلي';
+  const ln=L.polyline(bz,{color:'#e0861a',weight:cab?4:3,opacity:.95,dashArray:cab?null:'8 8'}).addTo(lay);SLN.push(bz);
+  ln.bindPopup('<b>خلية '+c.cell+' (مدخل) '+esc(c.ty)+' '+c.sz+'</b><br>بين محطة محولات المنزلة ولوحة DP154 (رسم توضيحي غير مؤكد: ليس المسار الفعلي).<br>'+esc(c.pop)+'<br>غير معروف بعد: الأصل الحقيقي والطول الكلي والمسار.');
+  const p=ptAt(bz,TT[c.cell]||.5);
+  L.circleMarker(p,{radius:4,color:'#e0861a',weight:2,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(lay);
+  LB.push({ll:p,t:c.lab,c:'inc'})})}
 function schNodes(P,N,pts,lay){
  SCH.nodes.filter(n=>(n.t=='S'||n.t=='B')&&P[n.k]).forEach(n=>{const sc=n.t=='S'&&sMode==2;if(!(n.t=='S'&&sMode==1))pts.push(P[n.k]);L.marker(P[n.k],{icon:L.divIcon({className:'stm',html:'<i class="'+(n.t=='S'?'st':'bd')+'"></i>',iconSize:[26,26]})}).bindPopup('<b>'+esc(n.n)+'</b><br>'+(sc?'موضع تخطيطي فقط (قرب اللوحة للرسم)؛ موقعها الحقيقي: 31.1653655, 31.9136541 (من حسن)، حوالي 4.6 كم غرب اللوحة':n.t=='S'?'الموقع من حسن: 31.1653655, 31.9136541 (دبوس بدون اسم)، خارج الشاشة جنوب غرب الحلقة':'الموقع من حسن (رابط خرائط جوجل، باسم محطة توليد الكهرباء بالعزيزة): '+n.pos.join(', '))).addTo(lay);LB.push({ll:P[n.k],t:n.n+(sc?' (موضع تخطيطي)':''),c:'stn'})})
 }
