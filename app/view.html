@@ -9,7 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Great+Vibes&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>
+<script>try{if(sessionStorage.getItem('tf_k'))document.documentElement.classList.add('auth')}catch(e){}</script>
+<style>html.auth #login{display:none!important}
+
 :root{--bg:#070707;--card:#121110;--bd:#2a2418;--tx:#f1e9d6;--mu:#9a8e72;--ac:#d4af5f;--ac2:#e8d9a8;--wr:#e6b34a}
 [data-theme=light]{--bg:#f7f1e3;--card:#fffdf7;--bd:#e0d2ad;--tx:#241c0c;--mu:#6b5a33;--ac:#9a7418;--ac2:#7a5a12;--wr:#9a6a00}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -328,6 +330,6 @@ $('list').onclick=e=>{
  const g=e.target.closest('[data-g]');if(g&&!g.disabled){openG(g.dataset.g);return}
  const m=e.target.closest('[data-m]');if(m&&!m.disabled){const id=+m.dataset.m;setView('map');const mk=(window._mk||{})[id];if(mk){map.setView(mk.getLatLng(),17);mk.openPopup()}}};
 const t=localStorage.getItem('tf_th');if(t){document.documentElement.dataset.theme=t;updTh()}
-const sk=sessionStorage.getItem('tf_k');if(sk)start(sk).catch(()=>sessionStorage.removeItem('tf_k'));
+const sk=sessionStorage.getItem('tf_k');if(sk)start(sk).catch(()=>{sessionStorage.removeItem('tf_k');document.documentElement.classList.remove('auth')});
 </script>
 </body></html>
