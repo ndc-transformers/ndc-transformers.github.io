@@ -88,7 +88,8 @@ mark{background:#d4af5f55;color:inherit;border-radius:3px}
 #gal .gh b{flex:1;font-size:14px;color:var(--ac2)}
 .gd{margin:14px 2px 6px;color:var(--ac);font-size:13px;font-weight:700}
 .gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
-.gg .t{aspect-ratio:1;border-radius:9px;border:1px solid var(--bd);background:var(--card) center/cover;cursor:pointer}
+.gg .t{aspect-ratio:1;border-radius:9px;border:1px solid var(--bd);background:var(--card) center/cover;cursor:pointer;position:relative;overflow:hidden}
+.gg .t .tc{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.6);color:#fff;font-size:11px;line-height:1.35;padding:2px 4px;border-radius:0 0 8px 8px;text-align:center;max-height:4em;overflow:hidden}
 #lb{position:fixed;inset:0;z-index:60;background:#000e;display:none;align-items:center;justify-content:center}
 #lb img{max-width:100%;max-height:100%}
 #lb button{position:absolute;top:10px;left:10px}
@@ -311,7 +312,7 @@ async function openG(id){
  const d=D.find(x=>x.id==id),L=(PH[id]||[]).slice().sort((a,b)=>b.d.localeCompare(a.d)||((a.l=='قبل'?0:a.l=='بعد'?1:2)-(b.l=='قبل'?0:b.l=='بعد'?1:2))||a.f.localeCompare(b.f,undefined,{numeric:true}));
  $('gt').textContent=d.n+' - الصور';$('gal').style.display='block';document.body.style.overflow='hidden';
  const by={};L.forEach(e=>{const k=e.d+'|'+(e.l||'');(by[k]=by[k]||[]).push(e)});
- $('gb').innerHTML=Object.keys(by).map(k=>`<div class="gd">${AD(k.split('|')[0])}${k.split('|')[1]?' - '+esc(k.split('|')[1]):''}</div><div class="gg">${by[k].map(e=>`<div class="t" data-f="${e.f}"></div>`).join('')}</div>`).join('');
+ $('gb').innerHTML=Object.keys(by).map(k=>`<div class="gd">${AD(k.split('|')[0])}${k.split('|')[1]?' - '+esc(k.split('|')[1]):''}</div><div class="gg">${by[k].map(e=>`<div class="t" data-f="${e.f}">${e.c?`<span class="tc">${esc(e.c)}</span>`:''}</div>`).join('')}</div>`).join('');
  for(const el of $('gb').querySelectorAll('.t')){dec(el.dataset.f).then(b=>{const u=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));el.dataset.u=u;el.style.backgroundImage=`url(${u})`}).catch(()=>{})}
 }
 let LI=0,LT=[];
