@@ -36,10 +36,10 @@ let kc={};async function key(salt){const s=Array.from(salt).join(',');if(kc[s])r
 function setT(){$('im').style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;$('st').textContent=Math.round(sc*100)+'%'}
 function fit(){const r=$('cv').getBoundingClientRect();sc=Math.min(r.width/iw,r.height/ih);tx=(r.width-iw*sc)/2;ty=(r.height-ih*sc)/2;setT()}
 async function show(k){
- $('warn').style.display=/^[fo]\d/.test(k)?'none':'';$('info').textContent=/^o\d/.test(k)?'رسم قديم (قبل رسم 1-12-2025): الترقيم قديم ولا يطابق الترقيم الجديد (فهرس '+k.slice(1)+' في الرسم القديم). الرسم كما هو، ليس من بيانات الموقع.':/^f\d/.test(k)?'من رسم لوحات هندسة قرى المنزلة بتاريخ 1-12-2025 (فهرس رقم '+FD.find(x=>x[0]==k)[1].split(' ')[0]+'). '+(FD.find(x=>x[0]==k)[1].split(' ')[0]!=k.slice(1)?'الرقم المكتوب على اللوحة نفسها '+k.slice(1)+' يختلف عن الفهرس. ':'')+'الرسم كما هو، ليس من بيانات الموقع.':'تاريخ الكروكي: ديسمبر 2025 - مسودة، صور عالية الدقة من ملف DWG';size();
+ $('warn').style.display=/^[fo]\d/.test(k)?'none':'';$('info').textContent=/^o\d/.test(k)?'رسم قديم (قبل رسم 1-12-2025): الترقيم قديم ولا يطابق الترقيم الجديد (فهرس '+k.slice(1)+' في الرسم القديم). الرسم كما هو، ليس من بيانات الموقع.':/^f\d/.test(k)?'من رسم لوحات هندسة قرى المنزلة بتاريخ 1-12-2025 (فهرس رقم '+FD.find(x=>x[0]==k)[1].split(' ')[0]+'). '+(FD.find(x=>x[0]==k)[1].split(' ')[0]!=k.slice(1)?'الرقم المكتوب على اللوحة نفسها '+k.slice(1)+' يختلف عن الفهرس. ':'')+'الرسم كما هو، ليس من بيانات الموقع.':'الكروكي الشامل: لوحات هندسة قرى المنزلة كاملة - من ملفات الرسم ١ و٢ و٣';size();
  $('ld').style.display='flex';$('ld').textContent='جاري التحميل...';
  try{
-  const names=k=='ov'?['v0','v1','v2','v3','v4','v5','v6','v7','v8','v9','v10','v11']:k=='f10'?['f10a','f10b']:k=='o2'?['o2a','o2b']:[k];const urls=await Promise.all(names.map(getImg));
+  const names=k=='ov'?['w0','w1','w2','w3','w4','w5','w6','w7','w8','w9','w10','w11','w12','w13','w14','w15','w16','w17']:k=='f10'?['f10a','f10b']:k=='o2'?['o2a','o2b']:[k];const urls=await Promise.all(names.map(getImg));
   const box=$('im');box.innerHTML='';const ims=urls.map(u=>{const i=new Image();i.src=u;box.appendChild(i);return i});
   await Promise.all(ims.map(i=>i.decode()));iw=ims.reduce((a,i)=>a+i.naturalWidth,0);ih=Math.max(...ims.map(i=>i.naturalHeight));
   $('ld').style.display='none';fit();
@@ -52,7 +52,7 @@ function ctr(){const r=$('cv').getBoundingClientRect();return[r.left+r.width/2,r
 $('zi').onclick=()=>zoomAt(1.5,...ctr());$('zo').onclick=()=>zoomAt(1/1.5,...ctr());$('zr').onclick=fit;
 const ALL=[...FD,...OD],G=k=>ALL.find(x=>x[0]==k),ORD=['o3','f1','o1','o2','o4','o5','f6','o7','f8','f9','f10','f13','f12','f11'];
 $('fr').innerHTML='<option value="ov">الكروكي كامل</option>'+ORD.map(k=>`<option value="${k}">${G(k)[1]}</option>`).join('');$('fr').addEventListener('change',()=>show($('fr').value));
-$('info').textContent='تاريخ الكروكي: ديسمبر 2025 - مسودة، صور عالية الدقة من ملف DWG';
+$('info').textContent='الكروكي الشامل: لوحات هندسة قرى المنزلة كاملة - من ملفات الرسم ١ و٢ و٣';
 const P=new Map();
 $('cv').addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
 $('cv').addEventListener('pointerdown',e=>{$('cv').setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY])});
