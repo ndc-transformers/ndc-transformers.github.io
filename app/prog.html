@@ -154,7 +154,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-mo]'
  const m=b.dataset.mo;if(m==P.month)return;
  try{const d=await loadMonth(b.dataset.f);P=d;SK='prog_'+m.replace('-','_')+'_v3';S=M[m]||(M[m]={});$('ti').textContent=P.title;tab=CAT0(P);flt='';render();monthTabs();pull()}catch(err){}});
 const CAT0=P=>P.tr&&P.tr.length?'tr':'mv';
-(async()=>{const k=sessionStorage.getItem('tf_k');if(!k){location.replace('/');return}
+(async()=>{const k=sessionStorage.getItem('tf_k');if(!k){if(window.top!==window){try{parent.postMessage('site-auth-needed','*')}catch(_){}}else{location.replace('/')}return}
  try{P=await unlock(k);
   SK='prog_'+P.month.replace('-','_')+'_v3';
   try{M=JSON.parse(localStorage.getItem('prog_months')||'{}')}catch(e){M={}}
