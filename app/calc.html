@@ -35,7 +35,8 @@ select:focus,input:focus{outline:none;border-color:var(--ac)}
 table{width:100%;border-collapse:collapse;font-size:12px}
 th,td{padding:5px 4px;border-bottom:1px solid var(--bd);text-align:right}
 th{font-size:10px;color:var(--mu);font-weight:400}
-td.sz{color:var(--tx);white-space:nowrap}
+td.sz{color:var(--tx);white-space:nowrap;direction:ltr;text-align:right}
+#sz{direction:ltr;text-align:right}
 td input{padding:4px 6px;text-align:center;direction:ltr;font-size:12px;border-radius:7px}
 td input.empty{border-color:#4a3a12;background:#150f02}
 .src{font-size:10px;color:var(--mu);margin-top:6px;line-height:1.5}
@@ -138,7 +139,7 @@ function conv(from){
  }
  if(from=='m'){const m=parseFloat($('im').value);$('ik').value=isFinite(m)?pn(m*w/1000,3):''}
  else{const kg=parseFloat($('ik').value);$('im').value=(isFinite(kg)&&w)?pn(kg*1000/w,2):''}
- $('cr').innerHTML='الوزن المستخدم: <b>'+nf(w)+' كجم/كم</b> · المقاس '+s+' · النوع: '+DATA[k].n;
+ $('cr').innerHTML='الوزن المستخدم: <b>'+nf(w)+' كجم/كم</b> · المقاس <span dir="ltr" style="unicode-bidi:isolate">'+s+'</span> · النوع: '+DATA[k].n;
 }
 $('ty').onchange=fillSz;$('sz').onchange=()=>conv('m');
 $('im').oninput=()=>conv('m');$('ik').oninput=()=>conv('k');
