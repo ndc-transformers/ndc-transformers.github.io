@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark"><head><base href="/"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>حسابات</title>
+<style>
+:root{--bg:#070707;--card:#121110;--bd:#2a2418;--tx:#f1e9d6;--mu:#9a8e72;--ac:#d4af5f;--ac2:#e8d9a8;--wr:#e6b34a;--ok:#7fd18b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.55 Tajawal,system-ui,sans-serif}
+body{padding:8px 8px 28px}
+h1{font-size:14px;margin:2px 2px 8px;color:var(--ac2);display:flex;align-items:center;gap:6px}
+h1 svg{width:16px;height:16px;stroke:var(--ac);fill:none;stroke-width:2}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:8px}
+.hd{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ac2);margin-bottom:8px}
+.hd svg{width:15px;height:15px;stroke:var(--ac);fill:none;stroke-width:2;flex:none}
+.hd .sub{font-weight:400;font-size:10.5px;color:var(--mu)}
+label{display:block;font-size:10.5px;color:var(--mu);margin:0 0 3px}
+select,input{width:100%;padding:8px 9px;border-radius:9px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font:inherit;font-size:13px}
+select:focus,input:focus{outline:none;border-color:var(--ac)}
+.row{display:flex;gap:6px;margin-bottom:7px}.row>div{flex:1;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cv{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:end}
+.cv .ar{font-size:16px;color:var(--ac);padding-bottom:8px}
+.cv input{font-size:16px;font-weight:700;text-align:center;direction:ltr}
+.res{font-size:11.5px;color:var(--mu);margin-top:7px;line-height:1.6}
+.res b{color:var(--ac2);font-weight:700}
+.out{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.out .b{background:#0b0b0b;border:1px solid var(--bd);border-radius:10px;padding:8px}
+.out .b .k{font-size:10px;color:var(--mu)}
+.out .b .v{font-size:18px;font-weight:700;color:var(--ac2);direction:ltr;text-align:left}
+.out .b .v small{font-size:10px;color:var(--mu);font-weight:400}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:5px 4px;border-bottom:1px solid var(--bd);text-align:right}
+th{font-size:10px;color:var(--mu);font-weight:400}
+td.sz{color:var(--tx);white-space:nowrap}
+td input{padding:4px 6px;text-align:center;direction:ltr;font-size:12px;border-radius:7px}
+.src{font-size:10px;color:var(--mu);margin-top:6px;line-height:1.5}
+.q{display:inline-block;font-size:9px;border:1px solid var(--wr);color:var(--wr);border-radius:5px;padding:0 4px;margin-inline-start:4px;vertical-align:middle}
+.btn{padding:7px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:11.5px;cursor:pointer}
+.btn:active{background:#1c1810}
+details{margin-top:6px}summary{font-size:11px;color:var(--ac);cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary:before{content:"▸ ";color:var(--mu)}details[open] summary:before{content:"▾ "}
+.warnbox{font-size:10.5px;color:var(--wr);background:#1a1405;border:1px solid #3a2f10;border-radius:9px;padding:7px 9px;margin-bottom:8px;line-height:1.6}
+</style></head><body>
+<h1><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>حسابات هندسية</h1>
+<div class="warnbox">الأوزان تقديرية من كتالوجات المصنّعين وليست وزن شحنة فعلي. راجع وزن الشحنة/الفاتورة قبل التسعير، ويمكنك تعديل أي وزن من جدول الأوزان بالأسفل.</div>
+
+<div class="card">
+ <div class="hd"><svg viewBox="0 0 24 24"><path d="M4 7h10a3 3 0 010 6H8"/><path d="M4 13h10"/><circle cx="4" cy="7" r="1.6"/><circle cx="4" cy="13" r="1.6"/></svg>تحويل متر ⇄ كجم<span class="sub">حسب النوع والمقاس</span></div>
+ <div class="row"><div><label>النوع</label><select id="ty"></select></div></div>
+ <div class="row"><div><label>المقاس</label><select id="sz"></select></div></div>
+ <div class="cv">
+  <div><label>الطول (متر)</label><input id="im" type="number" inputmode="decimal" step="any" placeholder="0"></div>
+  <div class="ar">⇄</div>
+  <div><label>الوزن (كجم)</label><input id="ik" type="number" inputmode="decimal" step="any" placeholder="0"></div>
+ </div>
+ <div class="res" id="cr"></div>
+</div>
+
+<div class="card">
+ <div class="hd"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg>حاسبة التيار<span class="sub">دخل القدرة ← تيار المتوسط والمنخفض</span></div>
+ <div class="two" style="margin-bottom:7px">
+  <div><label>الدخل</label><select id="mode"><option value="kva">ك.ف.أ (kVA)</option><option value="kw">ك.و (kW)</option></select></div>
+  <div><label>القيمة</label><input id="pv" type="number" inputmode="decimal" step="any" placeholder="0"></div>
+ </div>
+ <div class="two" style="margin-bottom:7px">
+  <div id="pfw"><label>معامل القدرة (cos φ)</label><input id="pf" type="number" inputmode="decimal" step="0.01" value="0.85"></div>
+  <div><label>جهد المتوسط (فولت)</label><input id="vmv" type="number" inputmode="decimal" step="any" value="11000"></div>
+ </div>
+ <div class="two" style="margin-bottom:7px">
+  <div><label>جهد المنخفض (فولت)</label><input id="vlv" type="number" inputmode="decimal" step="any" value="400"></div>
+  <div><label>ممانعة المحول %Z (اختياري)</label><input id="pz" type="number" inputmode="decimal" step="0.1" value="4"></div>
+ </div>
+ <div class="out">
+  <div class="b"><div class="k">تيار المتوسط</div><div class="v" id="omv">— <small>A</small></div></div>
+  <div class="b"><div class="k">تيار المنخفض</div><div class="v" id="olv">— <small>A</small></div></div>
+ </div>
+ <div class="res" id="ores"></div>
+</div>
+
+<div class="card">
+ <div class="hd"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>أوزان الموصلات والكابلات<span class="sub">كجم/كم — قابلة للتعديل</span></div>
+ <div id="tables"></div>
+ <div style="display:flex;gap:6px;margin-top:8px"><button class="btn" id="rst">إرجاع الأوزان الأصلية</button></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const DATA={
+ acsr:{g:'متوسط الجهد',n:'هوائي عاري — ACSR',u:'كجم/كم',
+  src:'ACSR سلسلة IEC 61089 (أيضًا BS 215-2 / DIN 48204). الأرقام من ورقة بيانات Inventta Energy ACSR ومطابقتها مع جدول AKZ (DIN 48204/EN 50182): فرق ≤ 2 كجم/كم.',
+  rows:[['35/6',140],['50/8',197],['70/12',283],['95/15',382],['120/20',493],['150/25',603],['185/30',744],['240/40',984]]},
+ mvc:{g:'متوسط الجهد',n:'كابل 18/30 ك.ف — ألومنيوم أحادي القلب XLPE',u:'كجم/كم',
+  src:'Eland Cables NA2XS2Y HD620، ألومنيوم 18/30(36) ك.ف، شاشة أسلاك نحاس، غلاف PE (DIN VDE 0276-620 / IEC 60502-2). وزن تقريبي.',
+  rows:[['50',1100],['70',1200],['95',1350],['120',1450],['150',1700],['185',1850],['240',2050],['300',2350]]},
+ abc3:{g:'منخفض الجهد',n:'هوائي معزول — ألومنيوم 3 أطوار (ABC)',u:'كجم/كم',
+  src:'كتالوج السويدي للكابلات 2025، جدول AW1-T003 (3 موصلات، XLPE، ICEA S-474-76 / BS EN 50182).',
+  rows:[['70',745],['95',1015],['120',1325]]},
+ abc4:{g:'منخفض الجهد',n:'هوائي معزول — ألومنيوم 4 موصلات (ABC)',u:'كجم/كم',
+  src:'كتالوج السويدي للكابلات 2025، جدول AW1-T004 (4 موصلات، XLPE).',
+  rows:[['70',995],['95',1350],['120',1765]]},
+ lvcu:{g:'منخفض الجهد',n:'كابل 0.6/1 ك.ف — نحاس 4 أطراف XLPE/PVC',u:'كجم/كم',
+  src:'كتالوج السويدي للكابلات 2025، جدول CX1-T104-U (4 أطراف نحاس، XLPE، غير مسلح، IEC 60502-1).',
+  rows:[['70',2825],['95',3825],['120',4785],['150',5875],['185',7395],['240',9620]]},
+ lval:{g:'منخفض الجهد',n:'كابل 0.6/1 ك.ف — ألومنيوم 4 أطراف XLPE مسلح',u:'كجم/كم',
+  src:'كتالوج السويدي للكابلات 2025، جدول AX1-T104-W (4 أطراف ألومنيوم، XLPE، تسليح أسلاك صلب، IEC 60502-1).',
+  rows:[['70',2430],['95',2870],['120',3850],['150',4530],['185',5260],['240',6375]]}
+};
+const LS='ndc_calc_w1';
+let W=JSON.parse(localStorage.getItem(LS)||'{}');
+function wOf(k,s){const o=W[k];if(o&&o[s]!=null&&!isNaN(o[s]))return +o[s];const r=DATA[k].rows.find(x=>x[0]==s);return r?+r[1]:0}
+function setW(k,s,v){W[k]=W[k]||{};W[k][s]=v;localStorage.setItem(LS,JSON.stringify(W))}
+const nf=(x,d)=>x.toLocaleString('en-US',{maximumFractionDigits:d==null?2:d,minimumFractionDigits:0});
+const GROUPS=['متوسط الجهد','منخفض الجهد'];
+$('ty').innerHTML=GROUPS.map(g=>'<optgroup label="'+g+'">'+Object.keys(DATA).filter(k=>DATA[k].g==g).map(k=>`<option value="${k}">${DATA[k].n}</option>`).join('')+'</optgroup>').join('');
+function fillSz(){const k=$('ty').value;$('sz').innerHTML=DATA[k].rows.map(r=>`<option value="${r[0]}">${r[0]} mm²</option>`).join('');conv('m')}
+function conv(from){
+ const k=$('ty').value,s=$('sz').value,w=wOf(k,s);
+ if(from=='m'){const m=parseFloat($('im').value);$('ik').value=isFinite(m)?nf(m*w/1000,3):''}
+ else{const kg=parseFloat($('ik').value);$('im').value=isFinite(kg)&&w?nf(kg*1000/w,1):''}
+ $('cr').innerHTML='الوزن المستخدم: <b>'+nf(w)+' كجم/كم</b> · المقاس '+s+' mm² · النوع: '+DATA[k].n;
+}
+$('ty').onchange=fillSz;$('sz').onchange=()=>conv('m');
+$('im').oninput=()=>conv('m');$('ik').oninput=()=>conv('k');
+function tables(){
+ $('tables').innerHTML=Object.keys(DATA).map(k=>{const d=DATA[k];
+  return `<details ${k=='acsr'?'open':''}><summary>${d.n}</summary>
+  <table><tr><th>المقاس mm²</th><th>الوزن كجم/كم</th></tr>
+  ${d.rows.map(r=>`<tr><td class="sz">${r[0]}</td><td><input type="number" step="any" data-k="${k}" data-s="${r[0]}" value="${wOf(k,r[0])}"></td></tr>`).join('')}
+  </table><div class="src">المصدر: ${d.src}</div></details>`}).join('');
+ $('tables').querySelectorAll('input').forEach(i=>i.onchange=()=>{const v=parseFloat(i.value);if(isFinite(v)&&v>0){setW(i.dataset.k,i.dataset.s,v);conv('m')}});
+}
+$('rst').onclick=()=>{localStorage.removeItem(LS);W={};tables();conv('m')};
+function calc(){
+ const mode=$('mode').value,val=parseFloat($('pv').value),pf=parseFloat($('pf').value)||0.85;
+ const vmv=parseFloat($('vmv').value)||11000,vlv=parseFloat($('vlv').value)||400,z=parseFloat($('pz').value);
+ $('pfw').style.opacity=mode=='kw'?1:.45;
+ if(!isFinite(val)||val<=0){$('omv').innerHTML='— <small>A</small>';$('olv').innerHTML='— <small>A</small>';$('ores').textContent='';return}
+ const kva=mode=='kva'?val:val/pf;
+ const imv=kva*1000/(Math.sqrt(3)*vmv), ilv=kva*1000/(Math.sqrt(3)*vlv);
+ $('omv').innerHTML=nf(imv,1)+' <small>A</small>';
+ $('olv').innerHTML=nf(ilv,0)+' <small>A</small>';
+ let t='القدرة: <b>'+nf(kva,1)+' ك.ف.أ</b>';
+ t+=mode=='kw'?' (من '+nf(val,1)+' ك.و على معامل قدرة '+nf(pf,2)+' = '+nf(kva*pf,1)+' ك.و)':'';
+ t+=' · القانون: التيار = القدرة(ك.ف.أ)×1000 ÷ (√3 × الجهد)';
+ if(isFinite(z)&&z>0){const isc=ilv*100/(z);t+='<br>تيار القصر التقديري على جانب المنخفض = '+nf(isc,0)+' A (بممانعة '+nf(z,1)+'%) — رقم تقديري للمحول فقط، لا يشمل ممانعة الشبكة أو الكابلات.'}
+ $('ores').innerHTML=t;
+}
+['mode','pv','pf','vmv','vlv','pz'].forEach(id=>$(id).oninput=calc);$('mode').onchange=calc;
+fillSz();tables();conv('m');calc();
+</script></body></html>
