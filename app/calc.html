@@ -51,7 +51,38 @@ summary:before{content:"▸ ";color:var(--mu)}details[open] summary:before{conte
 <h1><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>حسابات هندسية</h1>
 <div class="warnbox">الأنواع والمقاسات هنا هي المستخدمة فعلاً في شبكة قرى المنزلة حسب بيانات الموقع. الأوزان تقديرية من كتالوجات المصنّعين وليست وزن شحنة فعلي.</div>
 
-<section class="card open" id="c1">
+<section class="card open" id="c0">
+ <div class="hd"><svg viewBox="0 0 24 24"><path d="M12 20V4"/><path d="M6 9l6-5 6 5"/><path d="M4 20h16"/></svg>تحميل المحول وعدم الاتزان<span class="sub">من تيارات الأطوار والحيادي</span><span class="ar">▸</span></div>
+ <div class="bd">
+  <div class="two">
+   <div><label>قدرة المحول (ك.ف.أ)</label><select id="lk"></select></div>
+   <div><label>الجانب</label><select id="lside"><option value="380">منخفض 380 فولت</option><option value="11000">متوسط 11000 فولت</option></select></div>
+  </div>
+  <div class="two">
+   <div><label>الجهد (فولت)</label><input id="lvv" type="number" inputmode="decimal" value="380" step="any"></div>
+   <div><label>التيار المقنن (A)</label><input id="lir" type="number" inputmode="decimal" step="any" placeholder="يُحسب من القدرة"></div>
+  </div>
+  <div class="two">
+   <div><label>تيار R (أمبير)</label><input id="lR" type="number" inputmode="decimal" step="any" placeholder="0"></div>
+   <div><label>تيار S (أمبير)</label><input id="lS" type="number" inputmode="decimal" step="any" placeholder="0"></div>
+  </div>
+  <div class="two">
+   <div><label>تيار T (أمبير)</label><input id="lT" type="number" inputmode="decimal" step="any" placeholder="0"></div>
+   <div><label>تيار الحيادي N (أمبير)</label><input id="lN" type="number" inputmode="decimal" step="any" placeholder="0"></div>
+  </div>
+  <div class="out">
+   <div class="b"><div class="k">نسبة التحميل</div><div class="v" id="oLoad">— <small>%</small></div></div>
+   <div class="b"><div class="k">عدم الاتزان</div><div class="v" id="oUnb">— <small>%</small></div></div>
+  </div>
+  <div class="out">
+   <div class="b"><div class="k">أعلى طور</div><div class="v" id="oMax">— <small>%</small></div></div>
+   <div class="b"><div class="k">الحيادي / المتوسط</div><div class="v" id="oNeu">— <small>%</small></div></div>
+  </div>
+  <div class="res" id="lres"></div>
+ </div>
+</section>
+
+<section class="card" id="c1">
  <div class="hd"><svg viewBox="0 0 24 24"><path d="M4 7h10a3 3 0 010 6H8"/><path d="M4 13h10"/><circle cx="4" cy="7" r="1.6"/><circle cx="4" cy="13" r="1.6"/></svg>تحويل متر ⇄ كجم<span class="sub">حسب النوع والمقاس</span><span class="ar">▸</span></div>
  <div class="bd">
   <div class="two">
@@ -180,4 +211,42 @@ function calc(){
 document.querySelectorAll('.card .hd').forEach(h=>h.onclick=()=>{const c=h.parentElement,was=c.classList.contains('open');document.querySelectorAll('.card').forEach(x=>x.classList.remove('open'));if(!was)c.classList.add('open')});
 
 fillSz();tables();conv('m');calc();
+
+/* ---- تحميل المحول وعدم الاتزان ---- */
+(function(){
+ const K=[25,50,63,100,112.5,160,200,250,300,500,800,1000];
+ const q=id=>document.getElementById(id);
+ q('lk').innerHTML=K.map(k=>`<option value="${k}">${k} ك.ف.أ</option>`).join('')+'<option value="">إدخال يدوي</option>';
+ q('lk').value='200';
+ const SQ3=Math.sqrt(3);
+ function rated(){const k=parseFloat(q('lk').value),v=parseFloat(q('lvv').value);if(!isFinite(k)||!isFinite(v)||!v)return null;return k*1000/(SQ3*v)}
+ function autoRated(){const r=rated();if(r!=null)q('lir').value=r.toFixed(1)}
+ function calc(){
+  const ir=parseFloat(q('lir').value),R=parseFloat(q('lR').value),S=parseFloat(q('lS').value),T=parseFloat(q('lT').value),Nn=parseFloat(q('lN').value);
+  const has3=[R,S,T].every(x=>isFinite(x));
+  const avg=has3?(R+S+T)/3:NaN;
+  const load=(has3&&isFinite(ir)&&ir>0)?avg/ir*100:NaN;
+  const mx=has3&&isFinite(ir)&&ir>0?Math.max(R,S,T)/ir*100:NaN;
+  const unb=has3&&avg>0?Math.max(Math.abs(R-avg),Math.abs(S-avg),Math.abs(T-avg))/avg*100:NaN;
+  const neu=(has3&&avg>0&&isFinite(Nn))?Nn/avg*100:NaN;
+  const put=(el,v,d,suf)=>{q(el).innerHTML=(isFinite(v)?v.toFixed(d):'—')+' <small>'+(isFinite(v)?suf:'')+'</small>'};
+  put('oLoad',load,1,'%');put('oUnb',unb,1,'%');put('oMax',mx,1,'%');put('oNeu',neu,1,'%');
+  let w=[];
+  if(has3&&avg>0){w.push('متوسط الأطوار <b>'+avg.toFixed(1)+'</b> أمبير، والفرق بين أعلى طور والمتوسط <b>'+Math.max(Math.abs(R-avg),Math.abs(S-avg),Math.abs(T-avg)).toFixed(1)+'</b> أمبير.');}
+  if(isFinite(load)&&load>100)w.push('<b style="color:var(--wr)">التحميل أعلى من المقنن</b> — راجع التوزيع أو الترقية.');
+  else if(isFinite(load)&&load>80)w.push('التحميل فوق ٨٠٪ — راقب الحرارة والتيار.');
+  if(isFinite(unb)&&unb>15)w.push('<b style="color:var(--wr)">عدم اتزان أعلى من ١٥٪</b> — أعد توزيع الأحمال على الأطوار.');
+  else if(isFinite(unb)&&unb>10)w.push('عدم اتزان بين ١٠ و١٥٪ — يستحسن إعادة التوزيع.');
+  if(isFinite(neu)&&neu>15)w.push('<b style="color:var(--wr)">الحيادي عالي</b> — عادةً بسبب عدم الاتزان أو أحمال أحادية الطور؛ راجع التوصيلات.');
+  q('lres').innerHTML='<div>التيار المقنن = القدرة ÷ (√٣ × الجهد) = <b>'+(isFinite(ir)?ir.toFixed(1)+' A':'—')+'</b></div>'
+   +'<div>نسبة التحميل = متوسط تيارات الأطوار ÷ التيار المقنن</div>'
+   +'<div>عدم الاتزان = أكبر فرق بين طور والمتوسط ÷ المتوسط (طريقة NEMA)</div>'
+   +(w.length?'<div style="margin-top:4px">'+w.join('<br>')+'</div>':'');
+ }
+ q('lk').addEventListener('change',()=>{autoRated();calc()});
+ q('lside').addEventListener('change',()=>{const v=q('lside').value;q('lvv').value=v;autoRated();calc()});
+ q('lvv').addEventListener('input',()=>{autoRated();calc()});
+ ['lir','lR','lS','lT','lN'].forEach(id=>q(id).addEventListener('input',calc));
+ autoRated();calc();
+})();
 </script></body></html>
