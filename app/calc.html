@@ -15,6 +15,8 @@ h1 svg{width:16px;height:16px;stroke:var(--ac);fill:none;stroke-width:2}
 .hd .sub{font-weight:400;font-size:10.5px;color:var(--mu)}
 .hd .ar{margin-inline-start:auto;color:var(--mu);font-size:10px;line-height:1;transition:transform .2s}
 .card.open .hd .ar{transform:rotate(90deg);color:var(--ac)}
+.card .hd{pointer-events:none}
+.card .hd .ar{display:none}
 .bd{display:none;padding:0 11px 11px}
 .card.open .bd{display:block}
 label{display:block;font-size:10.5px;color:var(--mu);margin:0 0 3px}
@@ -49,6 +51,8 @@ summary:before{content:"▸ ";color:var(--mu)}details[open] summary:before{conte
 .warnbox{font-size:10.5px;color:var(--wr);background:#1a1405;border:1px solid #3a2f10;border-radius:9px;padding:7px 9px;margin-bottom:8px;line-height:1.6}
 </style></head><body>
 <h1><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>حسابات هندسية</h1>
+<div style="margin:0 2px 8px"><label style="font-size:11px">اختر الحاسبة</label><select id="pick" style="font-weight:700"></select></div>
+
 <div class="warnbox">الأنواع والمقاسات هنا هي المستخدمة فعلاً في شبكة قرى المنزلة حسب بيانات الموقع. الأوزان تقديرية من كتالوجات المصنّعين وليست وزن شحنة فعلي.</div>
 
 <section class="card open" id="c0">
@@ -122,6 +126,76 @@ summary:before{content:"▸ ";color:var(--mu)}details[open] summary:before{conte
    <div class="b"><div class="k">تيار المنخفض</div><div class="v" id="olv">— <small>A</small></div></div>
   </div>
   <div class="res" id="ores"></div>
+ </div>
+</section>
+
+<section class="card" id="c4">
+ <div class="hd"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M21 3v6h-6"/></svg>هبوط الجهد<span class="sub">كابل منخفض الجهد</span><span class="ar">▸</span></div>
+ <div class="bd">
+  <div class="two"><div><label>المادة</label><select id="vmat"><option value="cu">نحاس</option><option value="al">ألومنيوم</option></select></div><div><label>المقطع (مم²)</label><select id="vsz"></select></div></div>
+  <div class="two"><div><label>الطول (متر)</label><input id="vL" type="number" inputmode="decimal" step="any" placeholder="0"></div><div><label>التيار (أمبير)</label><input id="vI" type="number" inputmode="decimal" step="any" placeholder="0"></div></div>
+  <div class="two"><div><label>معامل القدرة</label><input id="vpf" type="number" inputmode="decimal" step="0.01" value="0.85"></div><div><label>الجهد (فولت)</label><input id="vV" type="number" inputmode="decimal" step="any" value="380"></div></div>
+  <div class="out"><div class="b"><div class="k">هبوط الجهد</div><div class="v" id="vDv">— <small>V</small></div></div><div class="b"><div class="k">النسبة</div><div class="v" id="vDp">— <small>%</small></div></div></div>
+  <div class="res" id="vres"></div>
+ </div>
+</section>
+
+<section class="card" id="c5">
+ <div class="hd"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="14" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>اختيار مقطع الكابل<span class="sub">من التيار — تقديري</span><span class="ar">▸</span></div>
+ <div class="bd">
+  <div class="two"><div><label>المادة</label><select id="smat"><option value="cu">نحاس</option><option value="al">ألومنيوم</option></select></div><div><label>التيار (أمبير)</label><input id="sI" type="number" inputmode="decimal" step="any" placeholder="0"></div></div>
+  <div class="out"><div class="b"><div class="k">المقطع المقترح</div><div class="v" id="sSz">— <small>مم²</small></div></div><div class="b"><div class="k">أقصى تيار للمقطع</div><div class="v" id="sAmp">— <small>A</small></div></div></div>
+  <div class="res" id="sres"></div>
+ </div>
+</section>
+
+<section class="card" id="c6">
+ <div class="hd"><svg viewBox="0 0 24 24"><path d="M4 18V6"/><path d="M4 18h16"/><path d="M7 15l4-5 4 3 5-7"/></svg>فقد المحول مع التحميل<span class="sub">فقد حديد ونحاس والكفاءة</span><span class="ar">▸</span></div>
+ <div class="bd">
+  <div class="two"><div><label>قدرة المحول (ك.ف.أ)</label><select id="lsk"></select></div><div><label>نسبة التحميل (%)</label><input id="lsLoad" type="number" inputmode="decimal" step="any" value="80"></div></div>
+  <div class="two"><div><label>فقد حديد P0 (ك.و)</label><input id="lsP0" type="number" inputmode="decimal" step="any" placeholder="0"></div><div><label>فقد نحاس Pk (ك.و)</label><input id="lsPk" type="number" inputmode="decimal" step="any" placeholder="0"></div></div>
+  <div class="out"><div class="b"><div class="k">الفقد الكلي</div><div class="v" id="lsTot">— <small>kW</small></div></div><div class="b"><div class="k">الكفاءة</div><div class="v" id="lsEff">— <small>%</small></div></div></div>
+  <div class="res" id="lsres"></div>
+ </div>
+</section>
+
+<section class="card" id="c7">
+ <div class="hd"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>تيار القصر التقريبي<span class="sub">من الممانعة %Z</span><span class="ar">▸</span></div>
+ <div class="bd">
+  <div class="two"><div><label>قدرة المحول (ك.ف.أ)</label><select id="sck"></select></div><div><label>%Z</label><input id="scz" type="number" inputmode="decimal" step="0.1" value="4"></div></div>
+  <div class="two"><div><label>الجهد (فولت)</label><input id="scv" type="number" inputmode="decimal" step="any" value="380"></div><div><label>التيار المقنن (A)</label><input id="scin" type="number" inputmode="decimal" step="any" placeholder="يُحسب"></div></div>
+  <div class="out"><div class="b"><div class="k">تيار القصر</div><div class="v" id="scOut">— <small>kA</small></div></div><div class="b"><div class="k">قدرة القصر</div><div class="v" id="scMva">— <small>MVA</small></div></div></div>
+  <div class="res" id="scres"></div>
+ </div>
+</section>
+
+<section class="card" id="c8">
+ <div class="hd"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6"/></svg>اختيار الفيوز أو القاطع<span class="sub">من التيار</span><span class="ar">▸</span></div>
+ <div class="bd">
+  <div class="two"><div><label>التيار (أمبير)</label><input id="fzI" type="number" inputmode="decimal" step="any" placeholder="0"></div><div><label>أقصى تيار للكابل (اختياري)</label><input id="fzC" type="number" inputmode="decimal" step="any" placeholder="0"></div></div>
+  <div class="out"><div class="b"><div class="k">المقاس المقترح</div><div class="v" id="fzOut">— <small>A</small></div></div><div class="b"><div class="k">الهامش</div><div class="v" id="fzMar">— <small>%</small></div></div></div>
+  <div class="res" id="fzres"></div>
+ </div>
+</section>
+
+<section class="card" id="c9">
+ <div class="hd"><svg viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M8 8v8M16 8v8"/></svg>تحويل ك.ف.أ / ك.و / أمبير<span class="sub">مع معامل القدرة</span><span class="ar">▸</span></div>
+ <div class="bd">
+  <div class="two"><div><label>المعروف</label><select id="cw"><option value="kva">ك.ف.أ</option><option value="kw">ك.و</option><option value="a">أمبير</option></select></div><div><label>القيمة</label><input id="cv2" type="number" inputmode="decimal" step="any" placeholder="0"></div></div>
+  <div class="two"><div><label>معامل القدرة</label><input id="cpf" type="number" inputmode="decimal" step="0.01" value="0.85"></div><div><label>الجهد (فولت)</label><input id="cvv" type="number" inputmode="decimal" step="any" value="380"></div></div>
+  <div class="out"><div class="b"><div class="k">ك.ف.أ</div><div class="v" id="cKva">—</div></div><div class="b"><div class="k">ك.و</div><div class="v" id="cKw">—</div></div></div>
+  <div class="out"><div class="b"><div class="k">أمبير</div><div class="v" id="cA">—</div></div><div class="b"><div class="k">الجهد</div><div class="v" id="cV">—</div></div></div>
+  <div class="res" id="cwres"></div>
+ </div>
+</section>
+
+<section class="card" id="c10">
+ <div class="hd"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1018 0"/><path d="M12 3v9"/></svg>بنك المكثفات<span class="sub">تحسين معامل القدرة</span><span class="ar">▸</span></div>
+ <div class="bd">
+  <div class="two"><div><label>القدرة الفعلية (ك.و)</label><input id="cbP" type="number" inputmode="decimal" step="any" placeholder="0"></div><div><label>معامل القدرة الحالي</label><input id="cb1" type="number" inputmode="decimal" step="0.01" value="0.85"></div></div>
+  <div class="two"><div><label>المطلوب</label><input id="cb2" type="number" inputmode="decimal" step="0.01" value="0.95"></div><div><label>الجهد (فولت)</label><input id="cbV" type="number" inputmode="decimal" step="any" value="380"></div></div>
+  <div class="out"><div class="b"><div class="k">القدرة المطلوبة</div><div class="v" id="cbQ">— <small>kVAR</small></div></div><div class="b"><div class="k">التيار المكافئ</div><div class="v" id="cbI">— <small>A</small></div></div></div>
+  <div class="res" id="cbres"></div>
  </div>
 </section>
 
@@ -248,5 +322,116 @@ fillSz();tables();conv('m');calc();
  q('lvv').addEventListener('input',()=>{autoRated();calc()});
  ['lir','lR','lS','lT','lN'].forEach(id=>q(id).addEventListener('input',calc));
  autoRated();calc();
+})();
+
+/* ---- منتقي الحاسبات ---- */
+(function(){
+ const items=[['c0','تحميل المحول وعدم الاتزان'],['c1','حاسبة التيار'],['c2','تحويل متر ⇄ كجم'],['c4','هبوط الجهد'],['c5','اختيار مقطع الكابل'],['c6','فقد المحول مع التحميل'],['c7','تيار القصر التقريبي'],['c8','اختيار الفيوز أو القاطع'],['c9','تحويل ك.ف.أ / ك.و / أمبير'],['c10','بنك المكثفات'],['c3','أوزان الموصلات والكابلات']];
+ const sel=document.getElementById('pick');
+ sel.innerHTML=items.map((x,i)=>`<option value="${x[0]}">${i+1}. ${x[1]}</option>`).join('');
+ window.__show=function(id){
+  items.forEach(x=>{const el=document.getElementById(x[0]);if(el)el.style.display=(x[0]===id?'':'none')});
+  document.querySelectorAll('.card').forEach(c=>c.classList.remove('open'));
+  const el=document.getElementById(id);if(el)el.classList.add('open');
+ };
+ sel.addEventListener('change',()=>window.__show(sel.value));
+ window.__show('c0');
+})();
+/* ---- الحاسبات الجديدة ---- */
+(function(){
+ const q=id=>document.getElementById(id), SQ3=Math.sqrt(3);
+ const SZ=[16,25,35,50,70,95,120,150,185,240,300,400];
+ const AMP_CU={16:68,25:89,35:110,50:134,70:171,95:207,120:239,150:275,185:314,240:370,300:424,400:486};
+ const f=(x,d)=>isFinite(x)?x.toFixed(d==null?1:d):'—';
+ const setv=(id,v,suf,d)=>q(id).innerHTML=(isFinite(v)?f(v,d):'—')+' <small>'+(isFinite(v)?suf:'')+'</small>';
+
+ // هبوط الجهد
+ q('vsz').innerHTML=SZ.map(x=>`<option value="${x}">${x} مم²</option>`).join('');
+ q('vsz').value='95';
+ function vd(){
+  const A=+q('vsz').value,mat=q('vmat').value,L=parseFloat(q('vL').value),I=parseFloat(q('vI').value),pf=parseFloat(q('vpf').value)||0.85,V=parseFloat(q('vV').value)||380;
+  const R=(mat=='cu'?22.5:36)/A, X=0.08, sinp=Math.sqrt(Math.max(0,1-pf*pf));
+  const dv=(isFinite(L)&&isFinite(I))?SQ3*I*(L/1000)*(R*pf+X*sinp):NaN;
+  const pc=dv/V*100;
+  setv('vDv',dv,'V',1);setv('vDp',pc,'%',2);
+  let t='R ≈ '+R.toFixed(3)+' Ω/كم، X ≈ 0.08 Ω/كم (تقديري). الصيغة: √٣ × التيار × الطول × (R cosφ + X sinφ).';
+  if(isFinite(pc))t+='<br>'+(pc>5?'<b style="color:var(--wr)">الهبوط أعلى من ٥٪ — كبّر المقطع أو قصّر المسافة.</b>':pc>3?'الهبوط بين ٣ و٥٪ — مقبول حدّيًا.':'الهبوط في الحدود المقبولة.');
+  q('vres').innerHTML=t;
+ }
+ ['vmat','vsz','vL','vI','vpf','vV'].forEach(id=>{q(id).addEventListener('input',vd);q(id).addEventListener('change',vd)});
+
+ // اختيار المقطع
+ function sz(){
+  const I=parseFloat(q('sI').value),mat=q('smat').value;
+  if(!isFinite(I)||I<=0){setv('sSz',NaN,'');setv('sAmp',NaN,'');q('sres').textContent='';return}
+  let pick=null;
+  for(const a of SZ){const amp=AMP_CU[a]*(mat=='cu'?1:0.78);if(amp>=I){pick=[a,amp];break}}
+  setv('sSz',pick?pick[0]:NaN,'مم²',0);setv('sAmp',pick?pick[1]:NaN,'A',0);
+  q('sres').innerHTML=pick?'مقطع '+pick[0]+' مم² يحمل حتى '+f(pick[1],0)+' أمبير في الهواء (تقديري، بدون معاملات تركيب).':(I>0?'أعلى من جدول المقاطع المتاحة — استخدم كابلين أو راجع التصميم.':'');
+ }
+ ['smat','sI'].forEach(id=>{q(id).addEventListener('input',sz);q(id).addEventListener('change',sz)});
+
+ // فقد المحول
+ const LOSS={50:[0.19,0.9],100:[0.32,1.6],160:[0.46,2.2],200:[0.54,2.6],250:[0.64,3.2],300:[0.75,3.8],400:[0.93,4.8],500:[1.1,5.8],630:[1.3,7.0],800:[1.6,8.6],1000:[1.9,10.5]};
+ q('lsk').innerHTML=Object.keys(LOSS).map(k=>`<option value="${k}">${k} ك.ف.أ</option>`).join('');
+ q('lsk').value='200';
+ function fillLoss(){const v=LOSS[q('lsk').value];if(v){q('lsP0').value=v[0];q('lsPk').value=v[1]}loss()}
+ function loss(){
+  const k=parseFloat(q('lsk').value),ld=(parseFloat(q('lsLoad').value)||0)/100,P0=parseFloat(q('lsP0').value),Pk=parseFloat(q('lsPk').value),pf=0.9;
+  if(!isFinite(k)||!isFinite(P0)||!isFinite(Pk)){setv('lsTot',NaN,'');setv('lsEff',NaN,'');return}
+  const out=k*ld*pf, tl=P0+Pk*ld*ld, eff=out/(out+tl)*100;
+  setv('lsTot',tl,'kW',2);setv('lsEff',eff,'%',1);
+  q('lsres').innerHTML='P0 و Pk قيم نموذجية — استبدلها بأرقام لوحة المحول. الفقد = P0 + Pk × (التحميل)². الكفاءة على أساس معامل قدرة ٠٫٩.';
+ }
+ q('lsk').addEventListener('change',fillLoss);
+ ['lsLoad','lsP0','lsPk'].forEach(id=>q(id).addEventListener('input',loss));
+
+ // تيار القصر
+ q('sck').innerHTML=Object.keys(LOSS).map(k=>`<option value="${k}">${k} ك.ف.أ</option>`).join('');
+ q('sck').value='200';
+ function sc(){
+  const k=parseFloat(q('sck').value),z=parseFloat(q('scz').value),V=parseFloat(q('scv').value)||380;
+  if(!isFinite(k)||!isFinite(z)||!z){setv('scOut',NaN,'');setv('scMva',NaN,'');return}
+  const In=k*1000/(SQ3*V), isc=In/(z/100);
+  q('scin').value=In.toFixed(1);
+  setv('scOut',isc/1000,'kA',2);setv('scMva',SQ3*V*isc/1e6,'MVA',1);
+  q('scres').innerHTML='تيار القصر = التيار المقنن ÷ (%Z/100). تقديري عند أطراف المحول، بدون ممانعة الشبكة والكابلات.';
+ }
+ ['sck','scz','scv'].forEach(id=>{q(id).addEventListener('input',sc);q(id).addEventListener('change',sc)});
+
+ // الفيوز/القاطع
+ const RAT=[16,20,25,32,40,50,63,80,100,125,160,200,250,315,400,500,630,800,1000,1250];
+ function fz(){
+  const I=parseFloat(q('fzI').value),C=parseFloat(q('fzC').value);
+  if(!isFinite(I)||I<=0){setv('fzOut',NaN,'');setv('fzMar',NaN,'');q('fzres').textContent='';return}
+  const need=I*1.1, pick=RAT.find(r=>r>=need);
+  setv('fzOut',pick||NaN,'A',0);setv('fzMar',pick?(pick/I*100-100):NaN,'%',0);
+  let t='المقاس = أصغر مقاس قياسي ≥ التيار × ١٫١.';
+  if(pick&&isFinite(C)&&C>0)t+=(C<pick?'<br><b style="color:var(--wr)">الكابل ('+f(C,0)+' A) أقل من القاطع — كبّر الكابل أو صغّر القاطع.</b>':'<br>الكابل يحمل حتى '+f(C,0)+' أمبير، متوافق.');
+  q('fzres').innerHTML=t;
+ }
+ ['fzI','fzC'].forEach(id=>q(id).addEventListener('input',fz));
+
+ // ك.ف.أ / ك.و / أمبير
+ function cw(){
+  const v=parseFloat(q('cv2').value),pf=parseFloat(q('cpf').value)||0.85,V=parseFloat(q('cvv').value)||380,t=q('cw').value;
+  let kva=NaN,kw=NaN,A=NaN;
+  if(isFinite(v)){if(t=='kva'){kva=v;kw=v*pf;A=v*1000/(SQ3*V)}else if(t=='kw'){kw=v;kva=v/pf;A=kva*1000/(SQ3*V)}else{A=v;kva=SQ3*V*v/1000;kw=kva*pf}}
+  q('cKva').innerHTML=f(kva,1)+' <small>kVA</small>';q('cKw').innerHTML=f(kw,1)+' <small>kW</small>';q('cA').innerHTML=f(A,1)+' <small>A</small>';q('cV').innerHTML=f(V,0)+' <small>V</small>';
+  q('cwres').textContent='ك.ف.أ = ك.و ÷ معامل القدرة، والتيار = ك.ف.أ × ١٠٠٠ ÷ (√٣ × الجهد).';
+ }
+ ['cw','cv2','cpf','cvv'].forEach(id=>{q(id).addEventListener('input',cw);q(id).addEventListener('change',cw)});
+
+ // بنك المكثفات
+ function cb(){
+  const P=parseFloat(q('cbP').value),p1=parseFloat(q('cb1').value),p2=parseFloat(q('cb2').value),V=parseFloat(q('cbV').value)||380;
+  if(!isFinite(P)||!isFinite(p1)||!isFinite(p2)||p1<=0||p2<=0||p2<=p1){setv('cbQ',NaN,'');setv('cbI',NaN,'');return}
+  const t1=Math.tan(Math.acos(p1)),t2=Math.tan(Math.acos(p2)),Q=P*(t1-t2);
+  setv('cbQ',Q,'kVAR',1);setv('cbI',Q*1000/(SQ3*V),'A',1);
+  q('cbres').innerHTML='القدرة المطلوبة = ك.و × (tanφ₁ − tanφ₂). راجع خطوات ٥٠ ك.ف.أ المتاحة عند التركيب.';
+ }
+ ['cbP','cb1','cb2','cbV'].forEach(id=>q(id).addEventListener('input',cb));
+
+ fillLoss();sc();cw();
 })();
 </script></body></html>
