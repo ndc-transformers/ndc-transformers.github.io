@@ -71,7 +71,7 @@ const $=id=>document.getElementById(id),b64=s=>Uint8Array.from(atob(s),c=>c.char
 let P=null,S={},OP={},tab='tr',flt='',SK='prog_2026_12_v2',KEY=null,SYNC='local',tmr=null,busy=false;const REPO='ndc-transformers/ndc-transformers.github.io',BR='main',SF='prog_state.txt',API='https://api.github.com/repos/'+REPO;
 const tv=(k,t)=>S[k]&&S[k].t&&S[k].t[t]&&S[k].t[t][0]||'';
 const TT=[['oil','منسوب الزيت'],['load','توازن الأحمال'],['ir','كاميرا حرارية'],['cap','قياس المكثفات'],['brk','عينة زيت وجهد الكسر'],['ph','صور قبل وبعد']];
-const TM=[['mt','الصيانة'],['ir','كاميرا حرارية']];
+const TM=[['mt','الصيانة'],['ir','كاميرا حرارية']]; const TS=[['mt','الصيانة'],['ph','صور قبل وبعد']];
 const N=n=>n.toString().replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 async function unlock(pw){const r=await fetch('/data.txt',{cache:'no-store'});const x=b64((await r.text()).trim());
  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
@@ -81,8 +81,8 @@ async function unlock(pw){const r=await fetch('/data.txt',{cache:'no-store'});co
 function items(){const a=[];P.tr.forEach((x,i)=>a.push({k:'tr'+i,g:'tr',st:x.s,f:x.f,n:x.n,sub:N(x.k)+' kVA · '+x.t+(x.m?' · '+x.m:'')+(x.w?' · '+x.w:''),T:TT,fl:x.fl,sn:x.sn,w:x.w||''}));
  P.mv.forEach((x,i)=>a.push({k:'mv'+i,g:'mv',st:x.s,f:x.f,n:'خط جهد متوسط: '+x.f,sub:x.km?N(x.km)+' كم':'بدون طول مذكور',T:TM,fl:[],mlen:x.km?Math.round(x.km*1000):0}));
  P.cp.forEach((x,i)=>a.push({k:'cp'+i,g:'cp',st:'',f:x.f,n:x.n,sub:'مغذي '+x.f+(x.pos?' (حسب مكانه في الورقة، يحتاج تأكيد)':''),T:TM,fl:[]}));
- P.au.forEach((x,i)=>a.push({k:'au'+i,g:'au',st:'',f:x.f,n:x.n,sub:'مغذي '+x.f,T:TM,fl:[]}));return a}
-const CAT=i=>i.g=='mv'?'mv':(i.g=='cp'||i.g=='au')?'cp':((i.w||'').indexOf('سكينة')>=0?'sk':'tr');
+ P.au.forEach((x,i)=>a.push({k:'au'+i,g:'au',st:'',f:x.f,n:x.n,sub:'مغذي '+x.f,T:TM,fl:[]}));(P.sk||[]).forEach((x,i)=>a.push({k:'sk'+i,g:'sk',st:x.s,f:x.f,n:x.n,sub:(x.w||'سكينة')+(x.k?' · '+N(x.k)+' kVA':''),T:TS,fl:[]}));return a}
+const CAT=i=>i.g=='mv'?'mv':(i.g=='cp'||i.g=='au')?'cp':(i.g=='sk'?'sk':'tr');
 const okd=k=>{const v=S[k]&&S[k].ok;return !!(v&&v[0])};
 const mvL=k=>{const v=S[k]&&S[k].L;return Array.isArray(v)&&Array.isArray(v[0])?v[0]:[]};
 const mvDone=k=>mvL(k).reduce((a,e)=>a+(+e[0]||0),0);
