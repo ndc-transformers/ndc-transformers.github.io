@@ -30,7 +30,7 @@ body.fs #top,body.fs #info,body.fs #warn{display:none!important}
 body.fs #cv{top:0!important;bottom:0!important}
 body.fs #fsx{display:block}
 </style></head><body>
-<div id="top"><div id="sq"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="ابحث باسم المحول (حرفين أو أكثر)..." autocomplete="off"><div id="rs" hidden></div></div><button id="nx">التالي</button><select id="fr"></select><button id="zi">+</button><button id="zo">-</button><button id="zr">ملاءمة</button><button id="fs">ملء الشاشة</button></div>
+<div id="top"><div id="sq"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="ابحث باسم المحول (حرفين أو أكثر)..." autocomplete="off"><div id="rs" hidden></div></div><button id="nx">التالي</button><select id="fr"></select><button id="zi">+</button><button id="zo">-</button><button id="zr">ملاءمة</button><button id="rt">تدوير</button><button id="fs">ملء الشاشة</button></div>
 <div id="info"></div>
 <div id="warn">اقتراح العزل (قيد التطوير) أداة تخطيط فقط، ويجب مراجعته على الشبكة الفعلية قبل أي تشغيل أو فصل.</div>
 <div id="cv"><canvas id="cvx"></canvas><canvas id="mm" width="256" height="62"></canvas><div id="ld">جاري التحميل...</div><div id="st"></div><div id="hint" hidden>اسحب للتنقل · كبّر بإصبعين · «ملاءمة» لكل الكروكي</div><button id="fsx">إغلاق ملء الشاشة</button></div>
@@ -45,7 +45,7 @@ function ovView(){
  for(let i=0;i<18;i++){l2.push({x:x,y:0,w:STRIPS[i],h:4305,file:'w'+i});x+=STRIPS[i]}
  return {w:MW,h:MH,levels:[{scale:1404/MW,tiles:l0},{scale:1,tiles:l2}]};
 }
-let VIEW=ovView(),sc=1,tx=0,ty=0,mark=null,fails=0;
+let VIEW=ovView(),sc=1,tx=0,ty=0,mark=null,fails=0,rot=0;
 let KC={};
 async function key(salt){const s=Array.from(salt).join(',');if(KC[s])return KC[s];
  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(sessionStorage.getItem('tf_k')),'PBKDF2',false,['deriveKey']);
@@ -65,15 +65,17 @@ function pump(){while(act<3&&Q.length){const t=Q.shift();act++;pending++;
  .finally(()=>{t.busy=0;act--;pending--;dirty();if(Q.length)pump();status()})}}
 function warnTiles(){$('warn').style.display='';$('warn').textContent='تعذر تحميل جزء من الكروكي — باقي الأجزاء ظاهرة. اضغط «ملاءمة» للمحاولة مرة أخرى.'}
 function rect(){return $('cv').getBoundingClientRect()}
-function needCount(L){const r=rect();if(!r.width||!L.tiles.length)return 99;
- const tw=L.tiles[0].w||r.width/sc;return Math.max(1,Math.ceil((r.width/sc)/tw))}
+function vdims(){const r=rect();return rot?{vw:r.height,vh:r.width}:{vw:r.width,vh:r.height}}
+function toView(cx,cy){const r=rect();const sx=cx-r.left,sy=cy-r.top;return rot?[sy,r.width-sx]:[sx,sy]}
+function needCount(L){const {vw}=vdims();if(!vw||!L.tiles.length)return 99;
+ const tw=L.tiles[0].w||vw/sc;return Math.max(1,Math.ceil((vw/sc)/tw))}
 function targetLevel(){
  for(let i=VIEW.levels.length-1;i>=0;i--){const L=VIEW.levels[i];
   if(L.scale<=sc*12){if(i===0)return L;if(needCount(L)<=6)return L}}
  return VIEW.levels[0]}
 function loadForView(){
- const r=rect();if(!r.width)return;
- const x0=-tx/sc,y0=-ty/sc,x1=x0+r.width/sc,y1=y0+r.height/sc;
+ const {vw,vh}=vdims();if(!vw)return;
+ const x0=-tx/sc,y0=-ty/sc,x1=x0+vw/sc,y1=y0+vh/sc;
  const mx=(x1-x0)*0.3,my=(y1-y0)*0.3;
  const L=targetLevel();
  for(const t of L.tiles)if(t.x<x1+mx&&t.x+t.w>x0-mx&&t.y<y1+my&&t.y+t.h>y0-my)need(t);
@@ -85,7 +87,10 @@ function draw(){
  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
  ctx.setTransform(dpr,0,0,dpr,0,0);
  ctx.fillStyle='#000';ctx.fillRect(0,0,r.width,r.height);
- const x0=-tx/sc,y0=-ty/sc,x1=x0+r.width/sc,y1=y0+r.height/sc;
+ ctx.save();
+ if(rot){ctx.translate(r.width,0);ctx.rotate(Math.PI/2)}
+ const {vw,vh}=vdims();
+ const x0=-tx/sc,y0=-ty/sc,x1=x0+vw/sc,y1=y0+vh/sc;
  const tl=targetLevel(),li=VIEW.levels.indexOf(tl);
  const show=VIEW.levels.slice(Math.max(0,li-1),li+1);
  ctx.imageSmoothingEnabled=true;
@@ -99,6 +104,7 @@ function draw(){
   ctx.strokeStyle='#000';ctx.lineWidth=Math.max(4,10*sc);ctx.beginPath();ctx.arc(mx,my,rad,0,7);ctx.stroke();
   ctx.strokeStyle='#ff3b3b';ctx.lineWidth=Math.max(2,6*sc);ctx.beginPath();ctx.arc(mx,my,rad,0,7);ctx.stroke();
  }
+ ctx.restore();
  mini();status();
 }
 function mini(){
@@ -106,9 +112,9 @@ function mini(){
  mctx.clearRect(0,0,mm.width,mm.height);
  if(!b||!b.img)return;
  mctx.drawImage(b.img,0,0,mm.width,mm.height);
- const r=rect();if(!r.width)return;
+ const {vw,vh}=vdims();if(!vw)return;
  const x=(-tx/sc)/VIEW.w*mm.width,y=(-ty/sc)/VIEW.h*mm.height;
- const w=r.width/sc/VIEW.w*mm.width,h=r.height/sc/VIEW.h*mm.height;
+ const w=vw/sc/VIEW.w*mm.width,h=vh/sc/VIEW.h*mm.height;
  mctx.strokeStyle='#ffd34d';mctx.lineWidth=2;mctx.strokeRect(x,y,Math.max(3,w),Math.max(3,h));
 }
 function status(){
@@ -118,30 +124,35 @@ function status(){
 let raf=0;
 function dirty(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw()})}
 function clampView(){
- const r=rect();const W=VIEW.w*sc,H=VIEW.h*sc;
- if(W<=r.width)tx=(r.width-W)/2;else tx=Math.min(0,Math.max(r.width-W,tx));
- if(H<=r.height)ty=(r.height-H)/2;else ty=Math.min(0,Math.max(r.height-H,ty));
+ const {vw,vh}=vdims();const W=VIEW.w*sc,H=VIEW.h*sc;
+ if(W<=vw)tx=(vw-W)/2;else tx=Math.min(0,Math.max(vw-W,tx));
+ if(H<=vh)ty=(vh-H)/2;else ty=Math.min(0,Math.max(vh-H,ty));
 }
-function minSc(){const r=rect();return Math.min(r.width/VIEW.w,r.height/VIEW.h)*0.9}
+function minSc(){const {vw,vh}=vdims();return Math.min(vw/VIEW.w,vh/VIEW.h)*0.9}
 function zoomAt(f,cx,cy){
- const r=rect();const x=cx-r.left,y=cy-r.top;
+ const p=toView(cx,cy);const x=p[0],y=p[1];
  const n=Math.min(Math.max(sc*f,minSc()),3);
  f=n/sc;tx=x-(x-tx)*f;ty=y-(y-ty)*f;sc=n;
  clampView();dirty();loadForView();
 }
 function ctr(){const r=rect();return[r.left+r.width/2,r.top+r.height/2]}
-function fitAll(){const r=rect();sc=Math.min(r.width/VIEW.w,r.height/VIEW.h);clampView();dirty();loadForView()}
-function open(){
- const r=rect();
- if(!r.width)return;
- const fa=Math.min(r.width/VIEW.w,r.height/VIEW.h);
- if(VIEW===OV&&r.width<700){sc=r.height/VIEW.h;tx=0;ty=(r.height-VIEW.h*sc)/2}
- else{sc=fa;tx=(r.width-VIEW.w*sc)/2;ty=(r.height-VIEW.h*sc)/2}
+function fitAll(){
+ const {vw,vh}=vdims();if(!vw)return;
+ if(rot){sc=vh/VIEW.h;tx=0;ty=(vh-VIEW.h*sc)/2}
+ else{sc=Math.min(vw/VIEW.w,vh/VIEW.h);tx=(vw-VIEW.w*sc)/2;ty=(vh-VIEW.h*sc)/2}
  clampView();dirty();loadForView();
 }
+function open(){
+ const r=rect();const {vw,vh}=vdims();
+ if(!vw)return;
+ const fa=Math.min(vw/VIEW.w,vh/VIEW.h);
+ if(VIEW===OV&&!rot&&r.width<700){sc=vh/VIEW.h;tx=0;ty=(vh-VIEW.h*sc)/2;clampView();dirty();loadForView()}
+ else fitAll();
+}
 function size(){$('cv').style.setProperty('--h',($('top').offsetHeight+$('info').offsetHeight+$('warn').offsetHeight)+'px')}
-addEventListener('resize',()=>{size();clampView();dirty()});
+addEventListener('resize',()=>{const c=[((vdims().vw/2)-tx)/sc,((vdims().vh/2)-ty)/sc];size();const {vw,vh}=vdims();tx=vw/2-c[0]*sc;ty=vh/2-c[1]*sc;clampView();dirty()});
 $('zi').onclick=()=>zoomAt(1.6,...ctr());$('zo').onclick=()=>zoomAt(1/1.6,...ctr());$('zr').onclick=()=>{fitAll()};
+$('rt').onclick=()=>{const c=[((vdims().vw/2)-tx)/sc,((vdims().vh/2)-ty)/sc];rot=rot?0:1;$('rt').style.borderColor=rot?'var(--ac)':'';fitAll();$('hint').hidden=true};
 $('fs').onclick=()=>{document.body.classList.add('fs');setTimeout(()=>{size();open()},80)};
 $('fsx').onclick=()=>{document.body.classList.remove('fs');setTimeout(()=>{size();open()},80)};
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
@@ -158,7 +169,8 @@ cv.addEventListener('pointermove',e=>{
  if(!P.has(e.pointerId))return;
  const o=P.get(e.pointerId);
  if(P.size===1){
-  const dx=e.clientX-o[0],dy=e.clientY-o[1];
+  const a=toView(o[0],o[1]),b=toView(e.clientX,e.clientY);
+  const dx=b[0]-a[0],dy=b[1]-a[1];
   tx+=dx;ty+=dy;
   const now=performance.now(),dt=Math.max(1,now-lastMT);lastMT=now;
   velX=dx/dt;velY=dy/dt;
@@ -167,12 +179,13 @@ cv.addEventListener('pointermove',e=>{
  }else if(P.size===2){
   const ids=[...P.keys()],prev=[...P.values()];
   const cur=ids.map(i=>i==e.pointerId?[e.clientX,e.clientY]:P.get(i));
-  const pm=[(prev[0][0]+prev[1][0])/2,(prev[0][1]+prev[1][1])/2];
-  const cm=[(cur[0][0]+cur[1][0])/2,(cur[0][1]+cur[1][1])/2];
+  const pv=prev.map(q=>toView(q[0],q[1])),cv2=cur.map(q=>toView(q[0],q[1]));
+  const pm=[(pv[0][0]+pv[1][0])/2,(pv[0][1]+pv[1][1])/2];
+  const cm=[(cv2[0][0]+cv2[1][0])/2,(cv2[0][1]+cv2[1][1])/2];
   tx+=cm[0]-pm[0];ty+=cm[1]-pm[1];
-  const d0=Math.hypot(prev[0][0]-prev[1][0],prev[0][1]-prev[1][1]);
-  const d1=Math.hypot(cur[0][0]-cur[1][0],cur[0][1]-cur[1][1]);
-  if(d0>4&&d1>0)zoomAt(d1/d0,cm[0],cm[1]);
+  const d0=Math.hypot(pv[0][0]-pv[1][0],pv[0][1]-pv[1][1]);
+  const d1=Math.hypot(cv2[0][0]-cv2[1][0],cv2[0][1]-cv2[1][1]);
+  if(d0>4&&d1>0){const n=Math.min(Math.max(sc*(d1/d0),minSc()),3);const f=n/sc;tx=cm[0]-(cm[0]-tx)*f;ty=cm[1]-(cm[1]-ty)*f;sc=n;clampView();dirty();loadForView()}
   moved=true;
  }
  P.set(e.pointerId,[e.clientX,e.clientY]);
