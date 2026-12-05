@@ -95,7 +95,7 @@ async function go(e,j){cur=e;curJ=j;$('rs').hidden=true;
  const p=e.p[j],m=document.createElement('div');m.className='mk';m.style.left=p[0]+'px';m.style.top=p[1]+'px';box.appendChild(m);
  const r=$('cv').getBoundingClientRect();sc=Math.max(0.5,Math.min(1.2,r.width/650));tx=r.width/2-p[0]*sc;ty=r.height/2-p[1]*sc;setT();
  $('info').textContent=e.n+(e.f?' · مغذي '+e.f:'')+(e.k?' · '+e.k+' ك.ف.أ':'')+(e.p.length>1?' · الموضع '+(j+1)+' من '+e.p.length+' (الاسم متكرر على الكروكي، اضغط التالي)':'')+(e.g=='w'?' · المطابقة بالاسم فقط والسعة لم تتأكد، راجع العلامة':'');
- $('nx').style.display=e.p.length>1?'':'none';size()}
+ $('nx').style.display=e.p.length>1?'inline-flex':'none';size()}
 $('q').addEventListener('focus',async()=>{await loadIdx();renderRs()});
 $('q').addEventListener('input',async()=>{await loadIdx();renderRs()});
 $('rs').addEventListener('click',ev=>{const r=ev.target.closest('.ri');if(!r||!r.dataset.i)return;go(IDX.find(e=>e.i==r.dataset.i),0)});
