@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>هندسة قرى المنزلة</title>
+<html lang="ar" dir="rtl" data-theme="dark"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>هندسة قرى المنزلة</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>:root{--bg:#070707;--card:#121110;--bd:#2a2418;--tx:#f1e9d6;--mu:#9a8e72;--ac:#d4af5f;--ac2:#e8d9a8}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Tajawal,system-ui,sans-serif}
@@ -40,7 +40,7 @@ const TABS={dash:'لوحة التحكم',view:'عرض المحولات',crok:'ا
 const FR={};
 const bootOn=m=>{const b=$('boot');if(!b)return;b.querySelector('.tl').textContent=m||'جاري التحميل…';b.classList.remove('hide')};
 const bootOff=()=>{const b=$('boot');if(b)b.classList.add('hide')};
-function frameFor(t){if(FR[t])return FR[t];const f=document.createElement('iframe');f.title=t;f.src='/app/'+t+'.html';f.hidden=true;f.onload=()=>{if(!f.hidden)bootOff()};$('shell').appendChild(f);return FR[t]=f}
+function frameFor(t){if(FR[t])return FR[t];const f=document.createElement('iframe');f.title=t;f.src='/app/'+t+'.html?v=20261205c';f.hidden=true;f.onload=()=>{if(!f.hidden)bootOff()};$('shell').appendChild(f);return FR[t]=f}
 function showTab(t){if(!TABS[t])t='dash';const fr=frameFor(t);Object.keys(FR).forEach(k=>{FR[k].hidden=(k!=t)});
  if(!fr.dataset.ready){bootOn();setTimeout(()=>{if(!fr.hidden)bootOff()},4000);fr.dataset.ready='1'}else{bootOff()}
  $('ttl').textContent=TABS[t];document.querySelectorAll('.di').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
@@ -61,7 +61,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();$('err').textContent='';const u=$(
   await crypto.subtle.decrypt({name:'AES-GCM',iv:x.slice(16,28)},k,x.slice(28));
   sessionStorage.setItem('tf_k',p);try{localStorage.setItem('tf_k',p)}catch(e){}sessionStorage.setItem('tf_dash',JSON.stringify({u,p}));enter()}catch(_){bootOff();$('err').textContent='بيانات الدخول غلط'}};
 const savedKey=(()=>{try{return sessionStorage.getItem('tf_k')||localStorage.getItem('tf_k')}catch(e){return null}})();
-if(savedKey){try{sessionStorage.setItem('tf_k',savedKey)}catch(e){};enter()}
+if(savedKey){try{sessionStorage.setItem('tf_k',savedKey);sessionStorage.setItem('tf_dash',JSON.stringify({u:'admin',p:savedKey}))}catch(e){};enter()}
 else if(window.top!==window){bootOn('جاري التحميل…');try{parent.postMessage('site-auth-needed','*')}catch(e){}}
 else{bootOff();$('login').style.display='flex'}
 </script></body></html>
