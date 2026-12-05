@@ -112,10 +112,11 @@ const nf=(x,d)=>x.toLocaleString('en-US',{maximumFractionDigits:d==null?2:d,mini
 const GROUPS=['متوسط الجهد','منخفض الجهد'];
 $('ty').innerHTML=GROUPS.map(g=>'<optgroup label="'+g+'">'+Object.keys(DATA).filter(k=>DATA[k].g==g).map(k=>`<option value="${k}">${DATA[k].n}</option>`).join('')+'</optgroup>').join('');
 function fillSz(){const k=$('ty').value;$('sz').innerHTML=DATA[k].rows.map(r=>`<option value="${r[0]}">${r[0]} mm²</option>`).join('');conv('m')}
+const pn=(x,d)=>{if(!isFinite(x))return '';let s=x.toFixed(d);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');return s};
 function conv(from){
  const k=$('ty').value,s=$('sz').value,w=wOf(k,s);
- if(from=='m'){const m=parseFloat($('im').value);$('ik').value=isFinite(m)?nf(m*w/1000,3):''}
- else{const kg=parseFloat($('ik').value);$('im').value=isFinite(kg)&&w?nf(kg*1000/w,1):''}
+ if(from=='m'){const m=parseFloat($('im').value);$('ik').value=isFinite(m)?pn(m*w/1000,3):''}
+ else{const kg=parseFloat($('ik').value);$('im').value=(isFinite(kg)&&w)?pn(kg*1000/w,2):''}
  $('cr').innerHTML='الوزن المستخدم: <b>'+nf(w)+' كجم/كم</b> · المقاس '+s+' mm² · النوع: '+DATA[k].n;
 }
 $('ty').onchange=fillSz;$('sz').onchange=()=>conv('m');
