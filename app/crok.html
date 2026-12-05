@@ -45,7 +45,7 @@ async function getImg(name){
  if(cache[name])return cache[name];
  const r=await fetch('/crk-'+name+(/^[fo]\d/.test(name)?'m':'')+'.txt',{cache:'force-cache'});if(!r.ok)throw 0;const u=b64((await r.text()).trim());
  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(16,28)},await key(u.slice(0,16)),u.slice(28));
- return cache[name]=URL.createObjectURL(new Blob([pt],{type:'image/png'}));}
+ return cache[name]=URL.createObjectURL(new Blob([pt],{type:pt[0]==0xFF&&pt[1]==0xD8?'image/jpeg':'image/png'}));}
 let kc={};async function key(salt){const s=Array.from(salt).join(',');if(kc[s])return kc[s];
  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(sessionStorage.getItem('tf_k')),'PBKDF2',false,['deriveKey']);
  return kc[s]=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt'])}
@@ -55,7 +55,7 @@ async function show(k){
  $('warn').style.display=/^[fo]\d/.test(k)?'none':'';$('info').textContent=/^o\d/.test(k)?'رسم قديم (قبل رسم 1-12-2025): الترقيم قديم ولا يطابق الترقيم الجديد (فهرس '+k.slice(1)+' في الرسم القديم). الرسم كما هو، ليس من بيانات الموقع.':/^f\d/.test(k)?'من رسم لوحات هندسة قرى المنزلة بتاريخ 1-12-2025 (فهرس رقم '+FD.find(x=>x[0]==k)[1].split(' ')[0]+'). '+(FD.find(x=>x[0]==k)[1].split(' ')[0]!=k.slice(1)?'الرقم المكتوب على اللوحة نفسها '+k.slice(1)+' يختلف عن الفهرس. ':'')+'الرسم كما هو، ليس من بيانات الموقع.':'الكروكي الشامل: لوحات هندسة قرى المنزلة كاملة - من ملفات الرسم ١ و٢ و٣';size();
  $('ld').style.display='flex';$('ld').textContent='جاري التحميل...';
  try{
-  const names=k=='ov'?['w0','w1','w2','w3','w4','w5','w6','w7','w8','w9','w10','w11','w12','w13','w14','w15','w16','w17']:k=='f10'?['f10a','f10b']:k=='o2'?['o2a','o2b']:[k];
+  const names=k=='ov'?['ovfull']:k=='f10'?['f10a','f10b']:k=='o2'?['o2a','o2b']:[k];
   const box=$('im');box.innerHTML='';const ov=k=='ov';const nodes=new Array(names.length).fill(null);let ok=0,bad=0;
   const draw=(im)=>{if(!ov)return im;const s=Math.min(1,1100/im.naturalHeight);if(s>=1)return im;const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*s);c.height=Math.round(im.naturalHeight*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c};
   for(let i=0;i<names.length;i+=3){
