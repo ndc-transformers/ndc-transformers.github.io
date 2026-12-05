@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark"><head><base href="/"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>الكروكيات</title>
+<style>
+:root{--bg:#070707;--card:#121110;--bd:#2a2418;--tx:#f1e9d6;--mu:#9a8e72;--ac:#d4af5f;--ac2:#e8d9a8;--wr:#e6b34a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Tajawal,system-ui,sans-serif;overflow:hidden}
+#top{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;align-items:center;border-bottom:1px solid var(--bd)}
+#top select,#top button{padding:6px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit}
+#sq{position:relative;flex:1 1 180px;min-width:150px}
+#sq svg{position:absolute;inset-inline-start:9px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--mu);fill:none;stroke-width:2;pointer-events:none}
+#q{width:100%;padding:6px 30px 6px 10px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:13px}
+#q:focus{outline:none;border-color:var(--ac)}
+#rs{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:20;max-height:55vh;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 24px #000c}
+.ri{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--bd);cursor:pointer;font-size:13px}.ri:last-child{border:0}.ri:active,.ri:hover{background:#1c1810}
+.ri .nm{flex:1;min-width:0}.ri .mu{display:block;font-size:11px;color:var(--mu)}
+.ri svg{position:static;transform:none;width:14px;height:14px;flex:none}
+.tg{flex:none;font-size:10px;font-weight:700;border-radius:6px;padding:0 6px;white-space:nowrap}.t1{background:#1f4d2c;color:#bff0cd}.t2{background:#4a3a10;color:#ffe08a}.t0{background:#2a2418;color:var(--mu)}
+#nx{display:none}
+#info{font-size:11px;color:var(--mu);padding:3px 10px;border-bottom:1px solid var(--bd)}
+#warn{font-size:11px;color:var(--wr);padding:3px 10px;border-bottom:1px solid var(--bd);background:#1a1405}
+#cv{position:absolute;top:var(--h,110px);bottom:0;left:0;right:0;overflow:hidden;background:#000;touch-action:none;cursor:grab}
+#cvx{position:absolute;inset:0;width:100%;height:100%;display:block}
+#mm{position:absolute;bottom:8px;left:8px;width:128px;height:31px;border:1px solid #3a3226;border-radius:5px;background:#000c;pointer-events:none}
+#st{position:absolute;bottom:8px;right:8px;font-size:11px;color:var(--mu);background:#000a;padding:2px 8px;border-radius:8px;pointer-events:none}
+#ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mu);pointer-events:none;font-size:13px}
+#hint{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#000c;border:1px solid var(--bd);color:var(--ac2);font-size:11px;padding:5px 10px;border-radius:9px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+#fsx{position:absolute;top:8px;inset-inline-end:8px;z-index:30;display:none;padding:6px 10px;border-radius:9px;border:1px solid var(--ac);background:#000b;color:var(--ac2);font:inherit;font-size:12px}
+body.fs #top,body.fs #info,body.fs #warn{display:none!important}
+body.fs #cv{top:0!important;bottom:0!important}
+body.fs #fsx{display:block}
+</style></head><body>
+<div id="top"><div id="sq"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="ابحث باسم المحول (حرفين أو أكثر)..." autocomplete="off"><div id="rs" hidden></div></div><button id="nx">التالي</button><select id="fr"></select><button id="zi">+</button><button id="zo">-</button><button id="zr">ملاءمة</button><button id="fs">ملء الشاشة</button></div>
+<div id="info"></div>
+<div id="warn">اقتراح العزل (قيد التطوير) أداة تخطيط فقط، ويجب مراجعته على الشبكة الفعلية قبل أي تشغيل أو فصل.</div>
+<div id="cv"><canvas id="cvx"></canvas><canvas id="mm" width="256" height="62"></canvas><div id="ld">جاري التحميل...</div><div id="st"></div><div id="hint" hidden>اسحب للتنقل · كبّر بإصبعين · «ملاءمة» لكل الكروكي</div><button id="fsx">إغلاق ملء الشاشة</button></div>
+<script>
+const $=id=>document.getElementById(id),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const cv=$('cvx'),ctx=cv.getContext('2d'),mm=$('mm'),mctx=mm.getContext('2d');
+const MW=18258,MH=4305;
+const STRIPS=[1014,1014,1014,1014,1014,1016,1014,1014,1014,1014,1014,1016,1014,1014,1014,1014,1014,1016];
+function ovView(){
+ const l0=[{x:0,y:0,w:MW,h:MH,file:'ovL0'}];
+ const l2=[];let x=0;
+ for(let i=0;i<18;i++){l2.push({x:x,y:0,w:STRIPS[i],h:4305,file:'w'+i});x+=STRIPS[i]}
+ return {w:MW,h:MH,levels:[{scale:1404/MW,tiles:l0},{scale:1,tiles:l2}]};
+}
+let VIEW=ovView(),sc=1,tx=0,ty=0,mark=null,fails=0;
+let KC={};
+async function key(salt){const s=Array.from(salt).join(',');if(KC[s])return KC[s];
+ const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(sessionStorage.getItem('tf_k')),'PBKDF2',false,['deriveKey']);
+ return KC[s]=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt'])}
+async function fetchImg(f){
+ const r=await fetch('/crk-'+f+'.txt',{cache:'force-cache'});if(!r.ok)throw 0;
+ const u=b64((await r.text()).trim());
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(16,28)},await key(u.slice(0,16)),u.slice(28));
+ const mime=pt[0]==0x89?'image/png':(pt[0]==0xFF?'image/jpeg':'image/png');
+ const im=new Image();im.decoding='async';im.src=URL.createObjectURL(new Blob([pt],{type:mime}));
+ await im.decode();return im;
+}
+const Q=[];let act=0,pending=0;
+function need(t){if(t.img||t.busy)return;t.busy=1;Q.push(t);pump()}
+function pump(){while(act<3&&Q.length){const t=Q.shift();act++;pending++;
+ fetchImg(t.file).then(im=>{t.img=im}).catch(e=>{t.err=(t.err||0)+1;if(t.err<2)Q.push(t);else{fails++;warnTiles()}})
+ .finally(()=>{t.busy=0;act--;pending--;dirty();if(Q.length)pump();status()})}}
+function warnTiles(){$('warn').style.display='';$('warn').textContent='تعذر تحميل جزء من الكروكي — باقي الأجزاء ظاهرة. اضغط «ملاءمة» للمحاولة مرة أخرى.'}
+function rect(){return $('cv').getBoundingClientRect()}
+function needCount(L){const r=rect();if(!r.width||!L.tiles.length)return 99;
+ const tw=L.tiles[0].w||r.width/sc;return Math.max(1,Math.ceil((r.width/sc)/tw))}
+function targetLevel(){
+ for(let i=VIEW.levels.length-1;i>=0;i--){const L=VIEW.levels[i];
+  if(L.scale<=sc*12){if(i===0)return L;if(needCount(L)<=6)return L}}
+ return VIEW.levels[0]}
+function loadForView(){
+ const r=rect();if(!r.width)return;
+ const x0=-tx/sc,y0=-ty/sc,x1=x0+r.width/sc,y1=y0+r.height/sc;
+ const mx=(x1-x0)*0.3,my=(y1-y0)*0.3;
+ const L=targetLevel();
+ for(const t of L.tiles)if(t.x<x1+mx&&t.x+t.w>x0-mx&&t.y<y1+my&&t.y+t.h>y0-my)need(t);
+ const base=VIEW.levels[0].tiles[0];if(base&&!base.img)need(base);
+}
+function draw(){
+ const r=rect();const dpr=Math.min(2,window.devicePixelRatio||1);
+ const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+ if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.fillStyle='#000';ctx.fillRect(0,0,r.width,r.height);
+ const x0=-tx/sc,y0=-ty/sc,x1=x0+r.width/sc,y1=y0+r.height/sc;
+ const tl=targetLevel(),li=VIEW.levels.indexOf(tl);
+ const show=VIEW.levels.slice(Math.max(0,li-1),li+1);
+ ctx.imageSmoothingEnabled=true;
+ for(const L of show)for(const t of L.tiles){
+  if(!t.img)continue;
+  if(t.x>=x1||t.x+t.w<=x0||t.y>=y1||t.y+t.h<=y0)continue;
+  ctx.drawImage(t.img,0,0,t.img.width,t.img.height,tx+t.x*sc,ty+t.y*sc,t.w*sc,t.h*sc);
+ }
+ if(mark){
+  const mx=tx+mark[0]*sc,my=ty+mark[1]*sc,rad=Math.max(9,90*sc);
+  ctx.strokeStyle='#000';ctx.lineWidth=Math.max(4,10*sc);ctx.beginPath();ctx.arc(mx,my,rad,0,7);ctx.stroke();
+  ctx.strokeStyle='#ff3b3b';ctx.lineWidth=Math.max(2,6*sc);ctx.beginPath();ctx.arc(mx,my,rad,0,7);ctx.stroke();
+ }
+ mini();status();
+}
+function mini(){
+ const b=VIEW.levels[0].tiles[0];
+ mctx.clearRect(0,0,mm.width,mm.height);
+ if(!b||!b.img)return;
+ mctx.drawImage(b.img,0,0,mm.width,mm.height);
+ const r=rect();if(!r.width)return;
+ const x=(-tx/sc)/VIEW.w*mm.width,y=(-ty/sc)/VIEW.h*mm.height;
+ const w=r.width/sc/VIEW.w*mm.width,h=r.height/sc/VIEW.h*mm.height;
+ mctx.strokeStyle='#ffd34d';mctx.lineWidth=2;mctx.strokeRect(x,y,Math.max(3,w),Math.max(3,h));
+}
+function status(){
+ const pc=Math.round(sc*100);
+ $('st').textContent=pending?('تحميل '+pending+' · '+pc+'%'):(pc+'%');
+}
+let raf=0;
+function dirty(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw()})}
+function clampView(){
+ const r=rect();const W=VIEW.w*sc,H=VIEW.h*sc;
+ if(W<=r.width)tx=(r.width-W)/2;else tx=Math.min(0,Math.max(r.width-W,tx));
+ if(H<=r.height)ty=(r.height-H)/2;else ty=Math.min(0,Math.max(r.height-H,ty));
+}
+function minSc(){const r=rect();return Math.min(r.width/VIEW.w,r.height/VIEW.h)*0.9}
+function zoomAt(f,cx,cy){
+ const r=rect();const x=cx-r.left,y=cy-r.top;
+ const n=Math.min(Math.max(sc*f,minSc()),3);
+ f=n/sc;tx=x-(x-tx)*f;ty=y-(y-ty)*f;sc=n;
+ clampView();dirty();loadForView();
+}
+function ctr(){const r=rect();return[r.left+r.width/2,r.top+r.height/2]}
+function fitAll(){const r=rect();sc=Math.min(r.width/VIEW.w,r.height/VIEW.h);clampView();dirty();loadForView()}
+function open(){
+ const r=rect();
+ if(!r.width)return;
+ const fa=Math.min(r.width/VIEW.w,r.height/VIEW.h);
+ if(VIEW===OV&&r.width<700){sc=r.height/VIEW.h;tx=0;ty=(r.height-VIEW.h*sc)/2}
+ else{sc=fa;tx=(r.width-VIEW.w*sc)/2;ty=(r.height-VIEW.h*sc)/2}
+ clampView();dirty();loadForView();
+}
+function size(){$('cv').style.setProperty('--h',($('top').offsetHeight+$('info').offsetHeight+$('warn').offsetHeight)+'px')}
+addEventListener('resize',()=>{size();clampView();dirty()});
+$('zi').onclick=()=>zoomAt(1.6,...ctr());$('zo').onclick=()=>zoomAt(1/1.6,...ctr());$('zr').onclick=()=>{fitAll()};
+$('fs').onclick=()=>{document.body.classList.add('fs');setTimeout(()=>{size();open()},80)};
+$('fsx').onclick=()=>{document.body.classList.remove('fs');setTimeout(()=>{size();open()},80)};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
+const P=new Map();let velX=0,velY=0,lastMT=0,moved=false,iraf=0,lastTap=0,ltX=0,ltY=0;
+function stopIn(){if(iraf){cancelAnimationFrame(iraf);iraf=0}}
+function inertia(){
+ stopIn();const step=()=>{velX*=0.93;velY*=0.93;
+  if(Math.hypot(velX,velY)<0.02){iraf=0;return}
+  tx+=velX*16;ty+=velY*16;clampView();draw();iraf=requestAnimationFrame(step)};
+ iraf=requestAnimationFrame(step);
+}
+cv.addEventListener('pointerdown',e=>{stopIn();cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);moved=false;velX=velY=0;lastMT=performance.now()});
+cv.addEventListener('pointermove',e=>{
+ if(!P.has(e.pointerId))return;
+ const o=P.get(e.pointerId);
+ if(P.size===1){
+  const dx=e.clientX-o[0],dy=e.clientY-o[1];
+  tx+=dx;ty+=dy;
+  const now=performance.now(),dt=Math.max(1,now-lastMT);lastMT=now;
+  velX=dx/dt;velY=dy/dt;
+  if(Math.abs(dx)+Math.abs(dy)>2)moved=true;
+  clampView();dirty();
+ }else if(P.size===2){
+  const ids=[...P.keys()],prev=[...P.values()];
+  const cur=ids.map(i=>i==e.pointerId?[e.clientX,e.clientY]:P.get(i));
+  const pm=[(prev[0][0]+prev[1][0])/2,(prev[0][1]+prev[1][1])/2];
+  const cm=[(cur[0][0]+cur[1][0])/2,(cur[0][1]+cur[1][1])/2];
+  tx+=cm[0]-pm[0];ty+=cm[1]-pm[1];
+  const d0=Math.hypot(prev[0][0]-prev[1][0],prev[0][1]-prev[1][1]);
+  const d1=Math.hypot(cur[0][0]-cur[1][0],cur[0][1]-cur[1][1]);
+  if(d0>4&&d1>0)zoomAt(d1/d0,cm[0],cm[1]);
+  moved=true;
+ }
+ P.set(e.pointerId,[e.clientX,e.clientY]);
+});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{
+ if(!P.has(e.pointerId))return;
+ P.delete(e.pointerId);
+ if(P.size===0){
+  if(!moved&&performance.now()-lastTap<320&&Math.hypot(e.clientX-ltX,e.clientY-ltY)<45){zoomAt(2,e.clientX,e.clientY);lastTap=0}
+  else{lastTap=performance.now();ltX=e.clientX;ltY=e.clientY}
+  if(Math.hypot(velX,velY)>0.25)inertia();
+ }
+}));
+const FD=[['f1','1 - لوحة توزيع العزيزة'],['f6','6 - مغذي الزيني'],['f8','8 - مغذي الفروسات'],['f9','9 - مغذي العامرة'],['f10','10 - مغذي أبو الأخضر'],['f13','11 - مغذي المواجد'],['f12','12 - مغذي البصراط'],['f11','13 - مغذي ميت شريف']];
+const OD=[['o1','2 - مغذي الطريق والحصار (رسم قديم)'],['o2','3 - مغذي الشيخة (رسم قديم)'],['o4','4 - مغذي النسايمة (رسم قديم)'],['o5','5 - مغذي الشبول (رسم قديم)'],['o7','7 - مغذي الشيخ حمام (رسم قديم)'],['o3','مغذي العزبة والجامع (رسم قديم)']];
+const OV=VIEW;
+async function show(k){
+ $('warn').style.display=/^[fo]\d/.test(k)?'none':'';$('warn').textContent='اقتراح العزل (قيد التطوير) أداة تخطيط فقط، ويجب مراجعته على الشبكة الفعلية قبل أي تشغيل أو فصل.';
+ $('info').textContent=/^o\d/.test(k)?'رسم قديم (قبل رسم 1-12-2025): الترقيم قديم ولا يطابق الترقيم الجديد (فهرس '+k.slice(1)+' في الرسم القديم). الرسم كما هو، ليس من بيانات الموقع.':/^f\d/.test(k)?'من رسم لوحات هندسة قرى المنزلة بتاريخ 1-12-2025 (فهرس رقم '+FD.find(x=>x[0]==k)[1].split(' ')[0]+'). '+(FD.find(x=>x[0]==k)[1].split(' ')[0]!=k.slice(1)?'الرقم المكتوب على اللوحة نفسها '+k.slice(1)+' يختلف عن الفهرس. ':'')+'الرسم كما هو، ليس من بيانات الموقع.':'الكروكي الشامل: لوحات هندسة قرى المنزلة كاملة - من ملفات الرسم ١ و٢ و٣';
+ mark=null;size();
+ const ld=$('ld');ld.style.display='flex';
+ if(k==='ov'){
+  VIEW=OV;ld.textContent='جاري التحميل...';
+  const base=VIEW.levels[0].tiles[0];
+  if(!base.img){
+   ld.style.display='flex';
+   need(base);
+   const t0=Date.now();
+   while(!base.img&&Date.now()-t0<15000)await new Promise(r=>setTimeout(r,60));
+  }
+  ld.style.display='none';
+  open();
+  $('hint').hidden=false;setTimeout(()=>{$('hint').style.opacity='0';setTimeout(()=>$('hint').hidden=true,700)},4200);
+ }else{
+  ld.textContent='جاري التحميل...';
+  try{
+   const names=k=='f10'?['f10a','f10b']:k=='o2'?['o2a','o2b']:[k];
+   const ims=[];for(const n of names)ims.push(await fetchImg(n));
+   let x=0;const tiles=[];let H=1;
+   for(let i=0;i<ims.length;i++){tiles.push({x:x,y:0,w:ims[i].width,h:ims[i].height,img:ims[i],file:names[i]});x+=ims[i].width;H=Math.max(H,ims[i].height)}
+   VIEW={w:x,h:H,levels:[{scale:1,tiles:tiles}]};
+   ld.style.display='none';open();
+  }catch(e){ld.textContent='تعذر التحميل'}
+ }
+}
+const ALL=[...FD,...OD],G=k=>ALL.find(x=>x[0]==k),ORD=['o3','f1','o1','o2','o4','o5','f6','o7','f8','f9','f10','f13','f12','f11'];
+$('fr').innerHTML='<option value="ov">الكروكي كامل</option>'+ORD.map(k=>`<option value="${k}">${G(k)[1]}</option>`).join('');$('fr').addEventListener('change',()=>show($('fr').value));
+$('info').textContent='الكروكي الشامل: لوحات هندسة قرى المنزلة كاملة - من ملفات الرسم ١ و٢ و٣';
+const NZ=s=>(s||'').normalize('NFKC').replace(/[\u064b-\u0652\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' ').trim().toLowerCase();
+const NA=s=>NZ(s).split(' ').map(t=>t.replace(/^ال/,'')).join(' ');
+let IDX=null,cur=null,curJ=0;
+async function loadIdx(){if(IDX)return IDX;try{const r=await fetch('/crk-idx.txt',{cache:'no-store'});const u=b64((await r.text()).trim());
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(16,28)},await key(u.slice(0,16)),u.slice(28));
+ IDX=JSON.parse(new TextDecoder().decode(pt));IDX.forEach(e=>{e.a=NZ(e.n);e.b=NA(e.n)})}catch(e){IDX=[]}return IDX}
+const IC={ok:'<svg viewBox="0 0 24 24" style="stroke:#bff0cd;fill:none;stroke-width:2"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',no:'<svg viewBox="0 0 24 24" style="stroke:#9a8e72;fill:none;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>'};
+function tagOf(e){if(!e.p.length)return['t0','غير موجود على الكروكي','no'];if(e.p.length>1)return['t2','أكثر من مكان ('+e.p.length+')','ok'];if(e.g=='w')return['t2','مطابقة بالاسم فقط','ok'];return['t1','على الكروكي','ok']}
+function find(q){q=NZ(q);if(q.length<2)return[];const qa=NA(q),T=q.split(' '),TA=qa.split(' ');const sco=[];
+ IDX.forEach(e=>{let v=0;if(e.a==q||e.b==qa)v=100;else if(e.a.startsWith(q)||e.b.startsWith(qa))v=80;else if(T.every((t,i)=>e.a.includes(t)||e.b.includes(TA[i])))v=60;else return;sco.push([v-(e.p.length?0:1),e])});
+ sco.sort((a,b)=>b[0]-a[0]);return sco.slice(0,40).map(x=>x[1])}
+function renderRs(){const q=$('q').value,box=$('rs');if(NZ(q).length<2){box.hidden=true;return}
+ const L=find(q);box.innerHTML=L.length?L.map(e=>{const t=tagOf(e);return `<div class="ri" data-i="${e.i}">${IC[t[2]]}<span class="nm">${e.n}<span class="mu">${e.f?'مغذي '+e.f:''}${e.k?' · '+e.k+' ك.ف.أ':''}</span></span><span class="tg ${t[0]}">${t[1]}</span></div>`}).join(''):'<div class="ri"><span class="mu">لا يوجد محول بهذا الاسم</span></div>';box.hidden=false;size()}
+async function go(e,j){cur=e;curJ=j;$('rs').hidden=true;
+ if($('fr').value!='ov'){$('fr').value='ov';await show('ov')}
+ if(!e.p.length){mark=null;dirty();$('info').textContent=e.n+': غير موجود على الكروكي (الكروكي لا يعرض هذا المحول).';$('nx').style.display='none';return}
+ const p=e.p[j];mark=p;
+ const r=rect();sc=Math.max(sc,Math.min(1.1,r.width/620));
+ tx=r.width/2-p[0]*sc;ty=r.height/2-p[1]*sc;
+ clampView();dirty();loadForView();
+ $('info').textContent=e.n+(e.f?' · مغذي '+e.f:'')+(e.k?' · '+e.k+' ك.ف.أ':'')+(e.p.length>1?' · الموضع '+(j+1)+' من '+e.p.length+' (الاسم متكرر على الكروكي، اضغط التالي)':'')+(e.g=='w'?' · المطابقة بالاسم فقط والسعة لم تتأكد، راجع العلامة':'');
+ $('nx').style.display=e.p.length>1?'inline-flex':'none';size()}
+$('q').addEventListener('focus',async()=>{await loadIdx();renderRs()});
+$('q').addEventListener('input',async()=>{await loadIdx();renderRs()});
+$('rs').addEventListener('click',ev=>{const r=ev.target.closest('.ri');if(!r||!r.dataset.i)return;go(IDX.find(e=>e.i==r.dataset.i),0)});
+$('nx').onclick=()=>{if(cur&&cur.p.length>1)go(cur,(curJ+1)%cur.p.length)};
+document.addEventListener('pointerdown',ev=>{if(!ev.target.closest('#sq'))$('rs').hidden=true});
+size();if(!sessionStorage.getItem('tf_k')){$('ld').textContent='سجل الدخول أولاً'}else show('ov');
+</script></body></html>
