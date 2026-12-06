@@ -12,7 +12,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 h1{font-size:16px;margin:4px 0;color:var(--ac2)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px;margin-bottom:8px}
 .bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ac)}
-.g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.st{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:6px;text-align:center}.st b{display:block;font-size:18px;color:var(--ac)}.st span{font-size:11.5px;color:var(--mu)}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.st{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:6px;text-align:center}.st b{display:block;font-size:23px;color:var(--ac)}.st span{font-size:11.5px;color:var(--mu)}
 .mu{color:var(--mu);font-size:12.5px}
 .tabs{display:flex;gap:6px;margin:8px 0;overflow-x:auto}.tabs button{flex:none;padding:6px 12px;border-radius:9px;border:1px solid var(--bd);background:var(--card);cursor:pointer}.tabs button.on{background:var(--ac);color:#1a1303;font-weight:700;border-color:var(--ac)}
 select{direction:rtl;text-align:right;padding:6px 8px;background:var(--bg);border:1px solid var(--bd);border-radius:9px}
@@ -32,7 +32,7 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radiu
 .dsh{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px}
 .dc{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:7px 6px;text-align:center;cursor:pointer}
 .dc .nm{font-size:11.5px;color:var(--mu);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dc .big{font-size:18px;font-weight:700;color:var(--ac2);display:block;margin-top:1px}
+.dc .big{font-size:21px;font-weight:700;color:var(--ac2);display:block;margin-top:1px}
 .dc .two{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-top:3px;padding:0 2px}
 .dc .two b{color:var(--ok);font-weight:700}.dc .two i{color:var(--wr);font-style:normal;font-weight:700}
 .mb{height:5px;background:var(--bd);border-radius:5px;overflow:hidden;margin-top:5px}.mb i{display:block;height:100%;background:var(--ok)}
@@ -52,7 +52,7 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radiu
 .mvs{display:flex;gap:6px;margin-top:9px}
 .mvs input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:9px 10px;font-size:14px}
 .mvnote{font-size:12px;color:var(--wr);margin-top:5px}
-@media(max-width:430px){.dsh{grid-template-columns:repeat(2,1fr)}.dc .big{font-size:16px}}
+@media(max-width:430px){.dsh{grid-template-columns:repeat(2,1fr)}.dc .big{font-size:20px}}
 @media (max-width:480px){
 .tabs button{min-height:40px;padding:9px 12px;font-size:12px}
 .tabs select,#fs{min-height:40px}
@@ -84,10 +84,10 @@ button{min-height:40px}
 .mvw.our{border-color:var(--ac);background:#0c1a18}
 .mvw.our i{color:var(--ac)}
 .mvw.mv{background:#1b1710;border-color:#3a2f16}
-.mvw.both{border-color:var(--ac);background:#161a15}
+.mvw.fri{background:#0b0d10;border-color:#15181c}.mvw.fri i{color:#2f353c}.mvw.both{border-color:var(--ac);background:#161a15}
 .mvlg{font-size:8.5px;color:var(--mu);margin-top:2px;line-height:1.5}
 </style></head><body><div class="w">
-<div class="dft">الأرقام منقولة من ورقة البرنامج وبتحتاج مراجعة. <span id="syn" class="syn"></span></div>
+<div class="dft"><span id="syn" class="syn"></span></div>
 <h1 id="ti">برنامج الصيانة الدورية</h1><div class="mvlg" style="color:#FFC53D;margin:-4px 0 6px">نسخة تجريبية — أيام الصيانة المركزية</div>
 <div class="card" id="sum"></div><div class="wk" id="wk" style="display:none"></div><div class="card" id="mvw" style="display:none"></div><div class="tabs" id="mts" style="display:none"></div>
 <div class="tabs" id="tabs"></div>
@@ -106,25 +106,25 @@ const dayPlan=d=>(P.plan||[]).find(x=>x.d==d)||null;
 /* --- أيام الصيانة المركزية: ٠٨:٠٠–١٢:٠٠ · الفرقة التالتة · أحمد اللبان (من ملف البرنامج اللي بعته حسن) --- */
 const MVD=[['2026-12-05','الشيخة'],['2026-12-06','الشيخ حمام'],['2026-12-07','البصراط'],['2026-12-08','الشيخة'],['2026-12-09','الشيخ حمام'],['2026-12-10','البصراط'],['2026-12-12','البصراط'],['2026-12-15','البصراط'],['2026-12-19','الشيخة'],['2026-12-20','الشيخ حمام'],['2026-12-21','البصراط'],['2026-12-22','الشيخة'],['2026-12-23','الشيخ حمام'],['2026-12-24','البصراط'],['2026-12-26','البصراط'],['2026-12-29','البصراط']];
 const mvOn=d=>MVD.filter(x=>x[0]==d).map(x=>x[1]);
-const MVDN=['س','ح','ن','ث','ر','خ'];
+const MVDN=['ح','ن','ث','ر','خ','ج','س'];
 function renderMV(){
  const el=$('mvw');if(!el)return;el.style.display='block';
  const ours=new Set((P.plan||[]).map(p=>p.d));
- const weeks=[['2026-12-05','2026-12-10'],['2026-12-12','2026-12-17'],['2026-12-19','2026-12-24'],['2026-12-26','2026-12-31']];
- let h='<div class="mvh"><b>صيانة مركزية — ديسمبر</b></div><div class="mvsub">من ٨ لـ ١٢ · الفرقة التالتة · أحمد اللبان</div><div class="mvdow">'+MVDN.map(x=>'<span>'+x+'</span>').join('')+'</div>';
- weeks.forEach(w=>{
-  const days=[];let d=new Date(w[0]+'T12:00:00');const e=new Date(w[1]+'T12:00:00');
-  while(d<=e){days.push(d.toISOString().slice(0,10));d=new Date(d.getTime()+864e5)}
-  const hasOur=days.some(x=>ours.has(x));
-  h+='<div class="mvwk"><div class="mvwh"><span>أسبوع '+N(+days[0].slice(8))+' إلى '+N(+days[days.length-1].slice(8))+' ديسمبر</span><b class="'+(hasOur?'on':'')+'">'+(hasOur?'عندنا':'من غيرنا')+'</b></div><div class="mvrow">';
-  days.forEach(x=>{
-   const mv=mvOn(x),our=ours.has(x);
-   const cls='mvw'+(our?' our':'')+(mv.length?' mv':'')+(our&&mv.length?' both':'');
-   h+='<div class="'+cls+'"><i>'+N(+x.slice(8))+'</i>'+(mv.length?'<s>'+mv.join(' · ')+'</s>':'')+'</div>';
+ const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+ let h='<div class="mvh"><b>صيانة مركزية — أسبوع شغال وأسبوع راحة</b></div><div class="mvsub">من ٨ لـ ١٢ · الفرقة التالتة · أحمد اللبان</div><div class="mvdow">'+MVDN.map(x=>'<span>'+x+'</span>').join('')+'</div>';
+ for(let i=0;i<4;i++){
+  const on=i%2==0,days=[];
+  for(let k=0;k<7;k++){const t=new Date('2026-12-06T12:00:00Z').getTime()+(7*i+k)*864e5;days.push(new Date(t))}
+  const iso=x=>x.toISOString().slice(0,10),f=days[0],l=days[6];
+  h+='<div class="mvwk"><div class="mvwh"><span>أسبوع '+N(f.getUTCDate())+' '+MN[f.getUTCMonth()]+' إلى '+N(l.getUTCDate())+' '+MN[l.getUTCMonth()]+'</span><b class="'+(on?'on':'')+'">'+(on?'شغال':'راحة')+'</b></div><div class="mvrow">';
+  days.forEach(dt=>{
+   const x=iso(dt),mv=mvOn(x),our=ours.has(x);
+   const cls='mvw'+(our?' our':'')+(mv.length?' mv':'')+(our&&mv.length?' both':'')+(dt.getUTCDay()==5?' fri':'');
+   h+='<div class="'+cls+'"><i>'+N(dt.getUTCDate())+'</i>'+(mv.length?'<s>'+mv.join(' · ')+'</s>':'')+'</div>';
   });
   h+='</div></div>';
- });
- h+='<div class="mvlg">إطار تركواز = يوم عندنا · خلفية كهرماني = صيانة مركزية · الأيام اللي فيها الاتنين مكتوب فيها اسم المغذي.</div>';
+ }
+ h+='<div class="mvlg">إطار تركواز = يوم عندنا · خلفية كهرماني = صيانة مركزية · أسبوع شغال وأسبوع راحة · الجمعة راحة أسبوعية.</div>';
  el.innerHTML=h;
 }
 const inDay=i=>{const p=dayPlan(dayF);if(!p)return true;const f=nrm(i.f);return p.f.some(x=>nrm(x)===f)};
@@ -193,13 +193,13 @@ function render(){const A=items();
  MVA.forEach(i=>{const t=mvTot(i);if(!t){mNoLen++;return}mT+=t;mD+=Math.min(mvDone(i.k),t)});
  $('sum').innerHTML=`<div class="mu">${P.title}${dayF&&dayPlan(dayF)?" · أرقام يوم "+dayPlan(dayF).n:""}</div><div class="bar"><i style="width:${TOT?Math.round(DON*100/TOT):0}%"></i></div><div class="top3"><div class="st"><b>${N(TOT)}</b><span>إجمالي البنود</span></div><div class="st"><b style="color:var(--ok)">${N(DON)}</b><span>تم</span></div><div class="st"><b style="color:var(--wr)">${N(PART)}</b><span>جاري</span></div><div class="st"><b>${N(NO)}</b><span>باقي</span></div></div><div class="dsh">${CC.map(c=>{const x=cat[c[0]]||{t:0,d:0,p:0};return `<div class="dc" data-cat="${c[0]}"><span class="nm">${c[1]}</span><span class="big">${N(x.t)}</span><div class="two"><b>${N(x.d)} تم</b><i>${x.p?N(x.p)+" جاري · ":""}${N(x.t-x.d-x.p)} باقي</i></div><div class="mb"><i style="width:${x.t?Math.round(x.d*100/x.t):0}%"></i></div>${c[0]=='mv'&&mT?`<div class="mvnote" style="text-align:center;color:var(--ac2)">${mKm(mD)} منفذ · ${mKm(mT-mD)} باقي</div>`:''}${c[0]=='mv'&&mNoLen?`<div class="mvnote" style="text-align:center">${N(mNoLen)} خط محتاج طوله</div>`:''}</div>`}).join('')}</div><div class="mu" style="margin-top:4px">اضغط على أي قسم يفتح قائمته. علامة ✔ معناها إن الصيانة خلصت. «جاري» = بند بدأ ولسه ما خلصش. للخطوط الهوائية: تسجّل الأمتار المنفذة كل مرة، ولما المجموع يوصل الطول الكلي البند بيتعلّم ✔ لوحده.</div>`;
  const TB=CC.map(c=>[c[0],c[1]+' ('+N((cat[c[0]]||{t:0}).t)+')']);
- $('tabs').innerHTML=TB.map(t=>`<button data-t="${t[0]}" class="${tab==t[0]?'on':''}">${t[1]}</button>`).join('')+`<select id="fs"><option value="">كل الحالات</option><option value="no">لم يبدأ</option><option value="part">جزئي</option><option value="done">تم</option><option value="fl">فيه فرق عن الموقع</option></select>`;
+ $('tabs').innerHTML=TB.map(t=>`<button data-t="${t[0]}" class="${tab==t[0]?'on':''}">${t[1]}</button>`).join('')+`<select id="fs"><option value="">كل الحالات</option><option value="no">لم يبدأ</option><option value="part">جزئي</option><option value="done">تم</option><option value="fl">فيه اختلاف عن الموقع</option></select>`;
  $('fs').value=flt;
  const L=A.filter(i=>CAT(i)==tab).filter(inDay).filter(i=>{const s=stat(i);return !flt||(flt=='no'&&!s.d)||(flt=='part'&&s.d<s.n)||(flt=='done'&&s.d==s.n)||(flt=='fl'&&i.fl.length)});
  let h='',last='';
- L.forEach(i=>{const grp=i.g=='tr'?((i.st?'محطة '+i.st+' · ':'')+i.f):'';if(i.g=='tr'&&grp!==last){h+=`<div class="fh">${grp}</div>`;last=grp}
+ L.forEach(i=>{const grp=i.g=='tr'?((i.st?'محطة محولات '+i.st+' · ':'')+i.f):'';if(i.g=='tr'&&grp!==last){h+=`<div class="fh">${grp}</div>`;last=grp}
   const s=stat(i),rem=i.T.filter(t=>!tv(i.k,t[0])).map(t=>t[1]);
-  h+=`<div class="it ${OP[i.k]?'o':''}" data-k="${i.k}"><div class="hd"><span class="nm">${i.n}${okd(i.k)?'<span class="okb">✔</span>':''}</span><div class="r2"><span class="mu">${i.sub}</span><span class="bgs">${i.fl.length?'<span class="pill pf">فرق عن الموقع</span>':''}<span class="pill ${s.c}">${s.x}</span></span></div></div><div class="bd">${i.T.map(t=>{const d=tv(i.k,t[0]);return `<label class="tk"><input type="checkbox" data-k="${i.k}" data-t="${t[0]}" ${d?'checked':''}><span>${t[1]}</span><span class="d">${d?d.split('-').reverse().join('/'):''}</span></label>`}).join('')}${rem.length&&rem.length<i.T.length?`<div class="rem">المتبقي: ${rem.join('، ')}</div>`:''}<textarea data-k="${i.k}" placeholder="ملاحظات التنفيذ، أي عيب يلزم يتصلح...">${(S[i.k]&&S[i.k].n&&S[i.k].n[0])||''}</textarea><button class="mk ${okd(i.k)?'on':''}" data-ok="${i.k}">${okd(i.k)?'✔ تمت الصيانة — إلغاء العلامة':'✔ تمت الصيانة'}</button>${i.g=='mv'?mvBox(i):''}${i.fl.length?`<div class="fl">فرق عن الموقع${i.sn?' ('+i.sn+')':''}: ${i.fl.join(' · ')}. لم يُعدَّل شيء في سجل المحول.</div>`:''}</div></div>`});
+  h+=`<div class="it ${OP[i.k]?'o':''}" data-k="${i.k}"><div class="hd"><span class="nm">${i.n}${okd(i.k)?'<span class="okb">✔</span>':''}</span><div class="r2"><span class="mu">${i.sub}</span><span class="bgs">${i.fl.length?'<span class="pill pf">اختلاف عن الموقع</span>':''}<span class="pill ${s.c}">${s.x}</span></span></div></div><div class="bd">${i.T.map(t=>{const d=tv(i.k,t[0]);return `<label class="tk"><input type="checkbox" data-k="${i.k}" data-t="${t[0]}" ${d?'checked':''}><span>${t[1]}</span><span class="d">${d?d.split('-').reverse().join('/'):''}</span></label>`}).join('')}${rem.length&&rem.length<i.T.length?`<div class="rem">المتبقي: ${rem.join('، ')}</div>`:''}<textarea data-k="${i.k}" placeholder="ملاحظات التنفيذ، أي عيب يلزم يتصلح...">${(S[i.k]&&S[i.k].n&&S[i.k].n[0])||''}</textarea><button class="mk ${okd(i.k)?'on':''}" data-ok="${i.k}">${okd(i.k)?'✔ تمت الصيانة — إلغاء العلامة':'✔ تمت الصيانة'}</button>${i.g=='mv'?mvBox(i):''}${i.fl.length?`<div class="fl">اختلاف عن الموقع${i.sn?' ('+i.sn+')':''}: ${i.fl.join(' · ')}. لم يُعدَّل شيء في سجل المحول.</div>`:''}</div></div>`});
  $('lst').innerHTML=h||'<div class="mu">لا بنود</div>';
  $('ftn').textContent='البنود والمهام مأخوذة من نص الورقة وتحتاج مراجعة. أطوال الخطوط الهوائية من بيانات الموقع، والمنفذ بيتسجل كل مرة لوحده. علامة ✔ بتتعلّم لما تقول إن الصيانة خلصت (أو تبعت الصورة)، والمهام التفصيلية بتتعلّم لوحدها. "متأخر" يظهر فقط بعد آخر يوم في الشهر للبنود غير المكتملة.'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(b){const k=b.dataset.ok;const x=S[k]=S[k]||{t:{}};x.ok=okd(k)?['',Date.now()]:[todayStr(),Date.now()];OP[k]=true;saveOP();queue();render();return}
