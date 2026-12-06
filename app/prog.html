@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://ndc-save.hassaneltamimy41.workers.dev; base-uri 'none'; form-action 'none'">
 <title>برنامج الشهر</title>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -155,19 +155,23 @@ function stat(it){const d=it.T.filter(t=>tv(it.k,t[0])).length,n=it.T.length;
 const todayStr=()=>new Date().toISOString().slice(0,10);
 function save(){try{localStorage.setItem(SK,JSON.stringify(S));localStorage.setItem('prog_months',JSON.stringify(M))}catch(e){}}
 function saveOP(){try{localStorage.setItem('prog_open',JSON.stringify(OP))}catch(e){}}
-const TOKEN=()=>localStorage.getItem('tf_gh_token')||'';
+const W='https://ndc-save.hassaneltamimy41.workers.dev';
+const ACC=()=>{try{return JSON.parse(sessionStorage.getItem('tf_dash')||'{}')||{}}catch(e){return{}}};
+const TOKEN=()=>ACC().p||'';
 const u8b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 async function encS(o){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,new TextEncoder().encode(JSON.stringify(o))));const r=new Uint8Array(12+ct.length);r.set(iv);r.set(ct,12);return u8b64(r)}
 async function decS(t){const u=b64(t.replace(/\s/g,''));return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},KEY,u.slice(12))))}
 const isMonth=k=>/^\d{4}-\d{2}$/.test(k);
 function norm(o){o=o||{};const ks=Object.keys(o);if(!ks.length)return{};if(ks.some(isMonth))return o;const w={};w[P.month]=o;return w}
 function mergeM(a,b){const o={};for(const src of [norm(a),norm(b)])for(const m in src){const A=src[m]||{},D=o[m]=o[m]||{};for(const k in A){const x=A[k]||{},d=D[k]=D[k]||{t:{}};for(const t in (x.t||{})){const v=x.t[t];if(Array.isArray(v)&&(!d.t[t]||v[1]>d.t[t][1]))d.t[t]=v}for(const f of ['n','ok','tot','L']){const v=x[f];if(Array.isArray(v)&&(!d[f]||v[1]>d[f][1]))d[f]=v}}}return o}
-function setSync(m){SYNC=m;const e=$('syn');if(!e)return;const T={local:'محفوظ على الجهاز ده بس. علشان يتشارك بين الأجهزة: ضيف رمز GitHub من لوحة التحكم > الإعدادات.',saving:'جارٍ الحفظ المشترك...',saved:'تم الحفظ المشترك على الموقع.',pulled:'متزامن مع الموقع.',err:'تعذّر الحفظ المشترك (الحالة محفوظة على الجهاز وهيتعاد المحاولة).'};e.textContent=T[m]||m;e.className='syn '+(m=='saved'||m=='pulled'?'ok':m=='err'?'er':'')}
-async function remoteGet(){const t=TOKEN();let r;if(t){r=await fetch(API+'/contents/'+SF+'?ref='+BR,{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'},cache:'no-store'});if(r.status==404)return{o:{},sha:null};if(!r.ok)throw new Error('get '+r.status);const j=await r.json();return{o:await decS(atob(j.content.replace(/\n/g,''))),sha:j.sha}}
- r=await fetch('/'+SF+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)return{o:{},sha:null};return{o:await decS(await r.text()),sha:null}}
+function setSync(m){SYNC=m;const e=$('syn');if(!e)return;const T={local:'محفوظ على الجهاز ده بس — مش متزامن. سجّل دخول من الموقع علشان يتزامن.',saving:'جارٍ الحفظ المشترك...',saved:'تم الحفظ المشترك على الموقع.',pulled:'متزامن مع الموقع.',err:'تعذّر الحفظ المشترك (الحالة محفوظة على الجهاز وهيتعاد المحاولة).'};e.textContent=T[m]||m;e.className='syn '+(m=='saved'||m=='pulled'?'ok':m=='err'?'er':'')}
+async function remoteGet(){const a=ACC();if(!a.p)return{o:{},sha:null};
+ const r=await fetch(W+'/file?path='+encodeURIComponent(SF),{cache:'no-store'});if(!r.ok)throw new Error('get '+r.status);
+ const j=await r.json();if(j.missing)return{o:{},sha:null};
+ return{o:await decS(j.b64||''),sha:j.sha}}
 async function pull(){try{const r=await remoteGet();M=mergeM(M,r.o);S=M[P.month]||(M[P.month]={});save();setSync(TOKEN()?'pulled':'local');if(!(document.activeElement&&document.activeElement.tagName=='TEXTAREA'))render()}catch(e){setSync('err')}}
 function queue(){save();if(!TOKEN()){setSync('local');return}clearTimeout(tmr);tmr=setTimeout(push,3000);setSync('saving')}
-async function push(){if(busy){tmr=setTimeout(push,2000);return}busy=true;try{for(let i=0;i<3;i++){const r=await remoteGet();M=mergeM(M,r.o);S=M[P.month]||(M[P.month]={});save();const body={message:'prog state',content:btoa(await encS(M)),branch:BR};if(r.sha)body.sha=r.sha;const res=await fetch(API+'/contents/'+SF,{method:'PUT',headers:{Authorization:'Bearer '+TOKEN(),Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});if(res.ok){setSync('saved');return}if(res.status==409||res.status==422)continue;throw new Error('put '+res.status)}throw new Error('conflict')}catch(e){setSync('err');clearTimeout(tmr);tmr=setTimeout(push,60000)}finally{busy=false}}
+async function push(){if(busy){tmr=setTimeout(push,2000);return}busy=true;try{for(let i=0;i<3;i++){const a=ACC();if(!a.p){setSync('local');return}const r=await remoteGet();M=mergeM(M,r.o);S=M[P.month]||(M[P.month]={});save();const body={path:SF,content:await encS(M),message:'prog state',u:a.u||'admin',p:a.p};if(r.sha)body.sha=r.sha;const res=await fetch(W+'/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(res.ok){setSync('saved');return}if(res.status==409||res.status==422)continue;throw new Error('put '+res.status)}throw new Error('conflict')}catch(e){setSync('err');clearTimeout(tmr);tmr=setTimeout(push,60000)}finally{busy=false}}
 function mvBox(i){const t=mvTot(i),d=mvDone(i.k),pct=t?Math.min(100,Math.round(d*100/t)):0;
  const lg=mvL(i.k).slice().sort((a,b)=>(a[1]<b[1]?-1:a[1]>b[1]?1:0));
  return `<div class="mvb2"><div class="bar"><i style="width:${pct}%"></i></div><div class="mvt"><span>منفذ ${mKm(d)}</span><span>${t?'من '+mKm(t)+' · الباقي '+mKm(Math.max(0,t-d)):'الطول الكلي غير مسجّل'}</span><span>${t?N(pct)+'٪':''}</span></div></div>`
