@@ -71,7 +71,8 @@ button{min-height:40px}
 .mvh{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;justify-content:space-between;font-size:11px;color:var(--tx);margin-bottom:5px}
 .mvh span{font-size:9px;color:var(--mu)}
 .mvdow{display:flex;gap:4px;margin-bottom:3px}
-.mvdow span{flex:1 1 0;min-width:0;text-align:center;font-size:8.5px;color:#4d555e}
+.mvdow span{flex:1 1 0;min-width:0;text-align:center;font-size:9px;color:#6b7480}
+.mvsub{font-size:9px;color:var(--mu);margin:-3px 0 5px}
 .mvwk{margin-bottom:6px}
 .mvwh{font-size:9.5px;color:var(--mu);margin-bottom:3px;display:flex;gap:6px;align-items:center}
 .mvwh b{font-size:9px;font-weight:700;padding:1px 5px;border-radius:6px;border:1px solid #2a2f36;color:#6b7480}
@@ -110,12 +111,12 @@ function renderMV(){
  const el=$('mvw');if(!el)return;el.style.display='block';
  const ours=new Set((P.plan||[]).map(p=>p.d));
  const weeks=[['2026-12-05','2026-12-10'],['2026-12-12','2026-12-17'],['2026-12-19','2026-12-24'],['2026-12-26','2026-12-31']];
- let h='<div class="mvh"><b>صيانة مركزية — ديسمبر</b><span>٠٨:٠٠–١٢:٠٠ · الفرقة التالتة · أحمد اللبان</span></div><div class="mvdow">'+MVDN.map(x=>'<span>'+x+'</span>').join('')+'</div>';
+ let h='<div class="mvh"><b>صيانة مركزية — ديسمبر</b></div><div class="mvsub">من ٨ لـ ١٢ · الفرقة التالتة · أحمد اللبان</div><div class="mvdow">'+MVDN.map(x=>'<span>'+x+'</span>').join('')+'</div>';
  weeks.forEach(w=>{
   const days=[];let d=new Date(w[0]+'T12:00:00');const e=new Date(w[1]+'T12:00:00');
   while(d<=e){days.push(d.toISOString().slice(0,10));d=new Date(d.getTime()+864e5)}
   const hasOur=days.some(x=>ours.has(x));
-  h+='<div class="mvwk"><div class="mvwh"><span>أسبوع '+N(+days[0].slice(8))+'–'+N(+days[days.length-1].slice(8))+' ديسمبر</span><b class="'+(hasOur?'on':'')+'">'+(hasOur?'عندنا':'من غيرنا')+'</b></div><div class="mvrow">';
+  h+='<div class="mvwk"><div class="mvwh"><span>أسبوع '+N(+days[0].slice(8))+' إلى '+N(+days[days.length-1].slice(8))+' ديسمبر</span><b class="'+(hasOur?'on':'')+'">'+(hasOur?'عندنا':'من غيرنا')+'</b></div><div class="mvrow">';
   days.forEach(x=>{
    const mv=mvOn(x),our=ours.has(x);
    const cls='mvw'+(our?' our':'')+(mv.length?' mv':'')+(our&&mv.length?' both':'');
