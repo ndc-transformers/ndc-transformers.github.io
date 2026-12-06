@@ -218,11 +218,10 @@ function overview(){
  <div class="st"><b style="color:#ff7d7d">${D.filter(d=>d.cf).length}</b><span>تعارضات تحتاج مراجعة</span></div></div>
  <div class="two"><div class="card"><h3>حسب النوع</h3>${bars(typ)}</div><div class="card"><h3>حسب السعة</h3>${bars(cap,10)}</div></div>
  <div class="two"><div class="card"><h3>توزيع نسبة التحميل</h3>${bars([['أقل من 30%',D.filter(d=>!d.ro&&d.ld<30).length],['30 إلى 60%',D.filter(d=>!d.ro&&d.ld>=30&&d.ld<60).length],['60 إلى 80%',D.filter(d=>!d.ro&&d.ld>=60&&d.ld<80).length],['80% فأكثر',D.filter(d=>!d.ro&&d.ld>=80).length],['بدون قراءة',D.filter(d=>d.ld==null||d.ro).length]])}</div>
- <div class="card"><h3>حسب المنطقة</h3>${bars(by(d=>d.rg||'غير محدد').sort((a,b)=>b[1]-a[1]))}</div></div>
+ <div class="card"><h3>حسب المغذي</h3>${bars(fe,99)}</div></div>
  <div class="two"><div class="card"><h3>مرشحة للترقية (الأعلى تحميلاً)</h3>${(()=>{const L=D.filter(d=>d.ld>=75&&!d.ro).sort((a,b)=>b.ld-a.ld).slice(0,12);return L.length?L.map(d=>`<div class="row"><div class="bd"><div class="nm">${esc(d.n)}</div><div class="sub">${esc(d.f||'')} - ${d.k} kVA</div></div><span class="chip ${d.ld>=80?'no':'g'}">${d.ld}%</span></div>`).join(''):'<div class="note">لا يوجد</div>'})()}</div>
  <div class="card"><h3>تعارضات تحتاج مراجعة (لم يتم تغيير قيم الموقع)</h3>${(()=>{const L=D.filter(d=>d.cf);return L.length?L.map(d=>`<div class="row"><div class="bd"><div class="nm">${esc(d.n)} <span class="chip">#${d.id}</span></div><div class="sub">${esc(d.f||'')} - ${esc(d.cf)}</div></div><button class="btn s" data-e="${d.id}">فتح</button></div>`).join(''):'<div class="note">لا يوجد</div>'})()}</div></div>
- <div class="two"><div class="card"><h3>أعلى المغذيات (عدد المحولات)</h3>${bars(fe,10)}</div>
- <div class="card"><h3>آخر التطويرات</h3>${up.length?up.map(d=>`<div class="row"><div class="bd"><div class="nm">${esc(d.n)} <span class="badge">تم التطوير</span></div><div class="sub">${d.k} kVA - ${esc(d.note||'')}</div></div></div>`).join(''):'<div class="note">لا يوجد</div>'}</div></div>`}
+ <div class="two" style="grid-template-columns:1fr"><div class="card"><h3>آخر التطويرات</h3>${up.length?up.map(d=>`<div class="row"><div class="bd"><div class="nm">${esc(d.n)} <span class="badge">تم التطوير</span></div><div class="sub">${d.k} kVA - ${esc(d.note||'')}</div></div></div>`).join(''):'<div class="note">لا يوجد</div>'}</div></div>`}
 
 function list(){
  const qs=norm($('q').value).split(' ').filter(Boolean),f=$('fs').value;
@@ -254,7 +253,7 @@ function drawEd(){
  <div class="w"><label><input type="checkbox" id="fnm"${c.nm?' checked':''}> بدون عداد</label></div></div>
  <div class="sec"><h3>بيانات فنية (من ملف الهندسة)</h3><div class="f2">
  <div class="w"><label>كود المحول</label><input id="x_cd" style="direction:ltr;text-align:left" value="${esc(c.cd||'')}"></div>
- <div><label>المنطقة</label><input id="x_rg" value="${esc(c.rg||'')}"></div><div><label>الشركة المصنعة</label><input id="x_mf" value="${esc(c.mf||'')}"></div>
+ <div><label>المحطة</label><input id="x_rg" value="${esc(/^محولات /.test(c.rg||'')?'محطة '+c.rg:(c.rg||''))}"></div><div><label>الشركة المصنعة</label><input id="x_mf" value="${esc(c.mf||'')}"></div>
  <div><label>نسبة التحميل %</label><input id="x_ld" type="number" step="any" value="${c.ld??''}"></div><div><label>جهد الثانوي</label><input id="x_sv" type="number" step="any" value="${c.sv??''}"></div>
  <div><label>الحمل التصميمي</label><input id="x_dl" type="number" step="any" value="${c.dl??''}"></div><div><label>متوسط الحمل</label><input id="x_al" type="number" step="any" value="${c.al??''}"></div>
  <div><label>Tap</label><input id="x_tp" type="number" step="any" value="${c.tp??''}"></div><div><label>عدد السورتيهات</label><input id="x_sa" type="number" step="any" value="${c.sa??''}"></div>
@@ -279,7 +278,7 @@ function addNote(){const t=$('nt').value.trim(),d=$('nd').value;if(!t||!d){toast
 function readForm(){const c=CUR;c.n=$('fn').value.trim();c.f=$('ff').value.trim();c.st=$('fst').value.trim();c.b=$('fb').value.trim();
  c.k=$('fk').value?+$('fk').value:null;c.t=$('ft').value;c.p=+$('fp').value;c.up=$('fu').checked?1:0;c.note=$('fno').value.trim();
  const nv=id=>{const v=$(id).value.trim();return v===''?null:+v},sv=id=>$(id).value.trim();
- c.nm=$('fnm').checked?1:0;c.cd=sv('x_cd');c.rg=sv('x_rg');c.mf=sv('x_mf');c.ld=nv('x_ld');c.sv=nv('x_sv');c.dl=nv('x_dl');c.al=nv('x_al');c.tp=nv('x_tp');c.sa=nv('x_sa');c.cl=nv('x_cl');c.cs=sv('x_cs');c.ct=sv('x_ct');c.ro=$('x_ro').checked?1:0;c.cf=sv('x_cf');c.cm=sv('x_cm');
+ c.nm=$('fnm').checked?1:0;c.cd=sv('x_cd');c.rg=sv('x_rg').replace(/^محطة /,'');c.mf=sv('x_mf');c.ld=nv('x_ld');c.sv=nv('x_sv');c.dl=nv('x_dl');c.al=nv('x_al');c.tp=nv('x_tp');c.sa=nv('x_sa');c.cl=nv('x_cl');c.cs=sv('x_cs');c.ct=sv('x_ct');c.ro=$('x_ro').checked?1:0;c.cf=sv('x_cf');c.cm=sv('x_cm');
  ['cd','rg','mf','cs','ct','cf','cm'].forEach(k=>{if(!c[k])delete c[k]});['nm','ro'].forEach(k=>{if(!c[k])delete c[k]});['ld','sv','dl','al','tp','sa','cl'].forEach(k=>{if(c[k]==null)delete c[k]});
  const v=$('fc').value.trim();if(!v){c.la=null;c.lo=null}else{
   let m=v.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||v.match(/(-?\d+\.\d+)\s*[,،\s]\s*(-?\d+\.\d+)/)||v.match(/query=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/);
