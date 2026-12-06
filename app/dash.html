@@ -166,7 +166,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();$('err').textContent='';
 let SITEPW='';
 async function boot(){
  const d0=await fetch('/data.txt?nc='+Date.now(),{cache:'no-store'});const u0=b2u((await d0.text()).trim());SALT=u0.slice(0,16);KEY=await deriveKey(SITEPW,SALT,['encrypt','decrypt']);
- await loadAll();await loadDnD();$('login').style.display='none';$('app').style.display='block';
+ await loadAll();await loadDnD();$('login').style.display='none';$('login').classList.remove('show-login');$('app').style.display='block';
  $('role').textContent=ROLE=='owner'?'المالك':'محرر';$('tabst').hidden=ROLE!='owner';
  normaliseUi();renderAll()}
 $('lo').onclick=()=>{try{parent.doLogout()}catch(e){sessionStorage.clear();top.location='/'}};
