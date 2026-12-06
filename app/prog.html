@@ -168,7 +168,8 @@ function setSync(m){SYNC=m;const e=$('syn');if(!e)return;const T={local:'محف�
 async function remoteGet(){const a=ACC();if(!a.p)return{o:{},sha:null};
  const r=await fetch(W+'/file?path='+encodeURIComponent(SF),{cache:'no-store'});if(!r.ok)throw new Error('get '+r.status);
  const j=await r.json();if(j.missing)return{o:{},sha:null};
- return{o:await decS(j.b64||''),sha:j.sha}}
+ let o={};try{o=await decS(j.b64||'')}catch(e){o={}}
+ return{o,sha:j.sha}}
 async function pull(){try{const r=await remoteGet();M=mergeM(M,r.o);S=M[P.month]||(M[P.month]={});save();setSync(TOKEN()?'pulled':'local');if(!(document.activeElement&&document.activeElement.tagName=='TEXTAREA'))render()}catch(e){setSync('err')}}
 function queue(){save();if(!TOKEN()){setSync('local');return}clearTimeout(tmr);tmr=setTimeout(push,3000);setSync('saving')}
 async function push(){if(busy){tmr=setTimeout(push,2000);return}busy=true;try{for(let i=0;i<3;i++){const a=ACC();if(!a.p){setSync('local');return}const r=await remoteGet();M=mergeM(M,r.o);S=M[P.month]||(M[P.month]={});save();const body={path:SF,content:await encS(M),message:'prog state',u:a.u||'admin',p:a.p};if(r.sha)body.sha=r.sha;const res=await fetch(W+'/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(res.ok){setSync('saved');return}if(res.status==409||res.status==422)continue;throw new Error('put '+res.status)}throw new Error('conflict')}catch(e){setSync('err');clearTimeout(tmr);tmr=setTimeout(push,60000)}finally{busy=false}}
