@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="dark"><head><base href="/"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>الكروكيات</title>
 <style>
-:root{--bg:#070707;--card:#121110;--bd:#2a2418;--tx:#f1e9d6;--mu:#9a8e72;--ac:#d4af5f;--ac2:#e8d9a8;--wr:#e6b34a}
+:root{--bg:#08090B;--card:#131519;--bd:#272C34;--tx:#F2F5F8;--mu:#A7B0BD;--ac:#17E0C4;--ac2:#FFC53D;--wr:#FFC53D}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Tajawal,system-ui,sans-serif;overflow:hidden}
 #top{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;align-items:center;border-bottom:1px solid var(--bd)}
@@ -15,7 +15,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.
 .ri{display:flex;align-items:center;gap:8px;padding:7px 10px;border-bottom:1px solid var(--bd);cursor:pointer;font-size:13px}.ri:last-child{border:0}.ri:active,.ri:hover{background:#1c1810}
 .ri .nm{flex:1;min-width:0}.ri .mu{display:block;font-size:11px;color:var(--mu)}
 .ri svg{position:static;transform:none;width:14px;height:14px;flex:none}
-.tg{flex:none;font-size:10px;font-weight:700;border-radius:6px;padding:0 6px;white-space:nowrap}.t1{background:#1f4d2c;color:#bff0cd}.t2{background:#4a3a10;color:#ffe08a}.t0{background:#2a2418;color:var(--mu)}
+.tg{flex:none;font-size:10px;font-weight:700;border-radius:6px;padding:0 6px;white-space:nowrap}.t1{background:#1f4d2c;color:#bff0cd}.t2{background:#4a3a10;color:#ffe08a}.t0{background:var(--bd);color:var(--mu)}
 #nx{display:none}
 #info{font-size:11px;color:var(--mu);padding:3px 10px;border-bottom:1px solid var(--bd)}
 #warn{font-size:11px;color:var(--wr);padding:3px 10px;border-bottom:1px solid var(--bd);background:#1a1405}
@@ -240,7 +240,7 @@ let IDX=null,cur=null,curJ=0;
 async function loadIdx(){if(IDX)return IDX;try{const r=await fetch('/crk-idx.txt',{cache:'no-store'});const u=b64((await r.text()).trim());
  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(16,28)},await key(u.slice(0,16)),u.slice(28));
  IDX=JSON.parse(new TextDecoder().decode(pt));IDX.forEach(e=>{e.a=NZ(e.n);e.b=NA(e.n)})}catch(e){IDX=[]}return IDX}
-const IC={ok:'<svg viewBox="0 0 24 24" style="stroke:#bff0cd;fill:none;stroke-width:2"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',no:'<svg viewBox="0 0 24 24" style="stroke:#9a8e72;fill:none;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>'};
+const IC={ok:'<svg viewBox="0 0 24 24" style="stroke:#bff0cd;fill:none;stroke-width:2"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',no:'<svg viewBox="0 0 24 24" style="stroke:var(--mu);fill:none;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>'};
 function tagOf(e){if(!e.p.length)return['t0','غير موجود على الكروكي','no'];if(e.p.length>1)return['t2','أكثر من مكان ('+e.p.length+')','ok'];if(e.g=='w')return['t2','مطابقة بالاسم فقط','ok'];return['t1','على الكروكي','ok']}
 function find(q){q=NZ(q);if(q.length<2)return[];const qa=NA(q),T=q.split(' '),TA=qa.split(' ');const sco=[];
  IDX.forEach(e=>{let v=0;if(e.a==q||e.b==qa)v=100;else if(e.a.startsWith(q)||e.b.startsWith(qa))v=80;else if(T.every((t,i)=>e.a.includes(t)||e.b.includes(TA[i])))v=60;else return;sco.push([v-(e.p.length?0:1),e])});
