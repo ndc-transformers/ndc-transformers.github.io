@@ -1,0 +1,26 @@
+# ألوان موقع هندسة قرى المنزلة — اللوحات الجاهزة
+# آخر تحديث: ٦ ديسمبر ٢٠٢٦
+#
+# اللوحة المستخدمة الآن: تركواز على أسود  (turquoise-dark)
+# لوحة محفوظة للرجوع في أي وقت: ذهبي على أسود  (gold-dark) — هي ألوان الموقع القديمة
+#
+# الصفحات التي تحمل نفس المتغيرات:
+#   index.html, app/dash.html, app/view.html, app/crok.html,
+#   app/prog.html, app/rmu.html, app/calc.html, app/ref.html
+# ملاحظة: app/view.html و app/rmu.html فيهما كذلك لوحة نهارية [light] — لم تتغير.
+
+[turquoise-dark]   # الحالية — تركواز أساسي وعنبري ثانوي على أسود
+--bg:#08090B; --card:#131519; --bd:#272C34; --tx:#F2F5F8; --mu:#A7B0BD;
+--ac:#17E0C4; --ac2:#FFC53D; --ok:#38E08B; --wr:#FFC53D; --rd:#FF4D4D
+
+[gold-dark]        # القديمة — للرجوع بكلمة واحدة
+--bg:#070707; --card:#121110; --bd:#2a2418; --tx:#f1e9d6; --mu:#9a8e72;
+--ac:#d4af5f; --ac2:#e8d9a8; --ok:#5fbf7a; --wr:#e6b34a; --rd:#d62b2b
+
+[slate-turquoise]  # بديل (المعاينة ١) — أساس كحلي بارد
+--bg:#0B1220; --card:#151F31; --bd:#2A3850; --tx:#EAF0FA; --mu:#A3B2C9;
+--ac:#17E0C4; --ac2:#A6C8FF; --ok:#34D399; --wr:#FFB020; --rd:#FF5A5A
+
+[slate-orange]     # بديل (المعاينة ٢) — كحلي ببرتقالي وتركواز
+--bg:#0B1220; --card:#151F31; --bd:#2A3850; --tx:#EAF0FA; --mu:#A3B2C9;
+--ac:#FF8A1F; --ac2:#17E0C4; --ok:#34D399; --wr:#FFB020; --rd:#FF5A5A
