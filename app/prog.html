@@ -58,21 +58,31 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radiu
 .tabs select,#fs{min-height:40px}
 button{min-height:40px}
 }
+.wk{display:flex;gap:6px;overflow-x:auto;padding:2px 0 7px;direction:rtl;scrollbar-width:none}
+.wk::-webkit-scrollbar{display:none}
+.wd{flex:1 1 0;min-width:0;background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:4px 6px;text-align:right;color:var(--tx);font-family:inherit;font-size:10.5px;line-height:1.5;cursor:pointer}
+.wd b{display:block;font-size:10.5px;font-weight:700;color:var(--ac2)}
+.wd span{display:block;font-size:9px;color:var(--mu);line-height:1.45}
+.wd.on{border-color:var(--ac);background:#1c1810}
+.wd.on b{color:var(--ac)}
 </style></head><body><div class="w">
 <div class="dft">الأرقام منقولة من ورقة البرنامج وبتحتاج مراجعة. <span id="syn" class="syn"></span></div>
 <h1 id="ti">برنامج الصيانة الدورية</h1>
-<div class="card" id="sum"></div><div class="tabs" id="mts" style="display:none"></div>
+<div class="card" id="sum"></div><div class="wk" id="wk" style="display:none"></div><div class="tabs" id="mts" style="display:none"></div>
 <div class="tabs" id="tabs"></div>
 <div id="lst"></div>
 <div class="ft" id="ftn"></div>
 </div>
 <script>
 const $=id=>document.getElementById(id),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let P=null,S={},OP={},tab='tr',flt='',SK='prog_2026_12_v2',KEY=null,SYNC='local',tmr=null,busy=false;const REPO='ndc-transformers/ndc-transformers.github.io',BR='main',SF='prog_state.txt',API='https://api.github.com/repos/'+REPO;
+let P=null,S={},OP={},tab='tr',flt='',dayF='',SK='prog_2026_12_v2',KEY=null,SYNC='local',tmr=null,busy=false;const REPO='ndc-transformers/ndc-transformers.github.io',BR='main',SF='prog_state.txt',API='https://api.github.com/repos/'+REPO;
 const tv=(k,t)=>S[k]&&S[k].t&&S[k].t[t]&&S[k].t[t][0]||'';
 const TT=[['oil','منسوب الزيت'],['load','توازن الأحمال'],['ir','كاميرا حرارية'],['cap','قياس المكثفات'],['brk','عينة زيت وجهد الكسر'],['ph','صور قبل وبعد']];
 const TM=[['mt','الصيانة'],['ir','كاميرا حرارية']]; const TS=[['mt','الصيانة'],['ph','صور قبل وبعد']];
 const N=n=>n.toString().replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const nrm=s=>(s||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,'').trim();
+const dayPlan=d=>(P.plan||[]).find(x=>x.d==d)||null;
+const inDay=i=>{const p=dayPlan(dayF);if(!p)return true;const f=nrm(i.f);return p.f.some(x=>nrm(x)===f)};
 async function unlock(pw){const r=await fetch('/data.txt',{cache:'no-store'});const x=b64((await r.text()).trim());
  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:x.slice(0,16),iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt','encrypt']);KEY=k;
@@ -121,16 +131,18 @@ function mvBox(i){const t=mvTot(i),d=mvDone(i.k),pct=t?Math.min(100,Math.round(d
  +(t?'':`<div class="mvs"><input type="number" inputmode="numeric" min="1" step="50" data-m="tot" data-k="${i.k}" placeholder="الطول الكلي بالأمتار"><button class="mk mk3" data-addtot="${i.k}">حفظ</button></div>`);
 }
 function render(){const A=items();
+ const PLAN=P.plan||[];const wk=$('wk');if(wk){wk.style.display=PLAN.length?'flex':'none';wk.innerHTML=PLAN.map(p=>`<button class="wd${dayF==p.d?' on':''}" data-d="${p.d}"><b>${p.n}</b><span>${p.f.join(' · ')}</span></button>`).join('');wk.querySelectorAll('.wd').forEach(b=>b.onclick=()=>{dayF=(dayF==b.dataset.d)?'':b.dataset.d;render()})}
  const CC=[['tr','محولات'],['sk','سكاكين'],['cp','كومباكتات'],['mv','خطوط هوائية متوسطة']];
- const cat={};A.forEach(i=>{const s=stat(i),c=CAT(i);cat[c]=cat[c]||{t:0,d:0,p:0};cat[c].t++;if(s.d==s.n)cat[c].d++;else if(s.d||s.part)cat[c].p++});
- const TOT=A.length,DON=Object.keys(cat).reduce((a,k)=>a+cat[k].d,0),PART=Object.keys(cat).reduce((a,k)=>a+cat[k].p,0),NO=TOT-DON-PART;
- const MVA=A.filter(i=>i.g=='mv');let mT=0,mD=0,mNoLen=0;
+ const F=dayF?A.filter(inDay):A;
+ const cat={};F.forEach(i=>{const s=stat(i),c=CAT(i);cat[c]=cat[c]||{t:0,d:0,p:0};cat[c].t++;if(s.d==s.n)cat[c].d++;else if(s.d||s.part)cat[c].p++});
+ const TOT=F.length,DON=Object.keys(cat).reduce((a,k)=>a+cat[k].d,0),PART=Object.keys(cat).reduce((a,k)=>a+cat[k].p,0),NO=TOT-DON-PART;
+ const MVA=F.filter(i=>i.g=='mv');let mT=0,mD=0,mNoLen=0;
  MVA.forEach(i=>{const t=mvTot(i);if(!t){mNoLen++;return}mT+=t;mD+=Math.min(mvDone(i.k),t)});
- $('sum').innerHTML=`<div class="mu">${P.title}</div><div class="bar"><i style="width:${TOT?Math.round(DON*100/TOT):0}%"></i></div><div class="top3"><div class="st"><b>${N(TOT)}</b><span>إجمالي البنود</span></div><div class="st"><b style="color:var(--ok)">${N(DON)}</b><span>تم</span></div><div class="st"><b style="color:var(--wr)">${N(PART)}</b><span>جاري</span></div><div class="st"><b>${N(NO)}</b><span>باقي</span></div></div><div class="dsh">${CC.map(c=>{const x=cat[c[0]]||{t:0,d:0,p:0};return `<div class="dc" data-cat="${c[0]}"><span class="nm">${c[1]}</span><span class="big">${N(x.t)}</span><div class="two"><b>${N(x.d)} تم</b><i>${x.p?N(x.p)+" جاري · ":""}${N(x.t-x.d-x.p)} باقي</i></div><div class="mb"><i style="width:${x.t?Math.round(x.d*100/x.t):0}%"></i></div>${c[0]=='mv'&&mT?`<div class="mvnote" style="text-align:center;color:var(--ac2)">${mKm(mD)} منفذ · ${mKm(mT-mD)} باقي</div>`:''}${c[0]=='mv'&&mNoLen?`<div class="mvnote" style="text-align:center">${N(mNoLen)} خط محتاج طوله</div>`:''}</div>`}).join('')}</div><div class="mu" style="margin-top:4px">اضغط على أي قسم يفتح قائمته. علامة ✔ معناها إن الصيانة خلصت. «جاري» = بند بدأ ولسه ما خلصش. للخطوط الهوائية: تسجّل الأمتار المنفذة كل مرة، ولما المجموع يوصل الطول الكلي البند بيتعلّم ✔ لوحده.</div>`;
+ $('sum').innerHTML=`<div class="mu">${P.title}${dayF&&dayPlan(dayF)?" · أرقام يوم "+dayPlan(dayF).n:""}</div><div class="bar"><i style="width:${TOT?Math.round(DON*100/TOT):0}%"></i></div><div class="top3"><div class="st"><b>${N(TOT)}</b><span>إجمالي البنود</span></div><div class="st"><b style="color:var(--ok)">${N(DON)}</b><span>تم</span></div><div class="st"><b style="color:var(--wr)">${N(PART)}</b><span>جاري</span></div><div class="st"><b>${N(NO)}</b><span>باقي</span></div></div><div class="dsh">${CC.map(c=>{const x=cat[c[0]]||{t:0,d:0,p:0};return `<div class="dc" data-cat="${c[0]}"><span class="nm">${c[1]}</span><span class="big">${N(x.t)}</span><div class="two"><b>${N(x.d)} تم</b><i>${x.p?N(x.p)+" جاري · ":""}${N(x.t-x.d-x.p)} باقي</i></div><div class="mb"><i style="width:${x.t?Math.round(x.d*100/x.t):0}%"></i></div>${c[0]=='mv'&&mT?`<div class="mvnote" style="text-align:center;color:var(--ac2)">${mKm(mD)} منفذ · ${mKm(mT-mD)} باقي</div>`:''}${c[0]=='mv'&&mNoLen?`<div class="mvnote" style="text-align:center">${N(mNoLen)} خط محتاج طوله</div>`:''}</div>`}).join('')}</div><div class="mu" style="margin-top:4px">اضغط على أي قسم يفتح قائمته. علامة ✔ معناها إن الصيانة خلصت. «جاري» = بند بدأ ولسه ما خلصش. للخطوط الهوائية: تسجّل الأمتار المنفذة كل مرة، ولما المجموع يوصل الطول الكلي البند بيتعلّم ✔ لوحده.</div>`;
  const TB=CC.map(c=>[c[0],c[1]+' ('+N((cat[c[0]]||{t:0}).t)+')']);
  $('tabs').innerHTML=TB.map(t=>`<button data-t="${t[0]}" class="${tab==t[0]?'on':''}">${t[1]}</button>`).join('')+`<select id="fs"><option value="">كل الحالات</option><option value="no">لم يبدأ</option><option value="part">جزئي</option><option value="done">تم</option><option value="fl">فيه فرق عن الموقع</option></select>`;
  $('fs').value=flt;
- const L=A.filter(i=>CAT(i)==tab).filter(i=>{const s=stat(i);return !flt||(flt=='no'&&!s.d)||(flt=='part'&&s.d<s.n)||(flt=='done'&&s.d==s.n)||(flt=='fl'&&i.fl.length)});
+ const L=A.filter(i=>CAT(i)==tab).filter(inDay).filter(i=>{const s=stat(i);return !flt||(flt=='no'&&!s.d)||(flt=='part'&&s.d<s.n)||(flt=='done'&&s.d==s.n)||(flt=='fl'&&i.fl.length)});
  let h='',last='';
  L.forEach(i=>{const grp=i.g=='tr'?((i.st?'محطة '+i.st+' · ':'')+i.f):'';if(i.g=='tr'&&grp!==last){h+=`<div class="fh">${grp}</div>`;last=grp}
   const s=stat(i),rem=i.T.filter(t=>!tv(i.k,t[0])).map(t=>t[1]);
