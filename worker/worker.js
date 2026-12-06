@@ -8,15 +8,16 @@
  *
  * المسارات:
  *   GET  /ping              فحص إن الخدمة شغالة
- *   GET  /check?code=...    يتأكد إن الكود صح ويرجّع اسم المهندس {ok, who}
+ *   GET  /check            {ok:true} — فحص إن الخدمة شغالة مع فحص الأصل
  *   GET  /file?path=...     يرجّع {sha, b64} للملف (أو {missing:true})
- *   POST /save              {path, content(base64), sha?, message?, code}
+ *   POST /save              {path, content(base64), sha?, message?, u, p}
  *                           يرجّع {ok, sha, commit} أو {conflict:true}
- *   POST /del               {path, sha, message?, code} — حذف ملف
+ *   POST /del               {path, sha, message?, u, p} — حذف ملف
  *
  * المتغيرات المطلوبة (Settings > Variables and Secrets):
  *   GH_TOKEN   سر — رمز GitHub بصلاحية Contents: Read and write على الريبو ده فقط
- *   CODES      سر — JSON: {"<sha256 للكود>":"اسم المهندس"} مثال: {"9f2c…":"حسن"}
+ *   AUTH       سر — بصمة كلمة مرور الدخول الموحّد بصيغة "<salt base64>:<hash hex>"
+ *              (SHA-256 مع ملح، على "اسم المستخدم:كلمة المرور")
  *   EXTRA_PATHS اختياري — مسارات إضافية مسموحة مفصولة بفاصلة
  */
 
@@ -79,12 +80,23 @@ function ghHeaders(env) {
   };
 }
 
-async function whois(code, env) {
-  if (!code || typeof code !== 'string' || code.length < 4 || code.length > 120) return null;
-  let map;
-  try { map = JSON.parse(env.CODES || '{}'); } catch { return null; }
-  const h = await sha256hex(code.trim());
-  return Object.prototype.hasOwnProperty.call(map, h) ? String(map[h]) : null;
+function hex(u8) { return [...u8].map(b => b.toString(16).padStart(2, '0')).join(''); }
+
+// فحص الدخول الموحّد: البصمة مخزّنة في السر AUTH، ومفيش كلمة مرور مكتوبة هنا.
+// بنستخدم SHA-256 مع ملح (سريع، لأن الـWorker على الباقة المجانية له حد CPU صغير).
+async function authOK(u, p, env) {
+  if (typeof u !== 'string' || typeof p !== 'string' || !u || !p || u.length > 60 || p.length > 100) return false;
+  const raw = String(env.AUTH || '');
+  const i = raw.indexOf(':');
+  if (i < 8) return false;
+  const salt = raw.slice(0, i);
+  const want = raw.slice(i + 1).toLowerCase();
+  const d = await crypto.subtle.digest('SHA-256', enc.encode(salt + '|' + u + ':' + p));
+  const got = hex(new Uint8Array(d));
+  if (got.length !== want.length) return false;
+  let diff = 0;
+  for (let k = 0; k < got.length; k++) diff |= got.charCodeAt(k) ^ want.charCodeAt(k);
+  return diff === 0;
 }
 
 export default {
@@ -101,11 +113,7 @@ export default {
     const ip = req.headers.get('CF-Connecting-IP') || '0.0.0.0';
     if (limited('ip:' + ip, 150, 3600e3)) return json({ error: 'rate' }, 429, h);
 
-    if (req.method === 'GET' && url.pathname === '/check') {
-      const who = await whois(url.searchParams.get('code'), env);
-      if (!who) return json({ error: 'bad_code' }, 401, h);
-      return json({ ok: true, who }, 200, h);
-    }
+    if (url.pathname === '/check') return json({ ok: true }, 200, h);
 
     if (req.method === 'GET' && url.pathname === '/file') {
       const p = url.searchParams.get('path') || '';
@@ -120,17 +128,16 @@ export default {
     if (req.method === 'POST' && url.pathname === '/save') {
       let b;
       try { b = await req.json(); } catch { return json({ error: 'bad_json' }, 400, h); }
-      const { path, content, sha, message, code } = b || {};
+      const { path, content, sha, message, u, p } = b || {};
       if (!pathAllowed(path, env)) return json({ error: 'path' }, 400, h);
       if (typeof content !== 'string' || content.length > 12 * 1024 * 1024) return json({ error: 'size' }, 400, h);
       if (!/^[A-Za-z0-9+/=\s]+$/.test(content)) return json({ error: 'encoding' }, 400, h);
 
-      const who = await whois(code, env);
-      if (!who) return json({ error: 'bad_code' }, 401, h);
-      if (limited('code:' + who, 80, 3600e3)) return json({ error: 'rate' }, 429, h);
+      if (!(await authOK(u, p, env))) return json({ error: 'bad_login' }, 401, h);
+      if (limited('all', 240, 3600e3)) return json({ error: 'rate' }, 429, h);
 
       const body = {
-        message: (message || 'تعديل من الموقع') + ' — ' + who,
+        message: (message || 'تعديل من الموقع') + ' — ' + String(u).slice(0, 40),
         content: content.replace(/\s+/g, ''),
         branch: BR
       };
@@ -144,25 +151,24 @@ export default {
       if (r.status === 409 || r.status === 422) return json({ conflict: true }, 409, h);
       if (!r.ok) return json({ error: 'write_failed', status: r.status }, 502, h);
       const j = await r.json();
-      return json({ ok: true, sha: j.content && j.content.sha, commit: j.commit && j.commit.sha, who }, 200, h);
+      return json({ ok: true, sha: j.content && j.content.sha, commit: j.commit && j.commit.sha }, 200, h);
     }
 
     if (req.method === 'POST' && url.pathname === '/del') {
       let b;
       try { b = await req.json(); } catch { return json({ error: 'bad_json' }, 400, h); }
-      const { path, sha, message, code } = b || {};
+      const { path, sha, message, u, p } = b || {};
       if (!pathAllowed(path, env)) return json({ error: 'path' }, 400, h);
       if (!sha) return json({ error: 'no_sha' }, 400, h);
 
-      const who = await whois(code, env);
-      if (!who) return json({ error: 'bad_code' }, 401, h);
-      if (limited('code:' + who, 80, 3600e3)) return json({ error: 'rate' }, 429, h);
+      if (!(await authOK(u, p, env))) return json({ error: 'bad_login' }, 401, h);
+      if (limited('all', 240, 3600e3)) return json({ error: 'rate' }, 429, h);
 
       const r = await fetch(GH + encodeURI(path), {
         method: 'DELETE',
         headers: { ...ghHeaders(env), 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          message: (message || 'حذف من الموقع') + ' — ' + who,
+          message: (message || 'حذف من الموقع') + ' — ' + String(u).slice(0, 40),
           sha,
           branch: BR
         })
@@ -170,7 +176,7 @@ export default {
       if (r.status === 409 || r.status === 422) return json({ conflict: true }, 409, h);
       if (!r.ok) return json({ error: 'delete_failed', status: r.status }, 502, h);
       const j = await r.json();
-      return json({ ok: true, commit: j.commit && j.commit.sha, who }, 200, h);
+      return json({ ok: true, commit: j.commit && j.commit.sha }, 200, h);
     }
 
     return json({ error: 'not_found' }, 404, h);
