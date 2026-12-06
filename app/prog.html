@@ -208,7 +208,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(b
  const t=e.target.closest('[data-t]');if(t&&t.closest('#tabs')){tab=t.dataset.t;render();return}
  const h=e.target.closest('.hd');if(h){const k=h.parentNode.dataset.k;OP[k]=!OP[k];saveOP();render()}});
 document.addEventListener('change',e=>{const c=e.target;if(c.id=='fs'){flt=c.value;render();return}
- if(c.type=='checkbox'){const s=S[c.dataset.k]=S[c.dataset.k]||{t:{}};s.t=s.t||{};s.t[c.dataset.t]=[c.checked?todayStr():'',Date.now()];OP[c.dataset.k]=true;saveOP();queue();render()}
+ if(c.type=='checkbox'){const s=S[c.dataset.k]=S[c.dataset.k]||{t:{}};s.t=s.t||{};s.t[c.dataset.t]=[c.checked?todayStr():'',Date.now()];if(!c.checked&&s.ok&&s.ok[0])s.ok=['',Date.now()];OP[c.dataset.k]=true;saveOP();queue();render()}
  else if(c.tagName=='TEXTAREA'){const s=S[c.dataset.k]=S[c.dataset.k]||{t:{}};s.n=[c.value,Date.now()];OP[c.dataset.k]=true;saveOP();queue()}});
 async function loadMonth(f){const r=await fetch('/'+f,{cache:'no-store'});const u=b64((await r.text()).trim());return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},KEY,u.slice(12))))}
 function monthTabs(){const e=$('mts');if(!IDX||IDX.length<2){e.style.display='none';return}
