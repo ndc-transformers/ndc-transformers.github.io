@@ -8,9 +8,11 @@
  *
  * المسارات:
  *   GET  /ping              فحص إن الخدمة شغالة
+ *   GET  /check?code=...    يتأكد إن الكود صح ويرجّع اسم المهندس {ok, who}
  *   GET  /file?path=...     يرجّع {sha, b64} للملف (أو {missing:true})
  *   POST /save              {path, content(base64), sha?, message?, code}
  *                           يرجّع {ok, sha, commit} أو {conflict:true}
+ *   POST /del               {path, sha, message?, code} — حذف ملف
  *
  * المتغيرات المطلوبة (Settings > Variables and Secrets):
  *   GH_TOKEN   سر — رمز GitHub بصلاحية Contents: Read and write على الريبو ده فقط
@@ -26,7 +28,7 @@ const ALLOWED_ORIGINS = ['https://ndc-transformers.github.io'];
 const BASE_PATHS = [
   'index.html', 'themes.txt',
   'data.txt', 'm.txt', 'dn.txt',
-  'prog.txt', 'prog_idx.txt', 'prog_state.txt'
+  'prog.txt', 'prog_idx.txt', 'prog_state.txt', 'wrap.txt'
 ];
 
 const enc = new TextEncoder();
@@ -54,7 +56,7 @@ function pathAllowed(p, env) {
   const extra = String(env.EXTRA_PATHS || '').split(',').map(x => x.trim()).filter(Boolean);
   if ([...BASE_PATHS, ...extra].includes(p)) return true;
   if (/^app\/[A-Za-z0-9_-]+\.html$/.test(p)) return true;   // صفحات الموقع
-  if (/^p[A-Za-z0-9_-]{1,64}\.bin$/.test(p)) return true;    // صور مشفّرة
+  if (/^p[A-Za-z0-9_-]{1,64}\.(bin|txt)$/.test(p)) return true;    // صور مشفّرة
   return false;
 }
 
@@ -99,6 +101,12 @@ export default {
     const ip = req.headers.get('CF-Connecting-IP') || '0.0.0.0';
     if (limited('ip:' + ip, 150, 3600e3)) return json({ error: 'rate' }, 429, h);
 
+    if (req.method === 'GET' && url.pathname === '/check') {
+      const who = await whois(url.searchParams.get('code'), env);
+      if (!who) return json({ error: 'bad_code' }, 401, h);
+      return json({ ok: true, who }, 200, h);
+    }
+
     if (req.method === 'GET' && url.pathname === '/file') {
       const p = url.searchParams.get('path') || '';
       if (!pathAllowed(p, env)) return json({ error: 'path' }, 400, h);
@@ -137,6 +145,32 @@ export default {
       if (!r.ok) return json({ error: 'write_failed', status: r.status }, 502, h);
       const j = await r.json();
       return json({ ok: true, sha: j.content && j.content.sha, commit: j.commit && j.commit.sha, who }, 200, h);
+    }
+
+    if (req.method === 'POST' && url.pathname === '/del') {
+      let b;
+      try { b = await req.json(); } catch { return json({ error: 'bad_json' }, 400, h); }
+      const { path, sha, message, code } = b || {};
+      if (!pathAllowed(path, env)) return json({ error: 'path' }, 400, h);
+      if (!sha) return json({ error: 'no_sha' }, 400, h);
+
+      const who = await whois(code, env);
+      if (!who) return json({ error: 'bad_code' }, 401, h);
+      if (limited('code:' + who, 80, 3600e3)) return json({ error: 'rate' }, 429, h);
+
+      const r = await fetch(GH + encodeURI(path), {
+        method: 'DELETE',
+        headers: { ...ghHeaders(env), 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: (message || 'حذف من الموقع') + ' — ' + who,
+          sha,
+          branch: BR
+        })
+      });
+      if (r.status === 409 || r.status === 422) return json({ conflict: true }, 409, h);
+      if (!r.ok) return json({ error: 'delete_failed', status: r.status }, 502, h);
+      const j = await r.json();
+      return json({ ok: true, commit: j.commit && j.commit.sha, who }, 200, h);
     }
 
     return json({ error: 'not_found' }, 404, h);
