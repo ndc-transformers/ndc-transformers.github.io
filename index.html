@@ -40,7 +40,7 @@ const TABS={dash:'لوحة التحكم',view:'عرض المحولات',crok:'ا
 const FR={};
 const bootOn=m=>{const b=$('boot');if(!b)return;b.querySelector('.tl').textContent=m||'جاري التحميل…';b.classList.remove('hide')};
 const bootOff=()=>{const b=$('boot');if(b)b.classList.add('hide')};
-function frameFor(t){if(FR[t])return FR[t];const f=document.createElement('iframe');f.title=t;f.src='/app/'+t+'.html?v=20261206i';f.hidden=true;f.onload=()=>{if(!f.hidden)bootOff()};$('shell').appendChild(f);return FR[t]=f}
+function frameFor(t){if(FR[t])return FR[t];const f=document.createElement('iframe');f.title=t;f.src='/app/'+t+'.html?v=20261206j';f.hidden=true;f.onload=()=>{if(!f.hidden)bootOff()};$('shell').appendChild(f);return FR[t]=f}
 function showTab(t){if(!TABS[t])t='dash';const fr=frameFor(t);Object.keys(FR).forEach(k=>{FR[k].hidden=(k!=t)});
  if(!fr.dataset.ready){bootOn();setTimeout(()=>{if(!fr.hidden)bootOff()},4000);fr.dataset.ready='1'}else{bootOff()}
  $('ttl').textContent=TABS[t];document.querySelectorAll('.di').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
