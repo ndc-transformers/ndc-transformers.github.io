@@ -87,16 +87,11 @@ button{min-height:40px}
 .mvw.fri{background:#0b0d10;border-color:#15181c}.mvw.fri i{color:#2f353c}.mvw.both{border-color:var(--ac);background:#161a15}
 .mvlg{font-size:8.5px;color:var(--mu);margin-top:2px;line-height:1.5}
 
-#mp .mpd{min-height:56px;padding:2px 1px 3px;position:relative}
-#mp .mpd i{font-size:9.5px}
-#mp .mpd input{width:100%;min-width:0;background:transparent;border:0;border-top:1px solid #1d2126;color:var(--tx);font-family:inherit;font-size:8.5px;line-height:1.3;text-align:center;padding:2px 0 0;outline:none}
-#mp .mpd input::placeholder{color:#3f4750;font-size:8px}
-#mp .mpd.pend{border-color:var(--ac);background:#0c1a18}
-#mp .mpd.pend i{color:var(--ac)}
-#mp .mpd.done{opacity:.42;background:#101215;border-color:#1d2126}
-#mp .mpd.done i,#mp .mpd.done input{color:var(--mu)}
-#mp .mpk{font-size:9px;line-height:1;color:#3f4750;cursor:pointer;margin-top:1px}
-#mp .mpd.pend .mpk{color:var(--ac)}
+#mp .mvw input{width:100%;min-width:0;background:transparent;border:0;padding:0;margin-top:1px;font-family:inherit;font-size:8px;line-height:1.15;text-align:center;color:var(--ac2);outline:none}
+#mp .mvw input::placeholder{color:#3f4750}
+#mp .mvw.fri input{color:#2f353c}
+#mp .mpk{display:block;font-size:8px;line-height:1;font-weight:400;color:#4d555e;cursor:pointer;margin-top:1px}
+#mp .mvw.our .mpk{color:var(--ac)}
 #mp .mvwh b{cursor:pointer}
 #mp .mvwk.off{opacity:.5}
 </style></head><body><div class="w">
@@ -147,7 +142,7 @@ function renderMP(){
  const Y=+P.month.slice(0,4),Mo=+P.month.slice(5,7);
  const last=new Date(Date.UTC(Y,Mo,0,12));
  const end=new Date(last);while(end.getUTCDay()!=5)end.setUTCDate(end.getUTCDate()+1);
- let h='<div class="mvh"><b>برنامج الصيانة الشهري</b><span>السبت — الجمعة</span></div><div class="mvsub">أربعة أسابيع لآخر الشهر · السبت والجمعة راحة · بنملاها أسبوع بأسبوع</div><div class="mvdow">'+['س','ح','ن','ث','ر','خ','ج'].map(x=>'<span>'+x+'</span>').join('')+'</div>';
+ let h='<div class="mvh"><b>برنامج الصيانة الشهري</b></div><div class="mvsub">أربعة أسابيع لآخر الشهر · السبت والجمعة راحة</div><div class="mvdow">'+['س','ح','ن','ث','ر','خ','ج'].map(x=>'<span>'+x+'</span>').join('')+'</div>';
  for(let i=3;i>=0;i--){
   const st=new Date(end);st.setUTCDate(st.getUTCDate()-6-7*i);
   const en=new Date(end);en.setUTCDate(en.getUTCDate()-7*i);
@@ -157,11 +152,11 @@ function renderMP(){
   const filled=wkeys.filter(k=>S[k]&&S[k].n&&S[k].n[0]);
   const doneN=filled.filter(k=>S[k].ok&&S[k].ok[0]).length;
   const allDone=filled.length>0&&doneN==filled.length;
-  h+='<div class="mvwk'+(allDone?' off':'')+'"><div class="mvwh"><span>أسبوع '+N(st.getUTCDate())+' '+MN[st.getUTCMonth()]+' إلى '+N(en.getUTCDate())+' '+MN[en.getUTCMonth()]+'</span><b class="'+(allDone?'':'on')+'" data-mpw="'+wkeys.join(',')+'">'+(allDone?'تم':(filled.length?'شغال':'لسه'))+'</b></div><div class="mvrow">';
+  h+='<div class="mvwk'+(allDone?' off':'')+'"><div class="mvwh"><span>أسبوع '+N(st.getUTCDate())+' '+MN[st.getUTCMonth()]+' إلى '+N(en.getUTCDate())+' '+MN[en.getUTCMonth()]+'</span><b class="'+((allDone||!filled.length)?'':'on')+'" data-mpw="'+wkeys.join(',')+'">'+(allDone?'تم':(filled.length?'شغال':'لسه'))+'</b></div><div class="mvrow">';
   days.forEach((dt,j)=>{
    if(j==0||j==6){h+='<div class="mvw fri"><i>'+N(dt.getUTCDate())+'</i></div>';return}
    const key=keys[j],x=S[key]||{},v=(x.n&&x.n[0])||'',ok=!!(x.ok&&x.ok[0]);
-   h+='<div class="mvw mpd '+(ok?'done':'pend')+'"><i>'+N(dt.getUTCDate())+'</i><input data-mp="'+key+'" value="'+esc2(v)+'" placeholder="المغذي"><b class="mpk" data-mpk="'+key+'">'+(ok?'✓':'○')+'</b></div>';
+   h+='<div class="mvw'+(ok?'':' our')+'"><i>'+N(dt.getUTCDate())+'</i><input data-mp="'+key+'" value="'+esc2(v)+'" placeholder="المغذي"><b class="mpk" data-mpk="'+key+'">'+(ok?'✓':'○')+'</b></div>';
   });
   h+='</div></div>';
  }
@@ -252,7 +247,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(b
  const cd=e.target.closest('[data-cat]');if(cd){tab=cd.dataset.cat;render();return}
  const t=e.target.closest('[data-t]');if(t&&t.closest('#tabs')){tab=t.dataset.t;render();return}
  const h=e.target.closest('.hd');if(h){const k=h.parentNode.dataset.k;OP[k]=!OP[k];saveOP();render()}});
-document.addEventListener('change',e=>{const c=e.target;if(c.id=='fs'){flt=c.value;render();return}if(c.dataset.mp){const k=c.dataset.mp;const st2=S[k]=S[k]||{t:{}};st2.n=[c.value.trim(),Date.now()];queue();const cell=c.closest('.mpd');if(cell&&c.value.trim()){cell.classList.remove('done');cell.classList.add('pend');const mk=cell.querySelector('.mpk');if(mk)mk.textContent='○'}return}
+document.addEventListener('change',e=>{const c=e.target;if(c.id=='fs'){flt=c.value;render();return}if(c.dataset.mp){const k=c.dataset.mp;const st2=S[k]=S[k]||{t:{}};st2.n=[c.value.trim(),Date.now()];queue();const cell=c.closest('.mvw');if(cell&&c.value.trim()){cell.classList.remove('fri');cell.classList.add('our');const mk=cell.querySelector('.mpk');if(mk)mk.textContent='○'}return}
  if(c.type=='checkbox'){const s=S[c.dataset.k]=S[c.dataset.k]||{t:{}};s.t=s.t||{};s.t[c.dataset.t]=[c.checked?todayStr():'',Date.now()];if(!c.checked&&s.ok&&s.ok[0])s.ok=['',Date.now()];OP[c.dataset.k]=true;saveOP();queue();render()}
  else if(c.tagName=='TEXTAREA'){const s=S[c.dataset.k]=S[c.dataset.k]||{t:{}};s.n=[c.value,Date.now()];OP[c.dataset.k]=true;saveOP();queue()}});
 async function loadMonth(f){const r=await fetch('/'+f,{cache:'no-store'});const u=b64((await r.text()).trim());return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},KEY,u.slice(12))))}
