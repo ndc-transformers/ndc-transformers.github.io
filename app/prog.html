@@ -87,9 +87,9 @@ button{min-height:40px}
 .mvw.fri{background:#0b0d10;border-color:#15181c}.mvw.fri i{color:#2f353c}.mvw.both{border-color:var(--ac);background:#161a15}
 .mvlg{font-size:8.5px;color:var(--mu);margin-top:2px;line-height:1.5}
 
-#mp .mvw input{width:100%;min-width:0;background:transparent;border:0;padding:0;margin-top:1px;font-family:inherit;font-size:8px;line-height:1.15;text-align:center;color:var(--ac2);outline:none}
-#mp .mvw input::placeholder{color:#3f4750}
-#mp .mvw.fri input{color:#2f353c}
+#mp .mvw input,#mp .mvw textarea{width:100%;min-width:0;background:transparent;border:0;padding:0;margin-top:1px;font-family:inherit;font-size:8px;line-height:1.15;text-align:center;color:var(--ac2);outline:none;resize:none;overflow:hidden;display:block;word-break:break-word;min-height:11px}
+#mp .mvw input::placeholder,#mp .mvw textarea::placeholder{color:#3f4750}
+#mp .mvw.fri input,#mp .mvw.fri textarea{color:#2f353c}
 #mp .mpk{display:block;font-size:8px;line-height:1;font-weight:400;color:#4d555e;cursor:pointer;margin-top:1px}
 #mp .mvw.our .mpk{color:var(--ac)}
 #mp .mvwh b{cursor:pointer}
@@ -156,12 +156,13 @@ function renderMP(){
   days.forEach((dt,j)=>{
    if(j==0||j==6){h+='<div class="mvw fri"><i>'+N(dt.getUTCDate())+'</i></div>';return}
    const key=keys[j],x=S[key]||{},v=(x.n&&x.n[0])||'',ok=!!(x.ok&&x.ok[0]);
-   h+='<div class="mvw'+(ok?'':' our')+'"><i>'+N(dt.getUTCDate())+'</i><input data-mp="'+key+'" value="'+esc2(v)+'" placeholder="المغذي"><b class="mpk" data-mpk="'+key+'">'+(ok?'✓':'○')+'</b></div>';
+   h+='<div class="mvw'+(ok?'':' our')+'"><i>'+N(dt.getUTCDate())+'</i><textarea data-mp="'+key+'" rows="1" placeholder="المغذي">'+esc2(v)+'</textarea><b class="mpk" data-mpk="'+key+'">'+(ok?'✓':'○')+'</b></div>';
   });
   h+='</div></div>';
  }
  h+='<div class="mvlg">اكتب المغذي في اليوم اللي هيتفصل فيه · ○ لسه شغال (تركواز) · ✓ خلص (باهت) · دوس على علامة الأسبوع تعلمه كله · السبت والجمعة راحة.</div>';
  el.innerHTML=h;
+ el.querySelectorAll('textarea[data-mp]').forEach(t=>{t.style.height='0px';t.style.height=t.scrollHeight+'px'});
 }
 const inDay=i=>{const p=dayPlan(dayF);if(!p)return true;const f=nrm(i.f);return p.f.some(x=>nrm(x)===f)};
 async function unlock(pw){const r=await fetch('/data.txt',{cache:'no-store'});const x=b64((await r.text()).trim());
@@ -247,6 +248,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(b
  const cd=e.target.closest('[data-cat]');if(cd){tab=cd.dataset.cat;render();return}
  const t=e.target.closest('[data-t]');if(t&&t.closest('#tabs')){tab=t.dataset.t;render();return}
  const h=e.target.closest('.hd');if(h){const k=h.parentNode.dataset.k;OP[k]=!OP[k];saveOP();render()}});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.mp&&e.key==='Enter'){e.preventDefault();t.blur()}});
 document.addEventListener('change',e=>{const c=e.target;if(c.id=='fs'){flt=c.value;render();return}if(c.dataset.mp){const k=c.dataset.mp;const st2=S[k]=S[k]||{t:{}};st2.n=[c.value.trim(),Date.now()];queue();const cell=c.closest('.mvw');if(cell&&c.value.trim()){cell.classList.remove('fri');cell.classList.add('our');const mk=cell.querySelector('.mpk');if(mk)mk.textContent='○'}return}
  if(c.type=='checkbox'){const s=S[c.dataset.k]=S[c.dataset.k]||{t:{}};s.t=s.t||{};s.t[c.dataset.t]=[c.checked?todayStr():'',Date.now()];if(!c.checked&&s.ok&&s.ok[0])s.ok=['',Date.now()];OP[c.dataset.k]=true;saveOP();queue();render()}
  else if(c.tagName=='TEXTAREA'){const s=S[c.dataset.k]=S[c.dataset.k]||{t:{}};s.n=[c.value,Date.now()];OP[c.dataset.k]=true;saveOP();queue()}});
