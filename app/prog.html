@@ -106,7 +106,7 @@ const dayPlan=d=>(P.plan||[]).find(x=>x.d==d)||null;
 /* --- أيام الصيانة المركزية: ٠٨:٠٠–١٢:٠٠ · الفرقة التالتة · أحمد اللبان (من ملف البرنامج اللي بعته حسن) --- */
 const MVD=[['2026-12-05','الشيخة'],['2026-12-06','الشيخ حمام'],['2026-12-07','البصراط'],['2026-12-08','الشيخة'],['2026-12-09','الشيخ حمام'],['2026-12-10','البصراط'],['2026-12-12','البصراط'],['2026-12-15','البصراط'],['2026-12-19','الشيخة'],['2026-12-20','الشيخ حمام'],['2026-12-21','البصراط'],['2026-12-22','الشيخة'],['2026-12-23','الشيخ حمام'],['2026-12-24','البصراط'],['2026-12-26','البصراط'],['2026-12-29','البصراط']];
 const mvOn=d=>MVD.filter(x=>x[0]==d).map(x=>x[1]);
-const MVDN=['ح','ن','ث','ر','خ','ج','س'];
+const MVDN=['س','ح','ن','ث','ر','خ','ج'];
 function renderMV(){
  const el=$('mvw');if(!el)return;el.style.display='block';
  const ours=new Set((P.plan||[]).map(p=>p.d));
@@ -117,7 +117,7 @@ function renderMV(){
   for(let k=0;k<7;k++){const t=new Date('2026-12-06T12:00:00Z').getTime()+(7*i+k)*864e5;days.push(new Date(t))}
   const iso=x=>x.toISOString().slice(0,10),f=days[0],l=days[6];
   h+='<div class="mvwk"><div class="mvwh"><span>أسبوع '+N(f.getUTCDate())+' '+MN[f.getUTCMonth()]+' إلى '+N(l.getUTCDate())+' '+MN[l.getUTCMonth()]+'</span><b class="'+(on?'on':'')+'">'+(on?'شغال':'راحة')+'</b></div><div class="mvrow">';
-  days.forEach(dt=>{
+  [6,0,1,2,3,4,5].forEach(ix=>{const dt=days[ix];
    const x=iso(dt),mv=mvOn(x),our=ours.has(x),sm=on&&mv.length;
    const cls='mvw'+(our?' our':'')+(sm?' mv':'')+(our&&sm?' both':'')+(dt.getUTCDay()==5?' fri':'');
    h+='<div class="'+cls+'"><i>'+N(dt.getUTCDate())+'</i>'+(sm?'<s>'+mv.join(' · ')+'</s>':'')+'</div>';
