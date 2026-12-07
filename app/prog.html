@@ -118,9 +118,9 @@ function renderMV(){
   const iso=x=>x.toISOString().slice(0,10),f=days[0],l=days[6];
   h+='<div class="mvwk"><div class="mvwh"><span>أسبوع '+N(f.getUTCDate())+' '+MN[f.getUTCMonth()]+' إلى '+N(l.getUTCDate())+' '+MN[l.getUTCMonth()]+'</span><b class="'+(on?'on':'')+'">'+(on?'شغال':'راحة')+'</b></div><div class="mvrow">';
   days.forEach(dt=>{
-   const x=iso(dt),mv=mvOn(x),our=ours.has(x);
-   const cls='mvw'+(our?' our':'')+(mv.length?' mv':'')+(our&&mv.length?' both':'')+(dt.getUTCDay()==5?' fri':'');
-   h+='<div class="'+cls+'"><i>'+N(dt.getUTCDate())+'</i>'+(mv.length?'<s>'+mv.join(' · ')+'</s>':'')+'</div>';
+   const x=iso(dt),mv=mvOn(x),our=ours.has(x),sm=on&&mv.length;
+   const cls='mvw'+(our?' our':'')+(sm?' mv':'')+(our&&sm?' both':'')+(dt.getUTCDay()==5?' fri':'');
+   h+='<div class="'+cls+'"><i>'+N(dt.getUTCDate())+'</i>'+(sm?'<s>'+mv.join(' · ')+'</s>':'')+'</div>';
   });
   h+='</div></div>';
  }
