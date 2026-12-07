@@ -146,24 +146,26 @@ function renderMP(){
  const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
  const Y=+P.month.slice(0,4),Mo=+P.month.slice(5,7);
  const last=new Date(Date.UTC(Y,Mo,0,12));
- const end=new Date(last);while(end.getUTCDay()!=4)end.setUTCDate(end.getUTCDate()-1);
- let h='<div class="mvh"><b>برنامج الصيانة الشهري</b><span>السبت — الخميس</span></div><div class="mvsub">الجمعة راحة · أربعة أسابيع لآخر الشهر · بنملاها أسبوع بأسبوع</div><div class="mvdow">'+['س','ح','ن','ث','ر','خ'].map(x=>'<span>'+x+'</span>').join('')+'</div>';
+ const end=new Date(last);while(end.getUTCDay()!=5)end.setUTCDate(end.getUTCDate()+1);
+ let h='<div class="mvh"><b>برنامج الصيانة الشهري</b><span>السبت — الجمعة</span></div><div class="mvsub">أربعة أسابيع لآخر الشهر · بنملاها أسبوع بأسبوع</div><div class="mvdow">'+['س','ح','ن','ث','ر','خ','ج'].map(x=>'<span>'+x+'</span>').join('')+'</div>';
  for(let i=3;i>=0;i--){
-  const st=new Date(end);st.setUTCDate(st.getUTCDate()-5-7*i);
+  const st=new Date(end);st.setUTCDate(st.getUTCDate()-6-7*i);
   const en=new Date(end);en.setUTCDate(en.getUTCDate()-7*i);
-  const days=[];for(let k=0;k<6;k++){const dt=new Date(st);dt.setUTCDate(dt.getUTCDate()+k);days.push(dt)}
+  const days=[];for(let k=0;k<7;k++){const dt=new Date(st);dt.setUTCDate(dt.getUTCDate()+k);days.push(dt)}
   const keys=days.map(dt=>'mp:'+dt.toISOString().slice(0,10));
-  const filled=keys.filter(k=>S[k]&&S[k].n&&S[k].n[0]);
+  const wkeys=keys.slice(0,6);
+  const filled=wkeys.filter(k=>S[k]&&S[k].n&&S[k].n[0]);
   const doneN=filled.filter(k=>S[k].ok&&S[k].ok[0]).length;
   const allDone=filled.length>0&&doneN==filled.length;
-  h+='<div class="mvwk'+(allDone?' off':'')+'"><div class="mvwh"><span>أسبوع '+N(st.getUTCDate())+' '+MN[st.getUTCMonth()]+' إلى '+N(en.getUTCDate())+' '+MN[en.getUTCMonth()]+'</span><b class="'+(allDone?'':'on')+'" data-mpw="'+keys.join(',')+'">'+(allDone?'تم':(filled.length?'شغال':'لسه'))+'</b></div><div class="mvrow">';
+  h+='<div class="mvwk'+(allDone?' off':'')+'"><div class="mvwh"><span>أسبوع '+N(st.getUTCDate())+' '+MN[st.getUTCMonth()]+' إلى '+N(en.getUTCDate())+' '+MN[en.getUTCMonth()]+'</span><b class="'+(allDone?'':'on')+'" data-mpw="'+wkeys.join(',')+'">'+(allDone?'تم':(filled.length?'شغال':'لسه'))+'</b></div><div class="mvrow">';
   days.forEach((dt,j)=>{
+   if(j==6){h+='<div class="mvw fri"><i>'+N(dt.getUTCDate())+'</i></div>';return}
    const key=keys[j],x=S[key]||{},v=(x.n&&x.n[0])||'',ok=!!(x.ok&&x.ok[0]);
    h+='<div class="mvw mpd '+(ok?'done':'pend')+'"><i>'+N(dt.getUTCDate())+'</i><input data-mp="'+key+'" value="'+esc2(v)+'" placeholder="المغذي"><b class="mpk" data-mpk="'+key+'">'+(ok?'✓':'○')+'</b></div>';
   });
   h+='</div></div>';
  }
- h+='<div class="mvlg">اكتب المغذي في اليوم اللي هيتفصل فيه · ○ لسه شغال (تركواز) · ✓ خلص (باهت) · دوس على علامة الأسبوع تعلمه كله.</div>';
+ h+='<div class="mvlg">اكتب المغذي في اليوم اللي هيتفصل فيه · ○ لسه شغال (تركواز) · ✓ خلص (باهت) · دوس على علامة الأسبوع تعلمه كله · الجمعة راحة أسبوعية.</div>';
  el.innerHTML=h;
 }
 const inDay=i=>{const p=dayPlan(dayF);if(!p)return true;const f=nrm(i.f);return p.f.some(x=>nrm(x)===f)};
