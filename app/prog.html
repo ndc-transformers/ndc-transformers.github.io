@@ -156,11 +156,11 @@ function renderMP(){
   days.forEach((dt,j)=>{
    if(j==0||j==6){h+='<div class="mvw fri"><i>'+N(dt.getUTCDate())+'</i></div>';return}
    const key=keys[j],x=S[key]||{},v=(x.n&&x.n[0])||'',ok=!!(x.ok&&x.ok[0]);
-   h+='<div class="mvw'+(ok?'':' our')+'"><i>'+N(dt.getUTCDate())+'</i><textarea data-mp="'+key+'" rows="1" placeholder="المغذي">'+esc2(v)+'</textarea><b class="mpk" data-mpk="'+key+'">'+(ok?'✓':'○')+'</b></div>';
+   h+='<div class="mvw'+(v?' mv':'')+'"><i>'+N(dt.getUTCDate())+'</i><textarea data-mp="'+key+'" rows="1" placeholder="المغذي">'+esc2(v)+'</textarea><b class="mpk" data-mpk="'+key+'">'+(ok?'✓':'○')+'</b></div>';
   });
   h+='</div></div>';
  }
- h+='<div class="mvlg">اكتب المغذي في اليوم اللي هيتفصل فيه · ○ لسه شغال (تركواز) · ✓ خلص (باهت) · دوس على علامة الأسبوع تعلمه كله · السبت والجمعة راحة.</div>';
+ h+='<div class="mvlg">اكتب المغذي في اليوم اللي هيتفصل فيه · ○ لسه · ✓ خلص · دوس على علامة الأسبوع تعلمه كله · السبت والجمعة راحة.</div>';
  el.innerHTML=h;
  el.querySelectorAll('textarea[data-mp]').forEach(t=>{t.style.height='0px';t.style.height=t.scrollHeight+'px'});
 }
