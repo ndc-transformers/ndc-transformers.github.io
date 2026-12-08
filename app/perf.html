@@ -72,9 +72,11 @@ h1{font-size:18px;margin:6px 0 2px}
 .rn{color:var(--ac);font-weight:700;font-size:12px;white-space:nowrap}
 .rx{flex:1}
 .rb{color:var(--ac2);font-size:11.5px}
+.doc{display:block;width:100%;padding:0 10px 10px;border:0;background:none;cursor:zoom-in}
+.doc img{width:100%;height:auto;display:block;border:1px solid var(--bd);border-radius:10px;background:#fff}
 </style>
 <script>
-const M="apTguZPTMw4DrISZW6e4AzIIJ1wwesd101Gci0faY0ZD3QuLfd1KdkL41LRpDhwLGe466+cuja6yQ2jetqpUEAC2FH4k1sUkv2qPvirIVFr1cE/ctJPIICyYdwXo9gB1ztw4DtbN+kvLwtgW6Qb6OIhBEylT8zirDBi074phwKFMokJd+tkkdTdx7VYH9TjNy1ZqOL+2mcArrGUyQE4wLe1yO+B8igRl44PKtEum+ooO8tfwy4QqUSHf+AyQr1qPrXGDFH0PNlR+IxWKYKU/be+17bC6Q6zGURedyUCNYUA8ccckCehHe/CCwWrqwaSfk6QEgVCthYNNI8oNDBYDnj9cKHFntYpQ0WhaP89CDeugrb8FU2YrobjgzdfKB0yy+QSp2pnjXGFoV0+DniM3rDdIKtoZA68XuTRSGoXYERQW0A909dt4sA2ProC/GvELz2ZFrI5Ayquqf4yPerdwyDgUk186I3BPd6kFFspNK+rRiXDVMMvyQmX4XGQGrRquRJbDSZVVEaRmm5pD1piVJ6MGmgHvhmQkyGcPkpdXJWcX4tqcI7kvbR3rtPoErnmyYe5GRxLVJN5kR5XlL5tjBnSU0vMo1MfyfrvuEAqZFW0BDXrBH7VWqiVBvAoriwhOZovig/eE6ytquXkDUZSYq/O9TXk++jodo49X091F7TEG3RyBvucveUeBF5J9bpwoO9f10gK8CsZkuapi9EA38/kow/yp5ImXoUtE3ZIm85hkxqxkuTqZy8el1lDzavIevrXLcj0clc3qMQloIN7mt08oXpcGEVLRstl+P6MWS7wIFBtSSamEXkIAlZSuuwM+6IMaOnxhIGnGKg==";
+const M="CL2D89nfM/NXAEHtdPdGxPfNsrW8S+diTXR4aGM0WQX9Yy3jD6Vg56TcMzMU1EesTdawiWcpAWs+2t2+DFf6FChtQzUNjDx8Vgb9zAGDdvSxJiXHW9ZZ0RHNEtShRT/OKsTSGZqGoF6V1zur/8D4UI1EO6ibS0oFx40Wc+qFeDKzkgl+3pIo1TiXqw/t0vfehN0Xul/al9QoCmWIqk/5bbvI9JtCEC/yP+GVj+vTCg3D/SGegEgyrliETnodaLxZXOJfPn2/C0qQR0UaHL8Ud6zCmWohAElyUdgeRPJJneEsrZWq77sLSWNL6siGpPMh37LXd1iDrDApt0KrlPkPBsWHhoE11ncBsrzudKmB+7CEtOejkFSa+cFacEpvJKr+2K5oBEfXWf4LNk7xwZEGlnE74E1zGp6rwXA4ZEaiZRcqPbOtP3SXgvqBdg+qZze0wfki8TFFX+m0eOUXAGjZEo+Lr3g8lX3g6Iwwub+tGG8PFp+EAkV6jOs8rlWcwENJanz441wI/6J6iKZ/983qdHF/miadxi6qaB4deqfADgTRFQk7z7eWmIpD3ATDfJJJoaGzq9TqXO9H6MKN+cO6F9fyc8FT9OgylSt6ZlcwgtA4YsL0JP2st5w2JpwEbLQztAE4SlPDw2Vdeai/RgMayhhpJLsdYMrmVIfIhqlfAo4r04ZcmYSLYknSWa2vbSE+bbquZ4vfHtEAEEWUr5r6IvdJspvAfi64Bdif/o50Nt6/h9Ks4OIq1OFOHX+bLZ4jxDSG5XjUjU2uZWuT8IJRWHuhSGpWZUAFhKVAKuPPNhITXYnTJ/GWDGBFn1KCO64NpWCemcXfbq0S+s650MZ3Dgv/bqbNPvc=";
 const $=id=>document.getElementById(id);
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let KEY=null,SRC=[],cur=0;
@@ -91,6 +93,7 @@ async function decFile(p){const r=await fetch('/'+p.replace('.bin','.txt'),{cach
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const AR=['١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function show(i){if(!SRC.length)return;cur=(i+SRC.length)%SRC.length;$('lbi').src=SRC[cur];$('cnt').textContent=AR[cur]+' / '+AR[SRC.length-1];$('lb').classList.add('on');}
+async function imgUrl(p){const buf=await decFile(p);return URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}));}
 async function start(pw){
  await unlock(pw);
  const man=JSON.parse(new TextDecoder().decode(await decBuf(b64(M))));
@@ -100,16 +103,25 @@ async function start(pw){
   const c=document.createElement('article');c.className='card';
   let h='<div class="hd"><span class="no">'+esc(it.d)+'</span><span class="tag">'+esc(it.t)+'</span></div>';
   if(it.src)h+='<div class="src">'+esc(it.src)+'</div>';
-  h+='<div class="lab"><b>الصور</b><span>اضغط تشوفها</span></div><div class="phs"></div>';
+  if(it.doc){
+   h+='<div class="lab"><b>المذكرة</b><span>اضغط تكبّرها</span></div><div class="docbox"></div>';
+  }else{
+   h+='<div class="lab"><b>الصور</b><span>اضغط تشوفها</span></div><div class="phs"></div>';
+  }
   c.innerHTML=h;box.appendChild(c);
-  const strip=c.querySelector('.phs');
+  const host=c.querySelector(it.doc?'.docbox':'.phs');
   for(let i=0;i<it.ph.length;i++){
-   const buf=await decFile(it.ph[i]);
-   const url=URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}));
+   const url=await imgUrl(it.ph[i]);
    SRC.push(url);const idx=SRC.length-1;
-   const b=document.createElement('button');b.className='th';
-   b.innerHTML='<img alt="صورة '+(i+1)+'">';b.querySelector('img').src=url;
-   b.onclick=()=>show(idx);strip.appendChild(b);
+   if(it.doc){
+    const b=document.createElement('button');b.className='doc';b.type='button';
+    const im=document.createElement('img');im.alt='المذكرة';im.src=url;
+    b.appendChild(im);b.onclick=()=>show(idx);host.appendChild(b);
+   }else{
+    const b=document.createElement('button');b.className='th';b.type='button';
+    b.innerHTML='<img alt="صورة '+(i+1)+'">';b.querySelector('img').src=url;
+    b.onclick=()=>show(idx);host.appendChild(b);
+   }
   }
   if(it.recs&&it.recs.length){
    const d=document.createElement('div');d.className='recs';
