@@ -1,0 +1,134 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>الخطة الاستثمارية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<script>try{if(sessionStorage.getItem('tf_k'))document.documentElement.classList.add('auth')}catch(e){}</script>
+<style>
+:root{--bg:#08090B;--card:#131519;--bd:#1f2429;--tx:#F2F5F8;--mu:#8b949e;--ac:#17E0C4;--ac2:#FFC53D}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Tajawal,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+html.auth #login{display:none!important}
+html:not(.auth) #app{display:none!important}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.lbf{width:100%;max-width:320px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:22px;text-align:center}
+.lbf h1{margin:8px 0 2px;font-size:17px;color:var(--ac2)}
+.lbf p{margin:0 0 16px;color:var(--mu);font-size:12px}
+.lbf input{width:100%;margin-bottom:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--bd);border-radius:9px;direction:ltr;text-align:left}
+.lbf button{width:100%;padding:10px;border:0;border-radius:9px;background:var(--ac);color:#08221e;font-weight:700;cursor:pointer}
+#err{color:#ff6b6b;font-size:12px;min-height:16px;margin-top:8px}
+.w{max-width:900px;margin:0 auto;padding:12px 10px 34px}
+.ttl{font-size:19px;font-weight:700;margin:4px 0 2px;color:var(--ac2)}
+.sub{color:var(--mu);font-size:12px;margin-bottom:12px}
+.doc{width:100%;padding:0;border:1px solid var(--bd);border-radius:12px;overflow:hidden;background:#0d0f12;cursor:zoom-in;line-height:0;margin-bottom:12px}
+.doc img{width:100%;height:auto;display:block}
+.docl{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ac);margin:0 2px 6px}
+.docl span{font-size:11px;color:var(--mu)}
+.stn{font-size:13px;font-weight:700;color:var(--ac);margin:16px 2px 8px;padding-inline-start:8px;border-inline-start:3px solid var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.tc{background:var(--card);border:1px solid var(--bd);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.tc .nm{font-size:13.5px;font-weight:700;padding:9px 10px 8px;display:flex;align-items:center;gap:6px}
+.tc .nm i{font-style:normal;font-size:10px;color:var(--mu);font-weight:400;margin-inline-start:auto;direction:ltr}
+.phs{display:flex;flex-wrap:wrap;gap:4px;padding:0 8px 8px}
+.th{flex:1 1 44%;min-width:0;padding:0;border:1px solid var(--bd);border-radius:8px;overflow:hidden;background:#0d0f12;cursor:zoom-in;line-height:0;position:relative}
+.th img{width:100%;height:82px;object-fit:cover;display:block}
+.th b{position:absolute;inset-inline-start:4px;top:4px;font-size:9px;font-weight:700;color:#08221e;background:var(--ac);border-radius:4px;padding:0 4px;line-height:1.5}
+.tc .memo{flex:1 1 100%;height:120px}
+.empty{font-size:11px;color:var(--mu);padding:0 10px 10px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;z-index:50;padding:10px}
+#lb.on{display:flex}
+#lbi{max-width:100%;max-height:88vh;object-fit:contain}
+#cnt{position:fixed;bottom:12px;left:0;right:0;text-align:center;font-size:12px;color:var(--mu)}
+#cl{position:fixed;top:10px;left:10px;background:#1b1f24;border:1px solid var(--bd);border-radius:8px;padding:6px 10px;color:var(--tx);cursor:pointer}
+.foot{margin-top:26px;padding:12px 0;border-top:1px solid var(--bd);text-align:center;direction:ltr}
+.foot .credit{font-family:'Great Vibes',cursive;font-size:20px;line-height:1.2;color:rgba(255,197,61,.65)}
+.foot .credit b{color:var(--ac2);font-weight:400}
+</style></head><body>
+<div id="login"><form class="lbf" id="lf"><h1>الخطة الاستثمارية</h1><p>أدخل كلمة المرور</p><input id="p" type="password" autocomplete="current-password" placeholder="كلمة المرور"><button type="submit">دخول</button><div id="err"></div></form></div>
+<div id="app"><div class="w">
+ <div class="ttl" id="ttl">الخطة الاستثمارية</div>
+ <div class="sub" id="sub"></div>
+ <div id="docwrap"></div>
+ <div id="list"></div>
+ <div class="foot"><div class="credit">Designed by <b>Eng. Hassan El-Tamimy</b></div></div>
+</div></div>
+<div id="lb"><button id="cl">✕</button><img id="lbi" alt=""><div id="cnt"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let KEY=null,SRC=[],cur=0;
+async function unlock(pw){
+ const r=await fetch('/data.txt',{cache:'no-cache'});if(!r.ok)throw 0;
+ const u=b64((await r.text()).trim());
+ const salt=u.slice(0,16),iv=u.slice(16,28),ct=u.slice(28);
+ const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ await crypto.subtle.decrypt({name:'AES-GCM',iv},k,ct);KEY=k;return k;
+}
+async function decBuf(b){const iv=b.slice(0,12),ct=b.slice(12);return await crypto.subtle.decrypt({name:'AES-GCM',iv},KEY,ct);}
+async function decFile(p){const r=await fetch('/'+p.replace('.bin','.txt'),{cache:'no-cache'});if(!r.ok)throw 0;return await decBuf(b64((await r.text()).trim()));}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AR=['١','٢','٣','٤','٥','٦','٧','٨','٩'];
+function show(i){if(!SRC.length)return;cur=(i+SRC.length)%SRC.length;$('lbi').src=SRC[cur];$('cnt').textContent=AR[cur]+' / '+AR[SRC.length-1];$('lb').classList.add('on');}
+async function imgUrl(p){const buf=await decFile(p);return URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}));}
+const MODE=(new URLSearchParams(location.search).get('m')==='inv')?'inv':'perf';
+const MEMO={54:['perf-1796740000-0.bin'],204:['perf-1796740000-0.bin']};
+const IMPR={112:'p112-1796804200',104:'p104-1796804300'};
+const IMPR_N={112:6,104:4};
+const DOC='plan-1796822000-0.bin';
+async function start(pw){
+ await unlock(pw);
+ const dres=await fetch('/data.txt',{cache:'no-cache'});const dtext=(await dres.text()).trim();
+ const du=b64(dtext);let dplain=new TextDecoder().decode(await decBuf(du));
+ let D;try{D=JSON.parse(dplain)}catch(e){D=JSON.parse(new TextDecoder().decode(b64(dplain)))}
+ let PH={};try{const m=JSON.parse(new TextDecoder().decode(await decFile('m.bin')));m.forEach(e=>{(PH[e.t]=PH[e.t]||[]).push(e)})}catch(e){PH={}}
+ document.title=MODE==='inv'?'الخطة الاستثمارية':'تحسين الأداء';
+ $('ttl').textContent=document.title;
+ $('sub').textContent=MODE==='inv'?'نفس ترتيب قسم عرض المحولات — صورة الخطة جوه كارت المحول اللي ليه صورة.':'نفس ترتيب قسم عرض المحولات — مذكرة تحسين الأداء أو صور قبل/بعد جوه كارت المحول.';
+ if(MODE==='inv'){
+  const dw=$('docwrap');
+  dw.innerHTML='<div class="docl"><b>أمر تشغيلي 2026/1/61 — خطة الإحلال والتجديد والتوسعات 2026/2027</b><span>اضغط تكبّرها</span></div><button class="doc" id="docb"><img id="doci" alt="الخطة الاستثمارية"></button>';
+  try{const u=await imgUrl(DOC);SRC.push(u);$('doci').src=u;$('docb').onclick=()=>show(SRC.length-1)}catch(e){dw.innerHTML=''}
+ }
+ const list=$('list');let html='',lastSt='',open=false;
+ for(const d of D){
+  let pics=[];
+  if(MODE==='perf'){
+   if(MEMO[d.id])pics=pics.concat(MEMO[d.id].map(f=>({f,lab:'مذكرة',cls:'memo'})));
+   if(IMPR[d.id])for(let i=0;i<IMPR_N[d.id];i++)pics.push({f:IMPR[d.id]+'-'+i+'.bin',lab:'بعد'});
+  }
+  if(d.st!==lastSt){if(open)html+='</div>';lastSt=d.st;html+='<div class="stn">'+esc(d.st||'بدون محطة')+'</div><div class="grid">';open=true;}
+  html+='<div class="tc" data-id="'+d.id+'"><div class="nm">'+esc(d.n||'بدون اسم')+'<i>#'+d.id+'</i></div>'+(pics.length?'<div class="phs"></div>':'')+'</div>';
+ }
+ if(open)html+='</div>';
+ list.innerHTML=html;
+ const cards=[...list.querySelectorAll('.tc')];
+ for(const c of cards){
+  const id=+c.dataset.id;let pics=[];
+  if(MODE==='perf'){
+   if(MEMO[id])pics=pics.concat(MEMO[id].map(f=>({f,lab:'مذكرة',cls:'memo'})));
+   if(IMPR[id])for(let i=0;i<IMPR_N[id];i++)pics.push({f:IMPR[id]+'-'+i+'.bin',lab:'بعد'});
+  }
+  if(!pics.length)continue;
+  const host=c.querySelector('.phs');
+  for(const p of pics){
+   let u;try{u=await imgUrl(p.f)}catch(e){continue}
+   SRC.push(u);const idx=SRC.length-1;
+   const b=document.createElement('button');b.className='th'+(p.cls?' '+p.cls:'');b.type='button';
+   const im=document.createElement('img');im.alt=p.lab;im.src=u;
+   const tag=document.createElement('b');tag.textContent=p.lab;
+   b.appendChild(im);b.appendChild(tag);b.onclick=()=>show(idx);host.appendChild(b);
+  }
+ }
+}
+$('lf').onsubmit=async e=>{e.preventDefault();$('err').textContent='';const p=$('p').value;
+ try{await start(p);sessionStorage.setItem('tf_k',p);document.documentElement.classList.add('auth')}catch(x){$('err').textContent='كلمة المرور غلط'}};
+$('cl').onclick=()=>$('lb').classList.remove('on');
+$('lbi').onclick=e=>{e.stopPropagation();show(cur+1)};
+$('lb').onclick=()=>$('lb').classList.remove('on');
+const sk=(()=>{try{return sessionStorage.getItem('tf_k')}catch(e){return null}})();
+if(sk)start(sk).catch(()=>{try{sessionStorage.removeItem('tf_k')}catch(e){}document.documentElement.classList.remove('auth')});
+</script></body></html>
