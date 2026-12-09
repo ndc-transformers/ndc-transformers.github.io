@@ -74,7 +74,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const AR=['١','٢','٣','٤','٥','٦','٧','٨','٩'];
 function show(i){if(!SRC.length)return;cur=(i+SRC.length)%SRC.length;$('lbi').src=SRC[cur];$('cnt').textContent=AR[cur]+' / '+AR[SRC.length-1];$('lb').classList.add('on');}
 async function imgUrl(p){const buf=await decFile(p);return URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}));}
-const MODE=(new URLSearchParams(location.search).get('m')==='inv')?'inv':'perf';
+const MODE=(new URLSearchParams(location.search).get('m')==='perf')?'perf':'inv';
 const MEMO={54:['perf-1796740000-0.bin'],204:['perf-1796740000-0.bin']};
 const IMPR={112:'p112-1796804200',104:'p104-1796804300'};
 const IMPR_N={112:6,104:4};
