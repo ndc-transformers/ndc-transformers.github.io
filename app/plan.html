@@ -82,7 +82,8 @@ const DOC='plan-1796822000-0.bin';
 async function start(pw){
  await unlock(pw);
  const dres=await fetch('/data.txt',{cache:'no-cache'});const dtext=(await dres.text()).trim();
- const du=b64(dtext);let dplain=new TextDecoder().decode(await decBuf(du));
+ const du=b64(dtext);const div=du.slice(16,28),dct=du.slice(28);
+ const dplain=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:div},KEY,dct));
  let D;try{D=JSON.parse(dplain)}catch(e){D=JSON.parse(new TextDecoder().decode(b64(dplain)))}
  let PH={};try{const m=JSON.parse(new TextDecoder().decode(await decFile('m.bin')));m.forEach(e=>{(PH[e.t]=PH[e.t]||[]).push(e)})}catch(e){PH={}}
  document.title=MODE==='inv'?'الخطة الاستثمارية':'تحسين الأداء';
@@ -131,4 +132,5 @@ $('lbi').onclick=e=>{e.stopPropagation();show(cur+1)};
 $('lb').onclick=()=>$('lb').classList.remove('on');
 const sk=(()=>{try{return sessionStorage.getItem('tf_k')}catch(e){return null}})();
 if(sk)start(sk).catch(()=>{try{sessionStorage.removeItem('tf_k')}catch(e){}document.documentElement.classList.remove('auth')});
+else if(window.top!==window){try{parent.postMessage('site-auth-needed','*')}catch(e){}}
 </script></body></html>
