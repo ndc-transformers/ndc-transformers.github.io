@@ -349,7 +349,7 @@ fillSz();tables();conv('m');calc();
 
 /* ---- منتقي الحاسبات ---- */
 (function(){
- const items=[['c0','تحميل المحول وعدم الاتزان'],['c1','حاسبة التيار'],['c2','تحويل متر ⇄ كجم'],['c4','هبوط الجهد'],['c5','اختيار مقطع الكابل'],['c6','فقد المحول مع التحميل'],['c7','تيار القصر التقريبي'],['c8','اختيار الفيوز أو القاطع'],['c9','تحويل ك.ف.أ / ك.و / أمبير'],['c10','بنك المكثفات'],['c3','أوزان الموصلات والكابلات']];
+ const items=[['c0','تحميل المحول وعدم الاتزان'],['c1','تحويل متر ⇄ كجم'],['c2','حاسبة التيار'],['c4','هبوط الجهد'],['c5','اختيار مقطع الكابل'],['c6','فقد المحول مع التحميل'],['c7','تيار القصر التقريبي'],['c8','اختيار الفيوز أو القاطع'],['c9','تحويل ك.ف.أ / ك.و / أمبير'],['c10','بنك المكثفات'],['c3','أوزان الموصلات والكابلات']];
  const pk=document.getElementById('pk'),btn=document.getElementById('pkb'),lab=document.getElementById('pkt'),lst=document.getElementById('pkl');
  lst.innerHTML=items.map((x,i)=>`<button type="button" class="pki" role="option" data-v="${x[0]}"><span class="n">${i+1}</span><span class="t">${x[1]}</span></button>`).join('');
  const open=()=>{pk.classList.add('open');btn.setAttribute('aria-expanded','true');const on=lst.querySelector('.pki.on');if(on)on.scrollIntoView({block:'nearest'})};
