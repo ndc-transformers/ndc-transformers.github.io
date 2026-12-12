@@ -85,7 +85,7 @@ button{min-height:40px}
 .mvw.our i{color:var(--ac)}
 .mvw.mv{background:#1b1710;border-color:#3a2f16}
 .mvw.fri{background:#0b0d10;border-color:#15181c}.mvw.fri i{color:#2f353c}.mvw.both{border-color:var(--ac);background:#161a15}
-.mvlg{font-size:8.5px;color:var(--mu);margin-top:2px;line-height:1.5}
+.mvlg{font-size:8.5px;color:var(--mu);margin-top:2px;line-height:1.5}#mp .mvw .pl{font-size:7px;line-height:1.2;color:#8b949e;margin:1px 0 0;text-align:center;max-height:2.4em;overflow:hidden}#mp .mvw.diff{border-color:#7a5c12}#mp .mvw.diff .pl{color:var(--wr)}.wd .nt{color:var(--ac2)}.wd .df{color:#e08a3a;font-size:8.5px}
 
 #mp .mvw input,#mp .mvw textarea{width:100%;min-width:0;background:transparent;border:0;padding:0;margin-top:1px;font-family:inherit;font-size:8px;line-height:1.15;text-align:center;color:var(--ac2);outline:none;resize:none;overflow:hidden;display:block;word-break:break-word;min-height:11px}
 #mp .mvw input::placeholder,#mp .mvw textarea::placeholder{color:#3f4750}
@@ -114,7 +114,7 @@ const dayPlan=d=>(P.plan||[]).find(x=>x.d==d)||null;
 /* --- أيام الصيانة المركزية: ٠٨:٠٠–١٢:٠٠ · الفرقة التالتة · أحمد اللبان (من ملف البرنامج اللي بعته حسن) --- */
 const MVD=[['2026-12-05','الشيخة'],['2026-12-06','الشيخ حمام'],['2026-12-07','البصراط'],['2026-12-08','الشيخة'],['2026-12-09','الشيخ حمام'],['2026-12-10','البصراط'],['2026-12-12','البصراط'],['2026-12-15','البصراط'],['2026-12-19','الشيخة'],['2026-12-20','الشيخ حمام'],['2026-12-21','البصراط'],['2026-12-22','الشيخة'],['2026-12-23','الشيخ حمام'],['2026-12-24','البصراط'],['2026-12-26','البصراط'],['2026-12-29','البصراط']];
 const mvOn=d=>MVD.filter(x=>x[0]==d).map(x=>x[1]);
-const MVDN=['س','ح','ن','ث','ر','خ','ج'];
+const MVDN=['ج','س','ح','ن','ث','ر','خ'];
 function renderMV(){
  const el=$('mvw');if(!el)return;el.style.display='block';
  const ours=new Set((P.plan||[]).map(p=>p.d));
@@ -122,10 +122,10 @@ function renderMV(){
  let h='<div class="mvh"><b>صيانة مركزية — أسبوع شغال وأسبوع راحة</b></div><div class="mvsub">من ٨ لـ ١٢ · الفرقة التالتة · أحمد اللبان</div><div class="mvdow">'+MVDN.map(x=>'<span>'+x+'</span>').join('')+'</div>';
  for(let i=0;i<4;i++){
   const on=i%2==0,days=[];
-  for(let k=0;k<7;k++){const t=new Date('2026-12-06T12:00:00Z').getTime()+(7*i+k)*864e5;days.push(new Date(t))}
+  for(let k=0;k<7;k++){const t=new Date('2026-12-05T12:00:00Z').getTime()+(7*i+k)*864e5;days.push(new Date(t))}
   const iso=x=>x.toISOString().slice(0,10),f=days[0],l=days[6];
-  h+='<div class="mvwk"><div class="mvwh"><span>أسبوع '+N(f.getUTCDate())+' '+MN[f.getUTCMonth()]+' إلى '+N(l.getUTCDate())+' '+MN[l.getUTCMonth()]+'</span><b class="'+(on?'on':'')+'">'+(on?'شغال':'راحة')+'</b></div><div class="mvrow">';
-  [6,0,1,2,3,4,5].forEach(ix=>{const dt=days[ix];
+  h+='<div class="mvwk"><div class="mvwh"><span>أسبوع '+N(f.getUTCDate())+' '+MN[f.getUTCMonth()]+' إلى '+N(l.getUTCDate())+' '+MN[l.getUTCMonth()]+'</span><b class="'+(on?'on':'')+'">'+(on?'أسبوع شغل':'أسبوع راحة')+'</b></div><div class="mvrow">';
+  [0,1,2,3,4,5,6].forEach(ix=>{const dt=days[ix];
    const x=iso(dt),mv=mvOn(x),our=ours.has(x),sm=on&&mv.length;
    const cls='mvw'+(our?' our':'')+(sm?' mv':'')+(our&&sm?' both':'')+(dt.getUTCDay()==5?' fri':'');
    h+='<div class="'+cls+'"><i>'+N(dt.getUTCDate())+'</i>'+(sm?'<s>'+mv.join(' · ')+'</s>':'')+'</div>';
@@ -142,25 +142,27 @@ function renderMP(){
  const Y=+P.month.slice(0,4),Mo=+P.month.slice(5,7);
  const last=new Date(Date.UTC(Y,Mo,0,12));
  const end=new Date(last);while(end.getUTCDay()!=5)end.setUTCDate(end.getUTCDate()+1);
- let h='<div class="mvh"><b>برنامج الصيانة الشهري</b></div><div class="mvsub">أربعة أسابيع لآخر الشهر · السبت والجمعة راحة</div><div class="mvdow">'+['س','ح','ن','ث','ر','خ','ج'].map(x=>'<span>'+x+'</span>').join('')+'</div>';
+ let h='<div class="mvh"><b>برنامج الصيانة الشهري</b></div><div class="mvsub">أربعة أسابيع لآخر الشهر · الجمعة راحة</div><div class="mvdow">'+MVDN.map(x=>'<span>'+x+'</span>').join('')+'</div>';
  for(let i=3;i>=0;i--){
   const st=new Date(end);st.setUTCDate(st.getUTCDate()-6-7*i);
   const en=new Date(end);en.setUTCDate(en.getUTCDate()-7*i);
   const days=[];for(let k=0;k<7;k++){const dt=new Date(st);dt.setUTCDate(dt.getUTCDate()+k);days.push(dt)}
   const keys=days.map(dt=>'mp:'+dt.toISOString().slice(0,10));
-  const wkeys=keys.slice(1,6);
+  const wkeys=keys.slice(0,6);
   const filled=wkeys.filter(k=>S[k]&&S[k].n&&S[k].n[0]);
   const doneN=filled.filter(k=>S[k].ok&&S[k].ok[0]).length;
   const allDone=filled.length>0&&doneN==filled.length;
-  h+='<div class="mvwk'+(allDone?' off':'')+'"><div class="mvwh"><span>أسبوع '+N(st.getUTCDate())+' '+MN[st.getUTCMonth()]+' إلى '+N(en.getUTCDate())+' '+MN[en.getUTCMonth()]+'</span><b class="'+((allDone||!filled.length)?'':'on')+'" data-mpw="'+wkeys.join(',')+'">'+(allDone?'تم':(filled.length?'شغال':'لسه'))+'</b></div><div class="mvrow">';
+  h+='<div class="mvwk'+(allDone?' off':'')+'"><div class="mvwh"><span>أسبوع '+N(st.getUTCDate())+' '+MN[st.getUTCMonth()]+' إلى '+N(en.getUTCDate())+' '+MN[en.getUTCMonth()]+'</span><b class="'+((allDone||!filled.length)?'':'on')+'" data-mpw="'+wkeys.join(',')+'">'+(allDone?'خلص':(filled.length?'فيه بيانات':'مفيش بيانات'))+'</b></div><div class="mvrow">';
   days.forEach((dt,j)=>{
-   if(j==0||j==6){h+='<div class="mvw fri"><i>'+N(dt.getUTCDate())+'</i></div>';return}
+   if(j==6){h+='<div class="mvw fri"><i>'+N(dt.getUTCDate())+'</i></div>';return}
    const key=keys[j],x=S[key]||{},v=(x.n&&x.n[0])||'',ok=!!(x.ok&&x.ok[0]);
-   h+='<div class="mvw'+(v?' mv':'')+'"><i>'+N(dt.getUTCDate())+'</i><textarea data-mp="'+key+'" rows="1" placeholder="المغذي">'+esc2(v)+'</textarea><b class="mpk" data-mpk="'+key+'">'+(ok?'✓':'○')+'</b></div>';
+   const dpx=dayPlan(key.slice(3)),pf=(dpx&&dpx.f&&dpx.f.length)?dpx.f.join(' · '):'';
+   const dif=(pf&&v&&nrm(pf)!=nrm(v))?' diff':'';
+   h+='<div class="mvw'+(v?' mv':'')+dif+'"><i>'+N(dt.getUTCDate())+'</i>'+(pf?'<div class="pl">'+esc2(pf)+'</div>':'')+'<textarea data-mp="'+key+'" rows="1" placeholder="ملاحظة">'+esc2(v)+'</textarea><b class="mpk" data-mpk="'+key+'">'+(ok?'✓':'○')+'</b></div>';
   });
   h+='</div></div>';
  }
- h+='<div class="mvlg">اكتب المغذي في اليوم اللي هيتفصل فيه · ○ لسه · ✓ خلص · دوس على علامة الأسبوع تعلمه كله · السبت والجمعة راحة.</div>';
+ h+='<div class="mvlg">السطر العلوي = البرنامج، والخانة اللي تحته = ملاحظتك · لون مختلف = الاتنين مش متطابقين · ○ لسه · ✓ خلص · دوس على علامة الأسبوع تعلمه كله · الجمعة راحة.</div>';
  el.innerHTML=h;
  el.querySelectorAll('textarea[data-mp]').forEach(t=>{t.style.height='0px';t.style.height=t.scrollHeight+'px'});
 }
@@ -220,7 +222,7 @@ function mvBox(i){const t=mvTot(i),d=mvDone(i.k),pct=t?Math.min(100,Math.round(d
  +(t?'':`<div class="mvs"><input type="number" inputmode="numeric" min="1" step="50" data-m="tot" data-k="${i.k}" placeholder="الطول الكلي بالأمتار"><button class="mk mk3" data-addtot="${i.k}">حفظ</button></div>`);
 }
 function render(){const A=items();
- const PLAN=P.plan||[];const wk=$('wk');if(wk){wk.style.display=PLAN.length?'flex':'none';wk.innerHTML=PLAN.map(p=>{const m=mvOn(p.d);return `<button class="wd${dayF==p.d?' on':''}" data-d="${p.d}"><b>${p.n}</b><span>${p.f.join(' · ')}</span>${m.length?`<em class="mve">مركزي: ${m.join(' · ')}</em>`:''}</button>`}).join('');wk.querySelectorAll('.wd').forEach(b=>b.onclick=()=>{dayF=(dayF==b.dataset.d)?'':b.dataset.d;render()})}
+ const PLAN=P.plan||[];const wk=$('wk');if(wk){const DN=['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];const noteOf=d=>{const x=S['mp:'+d];return (x&&x.n&&x.n[0])||''};const pds=new Set(PLAN.map(p=>p.d));const extra=Object.keys(S).filter(k=>k.indexOf('mp:')==0&&S[k]&&S[k].n&&S[k].n[0]&&!pds.has(k.slice(3))).map(k=>k.slice(3)).sort();const all=PLAN.map(p=>({d:p.d,n:p.n,f:p.f||[],plan:1})).concat(extra.map(d=>({d,n:DN[new Date(d+'T12:00:00Z').getUTCDay()],f:[],plan:0})));wk.style.display=all.length?'flex':'none';wk.innerHTML=all.map(p=>{const m=mvOn(p.d),nt=noteOf(p.d),dif=p.plan&&nt&&nrm(nt)!=nrm(p.f.join(' · '));return `<button class="wd${dayF==p.d?' on':''}" data-d="${p.d}"><b>${p.n}</b>${p.f.length?`<span>البرنامج: ${p.f.join(' · ')}</span>`:''}${nt?`<span class="nt">${p.plan?'الملاحظة':'ملاحظة'}: ${esc2(nt)}</span>`:''}${dif?'<span class="df">مختلف عن البرنامج</span>':''}${m.length?`<em class="mve">مركزي: ${m.join(' · ')}</em>`:''}</button>`}).join('');wk.querySelectorAll('.wd').forEach(b=>b.onclick=()=>{dayF=(dayF==b.dataset.d)?'':b.dataset.d;render()})}
  renderMV();renderMP();
  const CC=[['tr','محولات'],['sk','سكاكين'],['cp','كومباكتات'],['mv','خطوط هوائية متوسطة']];
  const F=dayF?A.filter(inDay):A;
