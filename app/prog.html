@@ -119,7 +119,7 @@ function renderMV(){
  const el=$('mvw');if(!el)return;el.style.display='block';
  const ours=new Set((P.plan||[]).map(p=>p.d));
  const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
- let h='<div class="mvh"><b>صيانة مركزية — أسبوع شغال وأسبوع راحة</b></div><div class="mvsub">من ٨ لـ ١٢ · الفرقة التالتة · أحمد اللبان</div><div class="mvdow">'+MVDN.map(x=>'<span>'+x+'</span>').join('')+'</div>';
+ let h='<div class="mvh"><b>صيانة مركزية — برنامج ثابت من شيت الإكسل</b></div><div class="mvsub">أسبوع شغل وأسبوع راحة · من ٨ لـ ١٢ · الفرقة التالتة · أحمد اللبان</div><div class="mvdow">'+MVDN.map(x=>'<span>'+x+'</span>').join('')+'</div>';
  for(let i=0;i<4;i++){
   const on=i%2==0,days=[];
   for(let k=0;k<7;k++){const t=new Date('2026-12-05T12:00:00Z').getTime()+(7*i+k)*864e5;days.push(new Date(t))}
@@ -142,17 +142,17 @@ function renderMP(){
  const Y=+P.month.slice(0,4),Mo=+P.month.slice(5,7);
  const last=new Date(Date.UTC(Y,Mo,0,12));
  const end=new Date(last);while(end.getUTCDay()!=5)end.setUTCDate(end.getUTCDate()+1);
- let h='<div class="mvh"><b>برنامج الصيانة الشهري</b></div><div class="mvsub">أربعة أسابيع لآخر الشهر · الجمعة راحة</div><div class="mvdow">'+MVDN.map(x=>'<span>'+x+'</span>').join('')+'</div>';
+ let h='<div class="mvh"><b>برنامج فصل المغذيات</b></div><div class="mvsub">كل أسبوع بقائمته · بنتفق عليها قبل الأسبوع — مش برنامج ثابت · الجمعة راحة</div><div class="mvdow">'+MVDN.map(x=>'<span>'+x+'</span>').join('')+'</div>';
  for(let i=3;i>=0;i--){
   const st=new Date(end);st.setUTCDate(st.getUTCDate()-6-7*i);
   const en=new Date(end);en.setUTCDate(en.getUTCDate()-7*i);
   const days=[];for(let k=0;k<7;k++){const dt=new Date(st);dt.setUTCDate(dt.getUTCDate()+k);days.push(dt)}
   const keys=days.map(dt=>'mp:'+dt.toISOString().slice(0,10));
   const wkeys=keys.slice(0,6);
-  const filled=wkeys.filter(k=>S[k]&&S[k].n&&S[k].n[0]);
+  const filled=wkeys.filter(k=>S[k]&&S[k].n&&S[k].n[0]);const anyPlan=wkeys.some(k=>dayPlan(k.slice(3)));
   const doneN=filled.filter(k=>S[k].ok&&S[k].ok[0]).length;
   const allDone=filled.length>0&&doneN==filled.length;
-  h+='<div class="mvwk'+(allDone?' off':'')+'"><div class="mvwh"><span>أسبوع '+N(st.getUTCDate())+' '+MN[st.getUTCMonth()]+' إلى '+N(en.getUTCDate())+' '+MN[en.getUTCMonth()]+'</span><b class="'+((allDone||!filled.length)?'':'on')+'" data-mpw="'+wkeys.join(',')+'">'+(allDone?'خلص':(filled.length?'فيه بيانات':'مفيش بيانات'))+'</b></div><div class="mvrow">';
+  h+='<div class="mvwk'+(allDone?' off':'')+'"><div class="mvwh"><span>أسبوع '+N(st.getUTCDate())+' '+MN[st.getUTCMonth()]+' إلى '+N(en.getUTCDate())+' '+MN[en.getUTCMonth()]+'</span><b class="'+((allDone||!(filled.length||anyPlan))?'':'on')+'" data-mpw="'+wkeys.join(',')+'">'+(allDone?'خلص':((filled.length||anyPlan)?'فيه بيانات':'مستنيين القائمة'))+'</b></div><div class="mvrow">';
   days.forEach((dt,j)=>{
    if(j==6){h+='<div class="mvw fri"><i>'+N(dt.getUTCDate())+'</i></div>';return}
    const key=keys[j],x=S[key]||{},v=(x.n&&x.n[0])||'',ok=!!(x.ok&&x.ok[0]);
