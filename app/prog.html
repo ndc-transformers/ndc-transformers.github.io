@@ -77,7 +77,8 @@ button{min-height:40px}
 .mvdow{display:flex;gap:4px;margin-bottom:3px}
 .mvdow span{flex:1 1 0;min-width:0;text-align:center;font-size:9px;color:#6b7480}
 .mvsub{font-size:9px;color:var(--mu);margin:-3px 0 5px}
-.mvwk{margin-bottom:6px}.mvwk>summary{list-style:none;cursor:pointer;padding:2px 0}.mvwk>summary::-webkit-details-marker{display:none}.mvwk>summary::after{content:'▾';margin-inline-start:auto;color:var(--ac2);font-size:19px;font-weight:800;transition:transform .15s;line-height:1}.mvwk[open]>summary::after{transform:rotate(180deg)}
+.mvwk{margin-bottom:6px}
+.wplan{font-size:10.5px;line-height:1.65;color:var(--tx);background:#0f1114;border:1px solid #1d2126;border-radius:7px;padding:5px 7px;margin:3px 0 5px;direction:rtl}.wplan b{color:var(--ac2);font-weight:800}.mvwk>summary{list-style:none;cursor:pointer;padding:2px 0}.mvwk>summary::-webkit-details-marker{display:none}.mvwk>summary::after{content:'▾';margin-inline-start:auto;color:var(--ac2);font-size:19px;font-weight:800;transition:transform .15s;line-height:1}.mvwk[open]>summary::after{transform:rotate(180deg)}
 .mvwh{font-size:9.5px;color:var(--mu);margin-bottom:3px;display:flex;gap:6px;align-items:center}
 .mvwh b{font-size:9px;font-weight:700;padding:1px 5px;border-radius:6px;border:1px solid #2a2f36;color:#6b7480}
 .mvwh b.on{border-color:var(--ac);color:var(--ac)}
@@ -128,7 +129,7 @@ function renderMV(){
   const on=i%2==0,days=[];
   for(let k=0;k<7;k++){const t=new Date('2026-12-05T12:00:00Z').getTime()+(7*i+k)*864e5;days.push(new Date(t))}
   const iso=x=>x.toISOString().slice(0,10),f=days[0],l=days[6];
-  h+='<details class="mvwk"'+(wkHasToday(iso(f),iso(l))?' open':'')+'><summary class="mvwh"><span>أسبوع '+N(f.getUTCDate())+' '+MN[f.getUTCMonth()]+' إلى '+N(l.getUTCDate())+' '+MN[l.getUTCMonth()]+'</span><b class="'+(on?'on':'')+'">'+(on?'أسبوع شغل':'أسبوع راحة')+'</b></summary><div class="mvrow">';
+  h+='<details class="mvwk"'+(wkHasToday(iso(f),iso(l))?' open':'')+'><summary class="mvwh"><span>أسبوع '+N(f.getUTCDate())+' '+MN[f.getUTCMonth()]+' إلى '+N(l.getUTCDate())+' '+MN[l.getUTCMonth()]+'</span><b class="'+(on?'on':'')+'">'+(on?'أسبوع شغل':'أسبوع راحة')+'</b></summary>'+planBlock+'<div class="mvrow">';
   [0,1,2,3,4,5,6].forEach(ix=>{const dt=days[ix];
    const x=iso(dt),mv=mvOn(x),our=ours.has(x),sm=on&&mv.length;
    const cls='mvw'+(our?' our':'')+(sm?' mv':'')+(our&&sm?' both':'')+(dt.getUTCDay()==5?' fri':'');
@@ -156,11 +157,14 @@ function renderMP(){
   const filled=wkeys.filter(k=>S[k]&&S[k].n&&S[k].n[0]);const anyPlan=wkeys.some(k=>dayPlan(k.slice(3)));
   const doneN=filled.filter(k=>S[k].ok&&S[k].ok[0]).length;
   const allDone=filled.length>0&&doneN==filled.length;
+  const DNX=['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const planLines=wkeys.map(k=>{const dd=k.slice(3),dp=dayPlan(dd);if(!dp)return '';const txt=(dp.x&&dp.x.length)?dp.x.map(g=>g.f+' — '+g.t.join(' · ')).join(' | '):((dp.f||[]).join(' · '));if(!txt)return '';const dob=new Date(dd+'T12:00:00Z');return '<div><b>'+DNX[dob.getUTCDay()]+' '+N(dob.getUTCDate())+'</b>: '+esc2(txt)+'</div>'}).filter(Boolean).join('');
+  const planBlock=planLines?'<div class="wplan">'+planLines+'</div>':'';
   h+='<details class="mvwk'+(allDone?' off':'')+'"'+(wkHasToday(st.toISOString().slice(0,10),en.toISOString().slice(0,10))?' open':'')+'><summary class="mvwh"><span>أسبوع '+N(st.getUTCDate())+' '+MN[st.getUTCMonth()]+' إلى '+N(en.getUTCDate())+' '+MN[en.getUTCMonth()]+'</span><b class="'+((allDone||!(filled.length||anyPlan))?'':'on')+'" data-mpw="'+wkeys.join(',')+'">'+(allDone?'خلص':((filled.length||anyPlan)?'فيه بيانات':'مستنيين القائمة'))+'</b></summary><div class="mvrow">';
   days.forEach((dt,j)=>{
    if(j==6){h+='<div class="mvw fri"><i>'+N(dt.getUTCDate())+'</i></div>';return}
    const key=keys[j],x=S[key]||{},v=(x.n&&x.n[0])||'',ok=!!(x.ok&&x.ok[0]);
-   const dpx=dayPlan(key.slice(3)),pf=(dpx&&dpx.x&&dpx.x.length)?dpx.x.map(g=>g.f+' — '+g.t.join(' · ')).join(' | '):((dpx&&dpx.f&&dpx.f.length)?dpx.f.join(' · '):'');
+   const dpx=dayPlan(key.slice(3)),pf=(dpx&&dpx.f&&dpx.f.length)?dpx.f.join(' · '):'';
    const dif=(pf&&v&&nrm(pf)!=nrm(v))?' diff':'';
    h+='<div class="mvw'+(v?' mv':'')+dif+'"><i>'+N(dt.getUTCDate())+'</i>'+(pf?'<div class="pl">'+esc2(pf)+'</div>':'')+'<textarea data-mp="'+key+'" rows="1" placeholder="ملاحظة">'+esc2(v)+'</textarea><b class="mpk" data-mpk="'+key+'">'+(ok?'✓':'○')+'</b></div>';
   });
