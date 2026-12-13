@@ -59,22 +59,22 @@ textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radiu
 .tabs select,#fs{min-height:40px}
 button{min-height:40px}
 }
-.wk{display:flex;gap:6px;overflow-x:auto;padding:2px 0 7px;direction:rtl;scrollbar-width:none}
+.wk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;padding:2px 0 7px;direction:rtl}@media(min-width:560px){.wk{grid-template-columns:repeat(6,1fr)}}
 .wk::-webkit-scrollbar{display:none}
-.wd{flex:1 1 0;min-width:0;background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:4px 6px;text-align:right;color:var(--tx);font-family:inherit;font-size:10.5px;line-height:1.5;cursor:pointer}
-.wd b{display:block;font-size:10.5px;font-weight:700;color:var(--ac2)}
-.wd span{display:block;font-size:9px;color:var(--mu);line-height:1.45}
+.wd{min-width:0;background:var(--card);border:1px solid var(--bd);border-radius:9px;padding:6px 7px;text-align:right;color:var(--tx);font-family:inherit;font-size:11.5px;line-height:1.55;cursor:pointer}
+.wd b{display:block;font-size:13px;font-weight:800;color:var(--ac2);margin-bottom:2px}
+.wd span{display:block;font-size:10.5px;color:var(--mu);line-height:1.5}
 .wd.on{border-color:var(--ac);background:#1c1810}
 .wd.on b{color:var(--ac)}
 
 /* --- أيام الصيانة المركزية (نسخة تجريبية) --- */
-.wd em.mve{display:block;font-style:normal;font-size:8.5px;color:var(--ac2);line-height:1.3;margin-top:2px}
+.wd em.mve{display:block;font-style:normal;font-size:10px;color:var(--ac2);line-height:1.35;margin-top:2px}
 .mvh{display:flex;flex-wrap:wrap;gap:4px;align-items:baseline;justify-content:space-between;font-size:11px;color:var(--tx);margin-bottom:5px}
 .mvh span{font-size:9px;color:var(--mu)}
 .mvdow{display:flex;gap:4px;margin-bottom:3px}
 .mvdow span{flex:1 1 0;min-width:0;text-align:center;font-size:9px;color:#6b7480}
 .mvsub{font-size:9px;color:var(--mu);margin:-3px 0 5px}
-.mvwk{margin-bottom:6px}.mvwk>summary{list-style:none;cursor:pointer;padding:2px 0}.mvwk>summary::-webkit-details-marker{display:none}.mvwk>summary::after{content:'▾';margin-inline-start:auto;color:#6b7480;font-size:10px;transition:transform .15s;line-height:1}.mvwk[open]>summary::after{transform:rotate(180deg)}
+.mvwk{margin-bottom:6px}.mvwk>summary{list-style:none;cursor:pointer;padding:2px 0}.mvwk>summary::-webkit-details-marker{display:none}.mvwk>summary::after{content:'▾';margin-inline-start:auto;color:var(--ac2);font-size:19px;font-weight:800;transition:transform .15s;line-height:1}.mvwk[open]>summary::after{transform:rotate(180deg)}
 .mvwh{font-size:9.5px;color:var(--mu);margin-bottom:3px;display:flex;gap:6px;align-items:center}
 .mvwh b{font-size:9px;font-weight:700;padding:1px 5px;border-radius:6px;border:1px solid #2a2f36;color:#6b7480}
 .mvwh b.on{border-color:var(--ac);color:var(--ac)}
@@ -98,7 +98,7 @@ button{min-height:40px}
 </style></head><body><div class="w">
 <div class="dft"><span id="syn" class="syn"></span></div>
 <h1 id="ti">برنامج الصيانة الدورية</h1><div class="mvlg" style="color:#FFC53D;margin:-4px 0 6px">نسخة تجريبية — أيام الصيانة المركزية</div>
-<div class="card" id="sum"></div><div class="card" id="mp"></div><div class="card" id="mvw" style="display:none"></div><div class="tabs" id="mts" style="display:none"></div>
+<div class="card" id="sum"></div><div class="wk" id="wk" style="display:none"></div><div class="card" id="mp"></div><div class="card" id="mvw" style="display:none"></div><div class="tabs" id="mts" style="display:none"></div>
 <div class="tabs" id="tabs"></div>
 <div id="lst"></div>
 <div class="ft" id="ftn"></div>
@@ -225,6 +225,7 @@ function mvBox(i){const t=mvTot(i),d=mvDone(i.k),pct=t?Math.min(100,Math.round(d
 function render(){const A=items();
  renderMV();renderMP();
  const CC=[['tr','محولات'],['sk','سكاكين'],['cp','كومباكتات'],['mv','خطوط هوائية متوسطة']];
+ const PLAN=P.plan||[];const wk=$('wk');if(wk){const DN=['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];const noteOf=d=>{const x=S['mp:'+d];return (x&&x.n&&x.n[0])||''};const pds=new Set(PLAN.map(p=>p.d));const extra=Object.keys(S).filter(k=>k.indexOf('mp:')==0&&S[k]&&S[k].n&&S[k].n[0]&&!pds.has(k.slice(3))).map(k=>k.slice(3)).sort();const all=PLAN.map(p=>({d:p.d,n:p.n,f:p.f||[],plan:1})).concat(extra.map(d=>({d,n:DN[new Date(d+'T12:00:00Z').getUTCDay()],f:[],plan:0})));all.sort((a,b)=>a.d<b.d?-1:(a.d>b.d?1:0));wk.style.display=all.length?'grid':'none';wk.innerHTML=all.map(p=>{const m=mvOn(p.d),nt=noteOf(p.d),dif=p.plan&&nt&&nrm(nt)!=nrm(p.f.join(' · '));return `<button class="wd${dayF==p.d?' on':''}" data-d="${p.d}"><b>${p.n}</b>${p.f.length?`<span>البرنامج: ${p.f.join(' · ')}</span>`:''}${nt?`<span class="nt">${p.plan?'الملاحظة':'ملاحظة'}: ${esc2(nt)}</span>`:''}${dif?'<span class="df">مختلف عن البرنامج</span>':''}${m.length?`<em class="mve">مركزي: ${m.join(' · ')}</em>`:''}</button>`}).join('');wk.querySelectorAll('.wd').forEach(b=>b.onclick=()=>{dayF=(dayF==b.dataset.d)?'':b.dataset.d;render()})}
  const F=dayF?A.filter(inDay):A;
  const cat={};F.forEach(i=>{const s=stat(i),c=CAT(i);cat[c]=cat[c]||{t:0,d:0,p:0};cat[c].t++;if(s.d==s.n)cat[c].d++;else if(s.d||s.part)cat[c].p++});
  const TOT=F.length,DON=Object.keys(cat).reduce((a,k)=>a+cat[k].d,0),PART=Object.keys(cat).reduce((a,k)=>a+cat[k].p,0),NO=TOT-DON-PART;
