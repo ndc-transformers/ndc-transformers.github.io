@@ -129,7 +129,7 @@ function renderMV(){
   const on=i%2==0,days=[];
   for(let k=0;k<7;k++){const t=new Date('2026-12-05T12:00:00Z').getTime()+(7*i+k)*864e5;days.push(new Date(t))}
   const iso=x=>x.toISOString().slice(0,10),f=days[0],l=days[6];
-  h+='<details class="mvwk"'+(wkHasToday(iso(f),iso(l))?' open':'')+'><summary class="mvwh"><span>أسبوع '+N(f.getUTCDate())+' '+MN[f.getUTCMonth()]+' إلى '+N(l.getUTCDate())+' '+MN[l.getUTCMonth()]+'</span><b class="'+(on?'on':'')+'">'+(on?'أسبوع شغل':'أسبوع راحة')+'</b></summary>'+planBlock+'<div class="mvrow">';
+  h+='<details class="mvwk"'+(wkHasToday(iso(f),iso(l))?' open':'')+'><summary class="mvwh"><span>أسبوع '+N(f.getUTCDate())+' '+MN[f.getUTCMonth()]+' إلى '+N(l.getUTCDate())+' '+MN[l.getUTCMonth()]+'</span><b class="'+(on?'on':'')+'">'+(on?'أسبوع شغل':'أسبوع راحة')+'</b></summary><div class="mvrow">';
   [0,1,2,3,4,5,6].forEach(ix=>{const dt=days[ix];
    const x=iso(dt),mv=mvOn(x),our=ours.has(x),sm=on&&mv.length;
    const cls='mvw'+(our?' our':'')+(sm?' mv':'')+(our&&sm?' both':'')+(dt.getUTCDay()==5?' fri':'');
@@ -160,7 +160,7 @@ function renderMP(){
   const DNX=['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   const planLines=wkeys.map(k=>{const dd=k.slice(3),dp=dayPlan(dd);if(!dp)return '';const txt=(dp.x&&dp.x.length)?dp.x.map(g=>g.f+' — '+g.t.join(' · ')).join(' | '):((dp.f||[]).join(' · '));if(!txt)return '';const dob=new Date(dd+'T12:00:00Z');return '<div><b>'+DNX[dob.getUTCDay()]+' '+N(dob.getUTCDate())+'</b>: '+esc2(txt)+'</div>'}).filter(Boolean).join('');
   const planBlock=planLines?'<div class="wplan">'+planLines+'</div>':'';
-  h+='<details class="mvwk'+(allDone?' off':'')+'"'+(wkHasToday(st.toISOString().slice(0,10),en.toISOString().slice(0,10))?' open':'')+'><summary class="mvwh"><span>أسبوع '+N(st.getUTCDate())+' '+MN[st.getUTCMonth()]+' إلى '+N(en.getUTCDate())+' '+MN[en.getUTCMonth()]+'</span><b class="'+((allDone||!(filled.length||anyPlan))?'':'on')+'" data-mpw="'+wkeys.join(',')+'">'+(allDone?'خلص':((filled.length||anyPlan)?'فيه بيانات':'مستنيين القائمة'))+'</b></summary><div class="mvrow">';
+  h+='<details class="mvwk'+(allDone?' off':'')+'"'+(wkHasToday(st.toISOString().slice(0,10),en.toISOString().slice(0,10))?' open':'')+'><summary class="mvwh"><span>أسبوع '+N(st.getUTCDate())+' '+MN[st.getUTCMonth()]+' إلى '+N(en.getUTCDate())+' '+MN[en.getUTCMonth()]+'</span><b class="'+((allDone||!(filled.length||anyPlan))?'':'on')+'" data-mpw="'+wkeys.join(',')+'">'+(allDone?'خلص':((filled.length||anyPlan)?'فيه بيانات':'مستنيين القائمة'))+'</b></summary>'+planBlock+'<div class="mvrow">';
   days.forEach((dt,j)=>{
    if(j==6){h+='<div class="mvw fri"><i>'+N(dt.getUTCDate())+'</i></div>';return}
    const key=keys[j],x=S[key]||{},v=(x.n&&x.n[0])||'',ok=!!(x.ok&&x.ok[0]);
