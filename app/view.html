@@ -341,7 +341,7 @@ $('list').onclick=e=>{
  const i=e.target.closest('.ic');if(i){const id=i.dataset.t,d=D.find(x=>x.id==id),n=CYC[(CYC.indexOf(typ(d))+1)%CYC.length];types[id]=n;localStorage.setItem('tf_types',JSON.stringify(types));render();return}
  if(e.target.id=='mr'){lim+=60;render();return}
  const db=e.target.closest('[data-d]');if(db){const x=document.getElementById('dt'+db.dataset.d);if(x)x.hidden=!x.hidden;return}
- const nb=e.target.closest('[data-n]');if(nb&&!nb.disabled){const x=document.getElementById('mn'+nb.dataset.n);if(x)x.hidden=!x.hidden;return}
+ const nb=e.target.closest('[data-n]');if(nb&&!nb.disabled){let p=nb.parentElement,x=null;while(p&&!(x=p.querySelector('details.mn2')))p=p.parentElement;if(x){x.open=!x.open;if(x.open)x.scrollIntoView({block:'nearest'})}return}
  const g=e.target.closest('[data-g]');if(g&&!g.disabled){openG(g.dataset.g);return}
  const m=e.target.closest('[data-m]');if(m&&!m.disabled){const id=+m.dataset.m;setView('map');const mk=(window._mk||{})[id];if(mk){map.setView(mk.getLatLng(),17);mk.openPopup()}}};
 const t=localStorage.getItem('tf_th');if(t){document.documentElement.dataset.theme=t;updTh()}
