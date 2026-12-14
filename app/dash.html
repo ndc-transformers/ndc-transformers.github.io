@@ -190,7 +190,7 @@ function renderAll(){banner();overview();list()}
 function banner(){$('tk').textContent='الدخول: موحّد';$('tk').className='chip ok';$('banner').innerHTML=''}
 function bars(rows,max){const m=Math.max(...rows.map(r=>r[1]),1);return rows.slice(0,max||99).map(([k,v])=>`<div class="bar"><i title="${esc(k)}">${esc(k)}</i><div><u style="width:${v/m*100}%"></u></div><em>${v}</em></div>`).join('')}
 
-const RULES={c:/محترق|بدون ارض|لا يوجد ارض|تسريب|مكسور|تالف/,m:/زيت|سليك|سيلك|سيكا/,open:/يلزم|محتاج|مطلوب/};
+const RULES={c:/محترق|بدون ارض|لا يوجد ارض|تسريب|مكسور|تالف|عاجل/,m:/زيت|سليك|سيلك|سيكا/,open:/يلزم|محتاج|مطلوب/};
 let DNX={};
 async function loadDnD(){try{const r=await fetch('/dn.txt?nc='+Date.now(),{cache:'no-store'});if(r.ok)DNX=JSON.parse(new TextDecoder().decode(await decBytes(b2u((await r.text()).trim()))))}catch(e){DNX={}}}
 function openLv(d){let w='';const all=(d.mn||[]).concat(DNX[d.id]||[]);for(const n of all){const t=norm(n.t),c=RULES.c.test(t);if(!(RULES.open.test(t)||c))continue;const l=c?'c':(RULES.m.test(t)&&!/قاطع/.test(t))?'m':'l';if(l==='c')w='c';else if(l==='m'&&w!=='c')w='m';else if(!w)w='l'}return w}
