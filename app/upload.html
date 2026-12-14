@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://ndc-save.hassaneltamimy41.workers.dev; base-uri 'none'; form-action 'none'">
+<title>رفع صور المحولات — هندسة قرى المنزلة</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#08090B;--card:#131519;--bd:#272C34;--tx:#F2F5F8;--mu:#A7B0BD;--ac:#17E0C4;--ac2:#FFC53D;--rd:#FF4D4D;--ok:#38E08B}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 Tajawal,system-ui,sans-serif;padding-bottom:30px}
+button,input,select{font:inherit;color:inherit}
+#login{min-height:100vh;display:none;align-items:center;justify-content:center;padding:18px}
+#login.show{display:flex}
+.lb{width:100%;max-width:330px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px}
+.lb h1{margin:0 0 4px;font-size:18px;color:var(--ac2)}
+.lb p{margin:0 0 14px;color:var(--mu);font-size:12px}
+.lb input{width:100%;margin-bottom:10px;padding:11px 12px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;direction:ltr;text-align:left}
+.lb .btn{width:100%}
+.err{color:#ff7d7d;font-size:12px;min-height:16px;margin-top:6px}
+#app{display:none;max-width:720px;margin:0 auto;padding:0 10px}
+#app.show{display:block}
+header{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd);margin-bottom:6px}
+header h1{margin:0;font-size:16px;color:var(--ac2);flex:1}
+header a{color:var(--ac);font-size:12px;text-decoration:none;border:1px solid var(--bd);border-radius:9px;padding:6px 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:12px;margin-top:10px}
+.card h3{margin:0 0 9px;font-size:14px;color:var(--ac2)}
+.card h3 b{color:var(--ac);font-size:12px;font-weight:400}
+input,select{width:100%;padding:11px 12px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;outline:0}
+input:focus,select:focus{border-color:var(--ac)}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:4px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:10px;border:1px solid var(--ac);background:none;color:var(--ac);cursor:pointer;font-size:14px}
+.btn.p{background:var(--ac);color:#1a1303;font-weight:700}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.pick{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid var(--bd);border-radius:11px;margin-top:6px;cursor:pointer;background:var(--bg)}
+.pick:active{border-color:var(--ac)}
+.pick .bd{flex:1;min-width:0}
+.pick .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick .sub{color:var(--mu);font-size:12px}
+.chip{font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid var(--bd);color:var(--mu);white-space:nowrap}
+.chip.g{color:var(--ac);border-color:var(--ac)}
+#sel{display:none;border:1px solid var(--ac);border-radius:11px;padding:10px;margin-top:8px;background:#0f1a19}
+#sel.show{display:block}
+#sel .nm{font-weight:700;font-size:15px}
+#sel .sub{color:var(--mu);font-size:12px;margin-top:2px}
+#sel .top{display:flex;align-items:flex-start;gap:8px}
+#sel .top div{flex:1;min-width:0}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;margin-top:9px}
+.ph .t{position:relative;aspect-ratio:1;border-radius:10px;border:1px solid var(--bd);background:var(--card) center/cover}
+.ph .t button{position:absolute;top:1px;left:2px;border:0;background:#000a;color:#ff9d9d;border-radius:50%;width:22px;height:22px;font-size:14px;line-height:1;cursor:pointer}
+.note{font-size:12px;color:var(--mu);line-height:1.7}
+#go{margin-top:12px;width:100%;padding:15px;border:0;border-radius:13px;background:var(--ac);color:#1a1303;font-weight:700;font-size:16px;cursor:pointer}
+#go:disabled{opacity:.45}
+#prog{margin-top:10px;display:none}
+#prog.show{display:block}
+#prog .bar{height:9px;border-radius:6px;background:var(--bg);border:1px solid var(--bd);overflow:hidden}
+#prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0f7f70,var(--ac));transition:width .25s}
+#prog .tx{font-size:12px;color:var(--mu);margin-top:5px;text-align:center}
+.toast{position:fixed;bottom:16px;right:12px;left:12px;max-width:460px;margin:0 auto;z-index:99;background:var(--card);border:1px solid var(--ac);border-radius:12px;padding:11px 14px;display:none;text-align:center;font-size:13px}
+.toast.show{display:block}
+.toast.bad{border-color:var(--rd);color:#ff9d9d}
+</style>
+</head>
+<body>
+<div id="login"><form class="lb" id="lf">
+ <h1>رفع صور المحولات</h1>
+ <p>هندسة قرى المنزلة — ادخل بحساب الموقع</p>
+ <input id="u" placeholder="اسم المستخدم" autocomplete="username" autocapitalize="off">
+ <input id="p" type="password" placeholder="كلمة المرور" autocomplete="current-password">
+ <button class="btn p" type="submit">دخول</button>
+ <div class="err" id="err"></div>
+</form></div>
+
+<div id="app">
+<header><h1>رفع صور المحولات</h1><a href="/" target="_top">رجوع</a></header>
+
+<div class="card">
+ <h3>١) اختار المحول</h3>
+ <input id="q" type="search" placeholder="اكتب اسم المحول أو رقمه أو المغذي" autocomplete="off" autocapitalize="off">
+ <div id="res"></div>
+ <div id="sel"><div class="top"><div><div class="nm" id="sn"></div><div class="sub" id="ss"></div></div><button class="btn" id="chg" style="padding:6px 10px;font-size:12px">تغيير</button></div></div>
+</div>
+
+<div class="card">
+ <h3>٢) اختار الصور</h3>
+ <div class="f2">
+  <label class="btn p wide" for="f1">صور من الموبايل</label>
+  <label class="btn wide" for="f2">صوّر بالمحمول</label>
+ </div>
+ <input id="f1" type="file" accept="image/*" multiple hidden>
+ <input id="f2" type="file" accept="image/*" capture="environment" hidden>
+ <div class="ph" id="th"></div>
+ <div class="note" id="phc" style="margin-top:8px">مفيش صور مختارة.</div>
+</div>
+
+<div class="card">
+ <h3>٣) التفاصيل</h3>
+ <div class="f2">
+  <div><label>قبل / بعد</label><select id="pl"><option>قبل</option><option>بعد</option></select></div>
+  <div><label>التاريخ</label><input id="pd" type="date"></div>
+ </div>
+</div>
+
+<button id="go">ارفع الصور</button>
+<div id="prog"><div class="bar"><i id="pb"></i></div><div class="tx" id="pt"></div></div>
+<div class="note" style="margin-top:10px">الصور بتتصغّر وبتتشفّر على الموبايل قبل الرفع، وبتظهر على الموقع في صفحة المحول خلال دقيقة تقريباً.</div>
+</div>
+
+<div class="toast" id="ts"></div>
+<script>
+const $=id=>document.getElementById(id);
+const enc=new TextEncoder(),dc=new TextDecoder();
+const b2u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const u2b=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>(s||'').toString().toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+const TN={u:'غير محدد',pole:'معلق',kiosk:'كشك',ground:'قاعدة',room:'حجرة'};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const AD=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
+function toast(m,bad,ms){const t=$('ts');t.textContent=m;t.className='toast show'+(bad?' bad':'');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),bad?8000:4000)}
+
+const W='https://ndc-save.hassaneltamimy41.workers.dev';
+let KEY=null,SALT=null,SITEPW='',D=[],MAN=[],PH={},SEL=null,PICKED=[],BUSY=false;
+const CREDS={u:'',p:''};
+
+/* ---------- crypto ---------- */
+async function deriveKey(pw,salt,use){const km=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,use)}
+async function encBytes(bytes){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,bytes));const o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return o}
+async function decBytes(u){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},KEY,u.slice(12)))}
+
+/* ---------- الخدمة (Worker) ---------- */
+async function wpost(route,body){
+ const r=await fetch(W+route,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,u:CREDS.u,p:CREDS.p})});
+ if(r.status===401)throw new Error('اسم المستخدم أو كلمة المرور غلط — اقفل الصفحة وادخل تاني');
+ if(r.status===429)throw new Error('محاولات كتير في وقت قصير، استنى شوية وحاول تاني');
+ if(r.status===409)throw new Error('CONFLICT');
+ if(!r.ok)throw new Error('الخدمة مش قادرة تحفظ ('+r.status+')');
+ return r.json()}
+async function getFile(path){
+ const r=await fetch(W+'/file?path='+encodeURIComponent(path),{cache:'no-store'});
+ if(r.status===400)throw new Error('مسار غير مسموح: '+path);
+ if(!r.ok)throw new Error('تعذر القراءة ('+r.status+')');
+ const j=await r.json();if(j.missing)return null;return{sha:j.sha,text:atob(j.b64)}}
+async function putFile(path,text,sha,msg){const j=await wpost('/save',{path,content:btoa(text),sha:sha||undefined,message:msg});return j.sha}
+async function saveMan(msg){const cur=await getFile('m.txt');return putFile('m.txt',u2b(await encBytes(enc.encode(JSON.stringify(MAN)))),cur?cur.sha:'',msg)}
+
+/* ---------- الدخول ---------- */
+async function tryLogin(u,p){
+ u=u.trim().toLowerCase();
+ try{
+  const r=await fetch('/wrap.txt?nc='+Date.now(),{cache:'no-store'});const w=await r.json();
+  const salt=b2u(w.s),k=await deriveKey(u+':'+p,salt,['decrypt']);
+  for(const x of w.w){try{const got=JSON.parse(dc.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b2u(x.i)},k,b2u(x.c))));if(got&&got.pw)return{pw:got.pw,role:got.role||''}}catch(_){}}
+ }catch(_){}
+ try{
+  const d=await fetch('/data.txt?nc='+Date.now(),{cache:'no-store'});const x=b2u((await d.text()).trim());
+  const k=await deriveKey(p,x.slice(0,16),['decrypt']);
+  await crypto.subtle.decrypt({name:'AES-GCM',iv:x.slice(16,28)},k,x.slice(28));
+  return{pw:p,role:'admin'};
+ }catch(_){}
+ return null;
+}
+
+/* ---------- تحميل البيانات ---------- */
+async function loadAll(){
+ const d0=await fetch('/data.txt?nc='+Date.now(),{cache:'no-store'});
+ const u0=b2u((await d0.text()).trim());SALT=u0.slice(0,16);
+ KEY=await deriveKey(SITEPW,SALT,['encrypt','decrypt']);
+ D=JSON.parse(dc.decode(await decBytes(u0.slice(16))));
+ D.forEach(d=>{d._s=norm([d.n,d.f,d.st,d.b,d.cd,d.k,d.rg].join(' '))});
+ D.sort((a,b)=>String(a.n||'').localeCompare(String(b.n||''),'ar'));
+ try{
+  const m=await fetch('/m.txt?nc='+Date.now(),{cache:'no-store'});
+  MAN=m.ok?JSON.parse(dc.decode(await decBytes(b2u((await m.text()).trim())))):[];
+ }catch(e){MAN=[]}
+ PH={};MAN.forEach(m=>{PH[m.t]=(PH[m.t]||0)+1});
+}
+
+/* ---------- اختيار المحول ---------- */
+function rowHtml(d){return `<div class="pick" data-p="${d.id}"><div class="bd"><div class="nm">${esc(d.n||'بدون اسم')}</div><div class="sub">#${d.id} - ${esc(d.f||'-')} - ${d.k??'-'} kVA - ${TN[d.t||'u']}${PH[d.id]?' - '+PH[d.id]+' صورة':''}</div></div><span class="chip g">اختار</span></div>`}
+function renderRes(){
+ const q=norm($('q').value),ws=q.split(' ').filter(Boolean);
+ let r;
+ if(!ws.length){r=D.filter(d=>PH[d.id]).sort((a,b)=>PH[b.id]-PH[a.id]).slice(0,15)}
+ else r=D.filter(d=>ws.every(w=>d._s.includes(w))).slice(0,40);
+ $('res').innerHTML=r.length?r.map(rowHtml).join(''):`<div class="note" style="margin-top:9px">${ws.length?'مفيش محول بالاسم ده. جرب كلمة أقل أو رقم المحول.':'اكتب حرفين من اسم المحول أو رقمه.'}</div>`;
+}
+$('res').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;selectTr(+b.dataset.p)};
+function selectTr(id){
+ const d=D.find(x=>x.id==id);if(!d)return;SEL=d;
+ $('sn').textContent=d.n+(d.up?' (تم التطوير)':'');
+ $('ss').textContent='#'+d.id+' - '+(d.f||'بدون مغذي')+' - '+(d.k??'-')+' kVA - '+TN[d.t||'u']+(PH[d.id]?' - '+PH[d.id]+' صورة على الموقع':' - مفيش صور لسه');
+ $('sel').classList.add('show');$('res').innerHTML='';$('q').value='';
+}
+$('chg').onclick=()=>{SEL=null;$('sel').classList.remove('show');renderRes();$('q').focus()};
+$('q').oninput=renderRes;
+
+/* ---------- اختيار الصور ---------- */
+function drawTh(){
+ $('th').innerHTML=PICKED.map((p,i)=>`<div class="t" style="background-image:url('${p.url}')"><button data-r="${i}" title="شيل">×</button></div>`).join('');
+ $('phc').textContent=PICKED.length?`${PICKED.length} صورة مختارة`:'مفيش صور مختارة.';
+}
+$('th').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const i=+b.dataset.r;URL.revokeObjectURL(PICKED[i].url);PICKED.splice(i,1);drawTh()};
+function addFiles(fl){
+ for(const f of fl){if(!/^image\//.test(f.type))continue;PICKED.push({file:f,url:URL.createObjectURL(f)})}
+ drawTh();
+ if(fl.length)toast('اتضاف '+fl.length+' صورة');
+}
+$('f1').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('f2').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+
+/* ---------- تجهيز وضغط الصورة ---------- */
+async function toBitmap(file){
+ try{return await createImageBitmap(file,{imageOrientation:'from-image'})}
+ catch(_){return await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('مش قادر أقرا الصورة'));im.src=URL.createObjectURL(file)})}
+}
+async function prep(file){
+ const bm=await toBitmap(file);
+ const w=bm.width||bm.naturalWidth,h=bm.height||bm.naturalHeight;
+ if(!w||!h)throw new Error('صورة غير مقروءة');
+ const s=Math.min(1,1000/Math.max(w,h));
+ const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
+ c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+ const t=document.createElement('canvas');t.width=t.height=8;const tx=t.getContext('2d');tx.drawImage(bm,0,0,8,8);
+ const px=tx.getImageData(0,0,8,8).data,g=[];
+ for(let i=0;i<64;i++)g.push(px[i*4]*.3+px[i*4+1]*.59+px[i*4+2]*.11);
+ const av=g.reduce((a,b)=>a+b)/64;
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.62));
+ return{bytes:new Uint8Array(await blob.arrayBuffer()),hash:g.map(x=>x>av?1:0)};
+}
+function same(a,b){let n=0;for(let i=0;i<a.length;i++)if(a[i]!=b[i])n++;return n<=3}
+
+/* ---------- الرفع ---------- */
+function prog(p,t){$('prog').classList.add('show');$('pb').style.width=Math.round(p*100)+'%';$('pt').textContent=t}
+$('go').onclick=async()=>{
+ if(BUSY)return;
+ if(!SEL){toast('اختار المحول الأول',true);return}
+ if(!PICKED.length){toast('اختار صور الأول',true);return}
+ if(!CREDS.u){toast('لازم تدخل بحساب الموقع الأول',true);return}
+ BUSY=true;$('go').disabled=true;
+ const label=$('pl').value,date=$('pd').value||today(),id=SEL.id,name=SEL.n;
+ const files=PICKED.slice();
+ let added=0,dropped=0,failed='';
+ try{
+  prog(.03,'جاري تجهيز الصور…');
+  const kept=[];
+  for(let i=0;i<files.length;i++){
+   try{const p=await prep(files[i].file);if(kept.some(k=>same(k.hash,p.hash))){dropped++;continue}kept.push(p)}
+   catch(err){dropped++}
+   prog(.03+.25*(i+1)/files.length,'جاري تجهيز الصور… '+(i+1)+' من '+files.length);
+  }
+  if(!kept.length)throw new Error('الصور دي مكررة أو مش مقروءة، اختار صور تانية');
+  const base=Date.now(),newM=[];
+  for(let i=0;i<kept.length;i++){
+   const fn=`p${id}-${base}-${i}.txt`;
+   prog(.28+.62*(i)/kept.length,'برفع صورة '+(i+1)+' من '+kept.length+' على #'+id+' '+name);
+   await putFile(fn,u2b(await encBytes(kept[i].bytes)),'','Add photo for #'+id);
+   newM.push({t:id,d:date,f:fn.replace('.txt','.bin'),l:label});
+  }
+  prog(.93,'بحدّث سجل الصور…');
+  MAN=MAN.concat(newM);
+  try{await saveMan('Update photo manifest')}
+  catch(err){await new Promise(r=>setTimeout(r,1200));await saveMan('Update photo manifest')}
+  added=newM.length;
+  PH[id]=(PH[id]||0)+added;
+  PICKED.forEach(p=>URL.revokeObjectURL(p.url));PICKED=[];drawTh();
+  selectTr(id);
+  prog(1,'تم');
+  toast(`تم رفع ${added} صورة على #${id} ${name}`+(dropped?` (اتجاهل ${dropped} مكررة أو مش واضحة)`:''),false,7000);
+ }catch(err){
+  failed=err&&err.message?err.message:'حصل خطأ';
+  toast('مش تم الرفع: '+failed,true);
+ }finally{
+  BUSY=false;$('go').disabled=false;
+  setTimeout(()=>{$('prog').classList.remove('show');$('pb').style.width='0'},6000);
+ }
+};
+
+/* ---------- التشغيل ---------- */
+async function boot(u,p){
+ try{
+  const got=await tryLogin(u,p);
+  if(!got){$('err').textContent='بيانات الدخول غلط';$('login').classList.add('show');return}
+  SITEPW=got.pw;CREDS.u=u.trim().toLowerCase();CREDS.p=p;
+  try{sessionStorage.setItem('tf_dash',JSON.stringify({u:CREDS.u,p:p}))}catch(_){}
+  await loadAll();
+  $('login').classList.remove('show');$('app').classList.add('show');
+  $('pd').value=today();renderRes();
+ }catch(e){$('err').textContent='تعذر تحميل بيانات الموقع';$('login').classList.add('show')}
+}
+$('lf').onsubmit=e=>{e.preventDefault();$('err').textContent='';boot($('u').value,$('p').value)};
+(async()=>{
+ let s=null;try{s=JSON.parse(sessionStorage.getItem('tf_dash')||'null')}catch(_){}
+ if(!s){try{const k=localStorage.getItem('tf_k');if(k)s={u:'admin',p:k}}catch(_){}}
+ if(s&&s.u&&s.p){boot(s.u,s.p)}else{$('login').classList.add('show')}
+})();
+</script>
+</body>
+</html>
