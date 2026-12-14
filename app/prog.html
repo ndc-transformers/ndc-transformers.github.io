@@ -159,7 +159,7 @@ function renderMP(){
   const doneN=filled.filter(k=>S[k].ok&&S[k].ok[0]).length;
   const allDone=filled.length>0&&doneN==filled.length;
   const DNX=['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-  const planLines=wkeys.map(k=>{const dd=k.slice(3),dp=dayPlan(dd);if(!dp)return '';const txt=(dp.x&&dp.x.length)?dp.x.map(g=>g.f+' — '+g.t.join(' · ')).join(' | '):((dp.f||[]).join(' · '));if(!txt)return '';const dob=new Date(dd+'T12:00:00Z');return '<div><b>'+DNX[dob.getUTCDay()]+' '+N(dob.getUTCDate())+'</b>: '+esc2(txt)+'</div>'}).filter(Boolean).join('');
+  const planLines=wkeys.map(k=>{const dd=k.slice(3),dp=dayPlan(dd);if(!dp)return '';const xs=dp.x||[];const ord=(dp.f&&dp.f.length)?dp.f.slice():xs.map(g=>g.f);xs.forEach(g=>{if(ord.indexOf(g.f)<0)ord.push(g.f)});const txt=ord.map(fn=>{const g=xs.filter(e=>e.f===fn)[0];return g?(fn+' — '+g.t.join(' · ')):fn}).join(' | ');if(!txt)return '';const dob=new Date(dd+'T12:00:00Z');return '<div><b>'+DNX[dob.getUTCDay()]+' '+N(dob.getUTCDate())+'</b>: '+esc2(txt)+'</div>'}).filter(Boolean).join('');
   const planBlock=planLines?'<div class="wplan">'+planLines+'</div>':'';
   h+='<details class="mvwk'+(allDone?' off':'')+'"'+(wkHasToday(st.toISOString().slice(0,10),en.toISOString().slice(0,10))?' open':'')+'><summary class="mvwh"><span>أسبوع '+N(st.getUTCDate())+' '+MN[st.getUTCMonth()]+' إلى '+N(en.getUTCDate())+' '+MN[en.getUTCMonth()]+'</span><b class="'+((allDone||!(filled.length||anyPlan))?'':'on')+'" data-mpw="'+wkeys.join(',')+'">'+(allDone?'خلص':((filled.length||anyPlan)?'فيه بيانات':'مستنيين القائمة'))+'</b></summary>'+planBlock+'<div class="mvrow">';
   days.forEach((dt,j)=>{
