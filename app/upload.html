@@ -63,6 +63,7 @@ label{display:block;font-size:12px;color:var(--mu);margin-bottom:4px}
 .toast{position:fixed;bottom:16px;right:12px;left:12px;max-width:460px;margin:0 auto;z-index:99;background:var(--card);border:1px solid var(--ac);border-radius:12px;padding:11px 14px;display:none;text-align:center;font-size:13px}
 .toast.show{display:block}
 .toast.bad{border-color:var(--rd);color:#ff9d9d}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:0;opacity:0;overflow:hidden;border:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -91,8 +92,8 @@ label{display:block;font-size:12px;color:var(--mu);margin-bottom:4px}
   <label class="btn p wide" for="f1">صور من الموبايل</label>
   <label class="btn wide" for="f2">صوّر بالمحمول</label>
  </div>
- <input id="f1" type="file" accept="image/*" multiple hidden>
- <input id="f2" type="file" accept="image/*" capture="environment" hidden>
+ <input class="vh" id="f1" type="file" accept="image/*" multiple>
+ <input class="vh" id="f2" type="file" accept="image/*" capture="environment">
  <div class="ph" id="th"></div>
  <div class="note" id="phc" style="margin-top:8px">مفيش صور مختارة.</div>
 </div>
