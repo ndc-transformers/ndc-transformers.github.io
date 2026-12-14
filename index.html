@@ -40,20 +40,29 @@ const TABS={dash:'لوحة التحكم',upload:'رفع صور',view:'عرض ا�
 const FR={};
 const bootOn=m=>{const b=$('boot');if(!b)return;b.querySelector('.tl').textContent=m||'جاري التحميل…';b.classList.remove('hide')};
 const bootOff=()=>{const b=$('boot');if(b)b.classList.add('hide')};
-function frameFor(t){if(FR[t])return FR[t];const f=document.createElement('iframe');f.title=t;f.src=({prog:'/app/prog.html?v=20261214b',perf:'/app/plan.html?m=perf&v=20261209a',plan:'/app/plan.html?m=inv&v=20261209a'}[t]||('/app/'+t+'.html?v=20261214f'));f.hidden=true;f.onload=()=>{if(!f.hidden)bootOff()};$('shell').appendChild(f);return FR[t]=f}
+function frameFor(t){if(FR[t])return FR[t];const f=document.createElement('iframe');f.title=t;f.src=({prog:'/app/prog.html?v=20261214b',perf:'/app/plan.html?m=perf&v=20261209a',plan:'/app/plan.html?m=inv&v=20261209a'}[t]||('/app/'+t+'.html?v=20261214g'));f.hidden=true;f.onload=()=>{if(!f.hidden)bootOff()};$('shell').appendChild(f);return FR[t]=f}
 function showTab(t){if(!TABS[t])t='dash';const fr=frameFor(t);Object.keys(FR).forEach(k=>{FR[k].hidden=(k!=t)});
  if(!fr.dataset.ready){bootOn();setTimeout(()=>{if(!fr.hidden)bootOff()},4000);fr.dataset.ready='1'}else{bootOff()}
  $('ttl').textContent=TABS[t];document.querySelectorAll('.di').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
  document.body.classList.remove('dwo');sessionStorage.setItem('tf_tab',t)}
+const AUTHN={},AUTHT={};
 function doLogout(){try{localStorage.removeItem('tf_k')}catch(e){}sessionStorage.clear();location.replace('/')}
-function enter(){$('login').style.display='none';$('shell').style.display='flex';bootOn();showTab(sessionStorage.getItem('tf_tab')||'dash');setTimeout(bootOff,6000)}
+function enter(){for(const n in AUTHN){AUTHN[n]=0;clearTimeout(AUTHT[n])}$('login').style.display='none';$('shell').style.display='flex';bootOn();showTab(sessionStorage.getItem('tf_tab')||'dash');setTimeout(bootOff,6000)}
 $('hm').onclick=()=>document.body.classList.toggle('dwo');$('ov').onclick=()=>document.body.classList.remove('dwo');
 document.querySelectorAll('.di').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t=='view'&&FR.view){try{FR.view.contentWindow.location.reload()}catch(e){}}showTab(t)});
 $('lo').onclick=doLogout;
 window.addEventListener('message',e=>{if(e.data!=='site-auth-needed')return;
  const k=(()=>{try{return sessionStorage.getItem('tf_k')||localStorage.getItem('tf_k')}catch(_){return null}})();
- if(k){try{sessionStorage.setItem('tf_k',k)}catch(_){};const t=sessionStorage.getItem('tf_tab')||'dash';const f=FR[t];if(f){try{f.contentWindow.location.reload()}catch(_){}}}
- else{$('shell').style.display='none';bootOff();$('login').style.display='flex'}});
+ let tab=null;for(const n in FR){try{if(FR[n]&&FR[n].contentWindow===e.source){tab=n;break}}catch(_){}}
+ if(!tab)tab=sessionStorage.getItem('tf_tab')||'dash';
+ const giveUp=()=>{AUTHN[tab]=0;clearTimeout(AUTHT[tab]);const f=FR[tab];if(f){try{f.hidden=true}catch(_){}}
+  $('shell').style.display='none';bootOff();$('login').style.display='flex';
+  $('err').textContent='الصفحة محتاجة دخول من جديد — سجّل الدخول'};
+ if(!k){giveUp();return}
+ AUTHN[tab]=(AUTHN[tab]||0)+1;clearTimeout(AUTHT[tab]);AUTHT[tab]=setTimeout(()=>{AUTHN[tab]=0},20000);
+ if(AUTHN[tab]>1){giveUp();return}
+ try{sessionStorage.setItem('tf_k',k)}catch(_){}
+ const f=FR[tab];if(f){try{f.contentWindow.location.reload()}catch(_){}}});
 $('lf').onsubmit=async e=>{e.preventDefault();$('err').textContent='';const u=$('u').value.trim().toLowerCase(),p=$('p').value;bootOn('جاري التحقق…');
  try{if(u!=='admin')throw 0;const r=await fetch('/data.txt',{cache:'no-store'});const x=b64((await r.text()).trim());
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);
