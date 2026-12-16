@@ -49,7 +49,7 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0 8px}
 .t-ground{--tc:#B8FFF3}.t-kiosk{--tc:#17E0C4}.t-pole{--tc:#6CF0DC}.t-room{--tc:#0E9F8E}.t-u{--tc:#5F8F89}
 .tcg{display:flex;gap:6px;flex:none}.tc{display:flex;align-items:center;gap:5px;flex:none;padding:4px 11px;border-radius:999px;border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);background:color-mix(in srgb,var(--tc) 14%,var(--bg));color:var(--tc);font:inherit;font-size:12px;font-weight:800;cursor:pointer}.tc svg{width:15px;height:15px}.tc.on{background:var(--tc);color:#1a1303}.tc.on svg{color:#1a1303}
 
-.bd{flex:1;min-width:0}
+.phb{flex:none;width:30px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:1px solid;box-sizing:border-box;line-height:1}.phb.g{color:#6fcf8a;border-color:#6fcf8a;background:color-mix(in srgb,#6fcf8a 14%,var(--bg))}.phb.r{color:#ff6b6b;border-color:#ff6b6b;background:color-mix(in srgb,#ff6b6b 14%,var(--bg))}.bd{flex:1;min-width:0}
 .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sub{color:var(--mu);font-size:12px;display:flex;flex-wrap:wrap;gap:2px 10px}
 .tg{display:flex;gap:5px;margin-top:3px}
@@ -166,6 +166,7 @@ function filtered(){
   if(qs.length&&!qs.every(w=>d._s.includes(w)))return false;
   return true;});
 }
+const phSt=d=>{const a=PH[d.id]||[];const b=a.some(e=>e.l==='قبل'),f=a.some(e=>e.l==='بعد');if(!b&&!f)return '';const ok=b&&f;return `<span class="phb ${ok?'g':'r'}" title="${ok?'صور قبل وبعد كاملة':'صور ناقصة — '+(b?'بعد':'قبل')+' مفقود'}">صور</span>`};
 function render(){
  const q=norm($('q').value),qs=q.split(' ').filter(Boolean);
  $('cx').hidden=!q;
@@ -173,7 +174,7 @@ function render(){
  $('cnt').textContent=r.length+' محول من '+D.length;
  if(view=='map'){drawMap(r);return}
  const sh=r.slice(0,lim);
- $('list').innerHTML=sh.length?sh.map(d=>{const t=typ(d),g=gm(d);return `<div class="c"><div class="ic t-${t}" data-t="${d.id}" title="${TN[t]} (اضغط للتغيير)">${badge(t)}</div>
+ $('list').innerHTML=sh.length?sh.map(d=>{const t=typ(d),g=gm(d);return `<div class="c">${phSt(d)}<div class="ic t-${t}" data-t="${d.id}" title="${TN[t]} (اضغط للتغيير)">${badge(t)}</div>
  <div class="bd"><div class="nmr"><div class="nm">${hl(d.n||'بدون اسم',qs)}${obBadge(d)}${d.up?'<span class="upg">تم التطوير</span>':''}</div><button class="chv" type="button" data-x="${d.id}" aria-expanded="${OPEN.has(String(d.id))}" aria-label="تفاصيل">&#9662;</button></div>
  <div class="mtx"${OPEN.has(String(d.id))?'':' hidden'}><div class="sub"><span>مغذي: ${hl(d.f||'-',qs)}</span><span>${hl(stn(d.st),qs)}${d.b?' / '+hl(d.b,qs):''}</span></div>${d.cd?`<div class="cd">${hl(d.cd,qs)}</div>`:''}${d.up&&(d.note||d.ol)?`<div class="sub" style="color:var(--wr)">${d.note?hl(d.note,qs):''}${d.ol?`<br>التحميل: ${d.l0}% على ${d.ol} kVA (قبل) ← ${d.ld}% على ${d.k} kVA (بعد الترقية)`:''}</div>`:''}</div>
  ${d.note&&!d.up?`<div class="sub" style="color:var(--wr)">${hl(d.note,qs)}</div>`:''}${(d.mn&&d.mn.length)?`<details class="mn2"><summary>ملاحظات الصيانة (${d.mn.length})</summary>${mnHtml2(d,qs)}</details>`:''}${d.cf?`<div class="cfl">⚠ ${esc(d.cf)}</div>`:''}<div class="tg"><span class="k">${d.k??'-'} kVA</span>${d.ld!=null?`<span class="lb2 ${d.ld>=80?'ld-r':d.ld>=60?'ld-y':'ld-g'}" title="${d.ol?'محسوبة على القدرة الجديدة '+d.k+' kVA (كانت '+d.l0+'% على '+d.ol+' kVA)':'نسبة التحميل على '+d.k+' kVA'}">${d.ld}% من ${d.k} kVA</span>`:''}${d.nm?'<span class="lb2 nmx">بدون عداد</span>':''}<span class="${d.p?'pr':''}">${d.p?'خاص':'عام'}</span><span>${TN[t]}</span></div><div class="bt"><button data-g="${d.id}"${(PH[d.id]||[]).length?'':' disabled'}>الصور${(PH[d.id]||[]).length?' ('+PH[d.id].length+')':''}</button><button data-n="${d.id}"${(d.mn&&d.mn.length)?'':' disabled'}>الملاحظات${(d.mn&&d.mn.length)?' ('+d.mn.length+')':''}</button>${d.cd?`<button class="d3" data-d="${d.id}">التفاصيل</button>`:''}</div>${d.cd?`<div class="dt" id="dt${d.id}" hidden>${detHtml(d)}</div>`:''}</div>
