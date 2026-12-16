@@ -41,7 +41,7 @@ const TABS={dash:'لوحة التحكم',upload:'رفع صور',view:'عرض ا�
 const FR={};
 const bootOn=m=>{const b=$('boot');if(!b)return;b.querySelector('.tl').textContent=m||'جاري التحميل…';b.classList.remove('hide')};
 const bootOff=()=>{const b=$('boot');if(b)b.classList.add('hide')};
-function frameFor(t){if(FR[t])return FR[t];const f=document.createElement('iframe');f.title=t;f.src=({prog:'/app/prog.html?v=20261214b',perf:'/app/plan.html?m=perf&v=20261209a',plan:'/app/plan.html?m=inv&v=20261209a'}[t]||('/app/'+t+'.html?v=20261214l'));f.hidden=true;f.onload=()=>{if(!f.hidden)bootOff()};$('shell').appendChild(f);return FR[t]=f}
+function frameFor(t){if(FR[t])return FR[t];const f=document.createElement('iframe');f.title=t;f.src=({prog:'/app/prog.html?v=20261214b',perf:'/app/plan.html?m=perf&v=20261209a',plan:'/app/plan.html?m=inv&v=20261209a'}[t]||('/app/'+t+'.html?v=20261216a'));f.hidden=true;f.onload=()=>{if(!f.hidden)bootOff()};$('shell').appendChild(f);return FR[t]=f}
 function showTab(t){if(!TABS[t])t='dash';const fr=frameFor(t);Object.keys(FR).forEach(k=>{FR[k].hidden=(k!=t)});
  if(!fr.dataset.ready){bootOn();setTimeout(()=>{if(!fr.hidden)bootOff()},4000);fr.dataset.ready='1'}else{bootOff()}
  $('ttl').textContent=TABS[t];document.querySelectorAll('.di').forEach(b=>b.classList.toggle('on',b.dataset.t==t));const _on=document.querySelector('.di.on');if(_on&&_on.closest('.dm2'))_on.closest('.dm2').open=true;
