@@ -25,6 +25,7 @@ select option{direction:rtl;text-align:right}
 .pill.kn{background:#7d1220;color:#fff;border-color:#b3202f;font-weight:800}
 .pill.kn.ok{background:#0f5c34;border-color:#1d8a52;color:#fff}
 .p0{background:#3a2b00;color:#ffd36b}.p1{background:#4a3a10;color:#ffe08a}.p2{background:#1f4d2c;color:#bff0cd}.pl{background:#6a1b1b;color:#ffb3b3}.pf{background:#5a2a12;color:#ffb27a}
+.pill.phg{background:#1f4d2c;color:#bff0cd}.pill.phr{background:#6a1b1b;color:#ffb3b3}
 .bd{display:none;padding:2px 10px 10px;border-top:1px solid var(--bd)}.it.o .bd{display:block}
 .tk{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}.tk input[type=checkbox]{width:18px;height:18px;accent-color:var(--ac)}.tk .d{margin-inline-start:auto;font-size:11px;color:var(--mu)}
 .rem{font-size:12.5px;color:var(--wr);margin-top:4px}
@@ -110,7 +111,7 @@ button{min-height:40px}
 </div>
 <script>
 const $=id=>document.getElementById(id),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let P=null,S={},OP={},tab='tr',flt='',dayF='',SK='prog_2026_12_v2',KEY=null,SYNC='local',tmr=null,busy=false;const REPO='ndc-transformers/ndc-transformers.github.io',BR='main',SF='prog_state.txt',API='https://api.github.com/repos/'+REPO;
+let P=null,S={},OP={},PH={},tab='tr',flt='',dayF='',SK='prog_2026_12_v2',KEY=null,SYNC='local',tmr=null,busy=false;const REPO='ndc-transformers/ndc-transformers.github.io',BR='main',SF='prog_state.txt',API='https://api.github.com/repos/'+REPO;
 const tv=(k,t)=>S[k]&&S[k].t&&S[k].t[t]&&S[k].t[t][0]||'';
 const TT=[['oil','منسوب الزيت'],['load','توازن الأحمال'],['ir','كاميرا حرارية'],['cap','قياس المكثفات'],['brk','عينة زيت وجهد الكسر'],['ph','صور قبل وبعد']];
 const TM=[['mt','الصيانة'],['ir','كاميرا حرارية']]; const TS=[['mt','الصيانة'],['ph','صور قبل وبعد']];
@@ -181,7 +182,7 @@ async function unlock(pw){const r=await fetch('/data.txt',{cache:'no-store'});co
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:x.slice(0,16),iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt','encrypt']);KEY=k;
  const r2=await fetch('/prog.txt',{cache:'no-store'});const u=b64((await r2.text()).trim());
  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12))))}
-function items(){const a=[];P.tr.forEach((x,i)=>a.push({k:'tr'+i,g:'tr',st:x.s,f:x.f,n:x.n,sub:N(x.k)+' kVA · '+x.t+(x.m?' · '+x.m:''),T:TT,fl:x.fl,sn:x.sn,w:x.w||'',kn:(x.w||'').indexOf('سكينة')>=0,kw:x.w||''}));
+function items(){const a=[];P.tr.forEach((x,i)=>a.push({k:'tr'+i,g:'tr',id:x.id,st:x.s,f:x.f,n:x.n,sub:N(x.k)+' kVA · '+x.t+(x.m?' · '+x.m:''),T:TT,fl:x.fl,sn:x.sn,w:x.w||'',kn:(x.w||'').indexOf('سكينة')>=0,kw:x.w||''}));
  P.mv.forEach((x,i)=>a.push({k:'mv'+i,g:'mv',st:x.s,f:x.f,n:'خط جهد متوسط: '+x.f,sub:x.km?N(x.km)+' كم':'بدون طول مذكور',T:TM,fl:[],mlen:x.km?Math.round(x.km*1000):0}));
  P.cp.forEach((x,i)=>a.push({k:'cp'+i,g:'cp',st:'',f:x.f,n:x.n,sub:'مغذي '+x.f+(x.pos?' (حسب مكانه في الورقة، يحتاج تأكيد)':''),T:TM,fl:[]}));
  P.au.forEach((x,i)=>a.push({k:'au'+i,g:'au',st:'',f:x.f,n:x.n,sub:'مغذي '+x.f,T:TM,fl:[]}));(P.sk||[]).forEach((x,i)=>a.push({k:'sk'+i,g:'sk',st:x.s,f:x.f,n:x.n,sub:(x.w||'سكينة')+(x.k?' · '+N(x.k)+' kVA':''),T:TS,fl:[]}));return a}
@@ -230,6 +231,9 @@ function mvBox(i){const t=mvTot(i),d=mvDone(i.k),pct=t?Math.min(100,Math.round(d
  +(lg.length?`<div class="mvl">${lg.map(e=>`<div class="mve"><span class="dt">${(e[1]||'').split('-').reverse().join('/')}</span><span class="mm">${mKm(e[0])}</span><button class="del" data-dellen="${i.k}" data-ts="${e[2]}">✕</button></div>`).join('')}</div>`:'')
  +(t?'':`<div class="mvs"><input type="number" inputmode="numeric" min="1" step="50" data-m="tot" data-k="${i.k}" placeholder="الطول الكلي بالأمتار"><button class="mk mk3" data-addtot="${i.k}">حفظ</button></div>`);
 }
+async function decF(p){const r=await fetch('/'+p,{cache:'no-cache'});if(!r.ok)throw 0;const u=Uint8Array.from(atob((await r.text()).trim()),c=>c.charCodeAt(0));return await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},KEY,u.slice(12))}
+const phSt=id=>{const a=PH[id]||[];const b=a.some(e=>e.l==='قبل'),f=a.some(e=>e.l==='بعد');if(!b&&!f)return '';const ok=b&&f;return `<span class="pill ${ok?'phg':'phr'}" title="${ok?'صور قبل وبعد كاملة':'صور ناقصة — '+(b?'بعد':'قبل')+' مفقود'}">صور</span>`};
+async function loadPh(){try{const m=JSON.parse(new TextDecoder().decode(await decF('m.txt')));PH={};m.forEach(e=>{(PH[e.t]=PH[e.t]||[]).push(e)});render()}catch(e){PH={}}}
 function render(){const A=items();
  const KN={};const nrmN=v=>String(v||'').replace(/[أإآ]/g,'ا').replace(/\s+/g,' ').trim();A.filter(i=>i.g=='sk').forEach(i=>{const st2=stat(i);KN[nrmN(i.n)+'|'+nrmN(i.f)]=(okd(i.k)||(st2.n>0&&st2.d==st2.n))});
  renderMV();renderMP();
@@ -247,7 +251,7 @@ function render(){const A=items();
  let h='',last='';
  L.forEach(i=>{const grp=i.g=='tr'?((i.st?'محطة محولات '+i.st+' · ':'')+i.f):'';if(i.g=='tr'&&grp!==last){h+=`<div class="fh">${grp}</div>`;last=grp}
   const s=stat(i),rem=i.T.filter(t=>!tv(i.k,t[0])).map(t=>t[1]);
-  h+=`<div class="it ${OP[i.k]?'o':''}" data-k="${i.k}"><div class="hd"><span class="nm">${i.n}${okd(i.k)?'<span class="okb">✔</span>':''}</span><div class="r2"><span class="mu">${i.sub}</span><span class="bgs">${i.kn?'<span class="pill kn'+((KN[nrmN(i.n)+'|'+nrmN(i.f)])?' ok':'')+'">'+esc2(i.kw)+'</span>':''}<span class="pill ${s.c}">${s.x}</span></span></div></div><div class="bd">${i.T.map(t=>{const d=tv(i.k,t[0]);return `<label class="tk"><input type="checkbox" data-k="${i.k}" data-t="${t[0]}" ${d?'checked':''}><span>${t[1]}</span><span class="d">${d?d.split('-').reverse().join('/'):''}</span></label>`}).join('')}${rem.length&&rem.length<i.T.length?`<div class="rem">المتبقي: ${rem.join('، ')}</div>`:''}<textarea data-k="${i.k}" placeholder="ملاحظات التنفيذ، أي عيب يلزم يتصلح...">${(S[i.k]&&S[i.k].n&&S[i.k].n[0])||''}</textarea><button class="mk ${okd(i.k)?'on':''}" data-ok="${i.k}">${okd(i.k)?'✔ تمت الصيانة — إلغاء العلامة':'✔ تمت الصيانة'}</button>${i.g=='mv'?mvBox(i):''}${i.fl.length?`<div class="fl">${i.fl.join(' · ')}. لم يُعدَّل شيء في سجل المحول.</div>`:''}</div></div>`});
+  h+=`<div class="it ${OP[i.k]?'o':''}" data-k="${i.k}"><div class="hd"><span class="nm">${i.n}${okd(i.k)?'<span class="okb">✔</span>':''}</span><div class="r2"><span class="mu">${i.sub}</span><span class="bgs">${i.kn?'<span class="pill kn'+((KN[nrmN(i.n)+'|'+nrmN(i.f)])?' ok':'')+'">'+esc2(i.kw)+'</span>':''}${phSt(i.id)}<span class="pill ${s.c}">${s.x}</span></span></div></div><div class="bd">${i.T.map(t=>{const d=tv(i.k,t[0]);return `<label class="tk"><input type="checkbox" data-k="${i.k}" data-t="${t[0]}" ${d?'checked':''}><span>${t[1]}</span><span class="d">${d?d.split('-').reverse().join('/'):''}</span></label>`}).join('')}${rem.length&&rem.length<i.T.length?`<div class="rem">المتبقي: ${rem.join('، ')}</div>`:''}<textarea data-k="${i.k}" placeholder="ملاحظات التنفيذ، أي عيب يلزم يتصلح...">${(S[i.k]&&S[i.k].n&&S[i.k].n[0])||''}</textarea><button class="mk ${okd(i.k)?'on':''}" data-ok="${i.k}">${okd(i.k)?'✔ تمت الصيانة — إلغاء العلامة':'✔ تمت الصيانة'}</button>${i.g=='mv'?mvBox(i):''}${i.fl.length?`<div class="fl">${i.fl.join(' · ')}. لم يُعدَّل شيء في سجل المحول.</div>`:''}</div></div>`});
  $('lst').innerHTML=h||'<div class="mu">لا بنود</div>';
  $('ftn').textContent='البنود والمهام مأخوذة من نص الورقة وتحتاج مراجعة. أطوال الخطوط الهوائية من بيانات الموقع، والمنفذ بيتسجل كل مرة لوحده. علامة ✔ بتتعلّم لما تقول إن الصيانة خلصت (أو تبعت الصورة)، والمهام التفصيلية بتتعلّم لوحدها. "متأخر" يظهر فقط بعد آخر يوم في الشهر للبنود غير المكتملة.'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(b){const k=b.dataset.ok;const x=S[k]=S[k]||{t:{}};x.ok=okd(k)?['',Date.now()]:[todayStr(),Date.now()];OP[k]=true;saveOP();queue();render();return}
@@ -278,7 +282,7 @@ const CAT0=P=>P.tr&&P.tr.length?'tr':'mv';
   S=M[P.month]||(M[P.month]={});
   try{OP=JSON.parse(localStorage.getItem('prog_open')||'{}')}catch(e){OP={}}
   try{const r=await fetch('/prog_idx.txt',{cache:'no-store'});if(r.ok){const u=b64((await r.text()).trim());IDX=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},KEY,u.slice(12))))}}catch(e){IDX=[]}
-  $('ti').textContent=P.title;render();monthTabs();setSync(TOKEN()?'saving':'local');pull();
+  $('ti').textContent=P.title;render();monthTabs();loadPh();setSync(TOKEN()?'saving':'local');pull();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})
  }catch(e){document.body.innerHTML='<div class="w mu">تعذّر الفتح، سجّل الدخول من جديد.</div>'}})();
 </script></body></html>
