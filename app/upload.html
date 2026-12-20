@@ -260,7 +260,7 @@ $('go').onclick=async()=>{
    const fn=`p${id}-${base}-${i}.txt`;
    prog(.28+.62*(i)/kept.length,'برفع صورة '+(i+1)+' من '+kept.length+' على #'+id+' '+name);
    await putFile(fn,u2b(await encBytes(kept[i].bytes)),'','Add photo for #'+id);
-   newM.push({t:id,d:date,f:fn.replace('.txt','.bin'),l:label});
+   newM.push({t:id,d:date,m:today().slice(0,7),f:fn.replace('.txt','.bin'),l:label});
   }
   prog(.93,'بحدّث سجل الصور…');
   MAN=MAN.concat(newM);

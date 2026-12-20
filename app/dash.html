@@ -318,7 +318,7 @@ async function uploadPh(){
   for(const f of files){const p=await prep(f);if(kept.some(k=>k.hash.filter((x,i)=>x!=p.hash[i]).length<=3)){dropped++;continue}kept.push(p)}
   const base=Date.now(),newM=[];
   for(let i=0;i<kept.length;i++){const name=`p${id}-${base}-${i}.txt`;toast('رفع صورة '+(i+1)+' من '+kept.length);
-   await putFile(name,u2b(await encBytes(kept[i].bytes)),'','Add photo for #'+id);newM.push({t:id,d:date,f:name.replace('.txt','.bin'),l:label})}
+   await putFile(name,u2b(await encBytes(kept[i].bytes)),'','Add photo for #'+id);newM.push({t:id,d:date,m:today().slice(0,7),f:name.replace('.txt','.bin'),l:label})}
   MAN=MAN.concat(newM);await saveMan('Update photo manifest');added=newM.length});
  if(ok){$('pf').value='';toast(`تم رفع ${added} صورة`+(dropped?` (تم تجاهل ${dropped} صورة مكررة)`:''));drawPh();overview()}}
 

@@ -101,6 +101,27 @@ button{min-height:40px}
 #mp .mvw.our .mpk{color:var(--ac)}
 #mp .mvwh b{cursor:pointer}
 #mp .mvwk.off{opacity:.5}
+
+/* --- صور قبل وبعد (فتح من كارت البند) --- */
+.phb{border:0;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:3px}
+.phb b{font-weight:800}
+.pgx{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:70;padding:8px;overflow:auto}
+.pgx.on{display:block}
+.pgc{max-width:760px;margin:0 auto;background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.pgh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--card);z-index:2}
+.pgh b{flex:1;font-size:14.5px;line-height:1.4}
+.pgh button{background:none;border:0;color:var(--mu);font-size:22px;cursor:pointer;padding:0 4px;min-height:auto}
+.pgm{padding:8px 12px 0;font-size:12px;color:var(--mu)}
+.pgb{padding:0 10px 12px}
+.pgd{font-size:12.5px;color:var(--ac2);font-weight:700;margin:9px 2px 4px}
+.pgg{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.pgg .t{position:relative;padding-top:100%;border-radius:9px;background:#0f1114;border:1px solid var(--bd);background-size:cover;background-position:center;cursor:pointer}
+.pgl{display:none;position:fixed;inset:0;background:#000;z-index:90;align-items:center;justify-content:center}
+.pgl.on{display:flex}
+.pgl img{max-width:100%;max-height:100%;object-fit:contain}
+.pgq{position:absolute;top:10px;inset-inline-end:12px;background:rgba(255,255,255,.12);border:0;color:#fff;font-size:24px;border-radius:50%;width:40px;height:40px}
+.pgn{position:absolute;bottom:14px;display:flex;gap:16px;align-items:center;color:#fff;font-size:13px}
+.pgn button{background:rgba(255,255,255,.15);border:0;color:#fff;font-size:20px;border-radius:50%;width:42px;height:42px}
 </style></head><body><div class="w">
 <div class="dft"><span id="syn" class="syn"></span></div>
 <h1 id="ti">برنامج الصيانة الدورية</h1><div class="mvlg" style="color:#FFC53D;margin:-4px 0 6px">نسخة تجريبية — أيام الصيانة المركزية</div>
@@ -109,6 +130,12 @@ button{min-height:40px}
 <div id="lst"></div>
 <div class="ft" id="ftn"></div>
 </div>
+<div id="pgx" class="pgx"><div class="pgc">
+ <div class="pgh"><b id="pgt"></b><button id="pgz" aria-label="اغلاق">✕</button></div>
+ <div class="pgm" id="pgm"></div>
+ <div class="pgb" id="pgb"></div>
+</div></div>
+<div id="pgl" class="pgl"><img id="pgi" alt=""><button class="pgq" id="pgq" aria-label="اغلاق">✕</button><div class="pgn"><button id="pgln" aria-label="التالي">›</button><span id="pglc"></span><button id="pglp" aria-label="السابق">‹</button></div></div>
 <script>
 const $=id=>document.getElementById(id),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let P=null,S={},OP={},PH={},tab='tr',flt='',dayF='',SK='prog_2026_12_v2',KEY=null,SYNC='local',tmr=null,busy=false;const REPO='ndc-transformers/ndc-transformers.github.io',BR='main',SF='prog_state.txt',API='https://api.github.com/repos/'+REPO;
@@ -232,7 +259,44 @@ function mvBox(i){const t=mvTot(i),d=mvDone(i.k),pct=t?Math.min(100,Math.round(d
  +(t?'':`<div class="mvs"><input type="number" inputmode="numeric" min="1" step="50" data-m="tot" data-k="${i.k}" placeholder="الطول الكلي بالأمتار"><button class="mk mk3" data-addtot="${i.k}">حفظ</button></div>`);
 }
 async function decF(p){const r=await fetch('/'+p,{cache:'no-cache'});if(!r.ok)throw 0;const u=Uint8Array.from(atob((await r.text()).trim()),c=>c.charCodeAt(0));return await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},KEY,u.slice(12))}
-const phSt=id=>{if(id==null)return '';const a=PH[id]||[];if(!a.length)return '<span class="pill phr" title="مفيش صور قبل ولا بعد">صور</span>';const b=a.some(e=>e.l==='قبل'),f=a.some(e=>e.l==='بعد');if(b&&f)return '<span class="pill phg" title="صور قبل وبعد كاملة">صور</span>';const t=!b&&!f?'صور موجودة بس من غير قبل وبعد':(b?'صور ناقصة — بعد مفقود':'صور ناقصة — قبل مفقود');return `<span class="pill phy" title="${t}">صور</span>`};
+const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const ADp=d=>{if(!d)return '';try{return new Date(d+'T12:00:00').toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
+const pmOf=e=>String((e&&e.m)||'').slice(0,7)||String((e&&e.d)||'').slice(0,7);
+const phInM=(id,m)=>(PH[id]||[]).filter(e=>pmOf(e)===m||String(e.d||'').slice(0,7)===m);
+const phSt=id=>{if(id==null)return '';const a=PH[id]||[];if(!a.length)return '<span class="pill phr" title="مفيش صور قبل ولا بعد">صور</span>';
+ const m=phInM(id,P.month),b=a.some(e=>e.l==='قبل'),f=a.some(e=>e.l==='بعد');
+ const cls=(b&&f)?'phg':'phy';
+ const t=!b&&!f?'صور موجودة بس من غير قبل وبعد':(b?'صور ناقصة — بعد مفقود':'صور ناقصة — قبل مفقود');
+ return `<button class="pill ${cls} phb" data-ph="${id}" title="${t} — دوس تشوف صور الشهر">صور${m.length?' <b>'+N(m.length)+'</b>':''}</button>`};
+let PGL=[],PGLI=0;
+async function openPh(id){
+ const it=items().find(i=>i.g=='tr'&&i.id==id)||{};
+ const all=(PH[id]||[]).slice();
+ const inM=all.filter(e=>pmOf(e)===P.month||String(e.d||'').slice(0,7)===P.month);
+ const use=inM.length?inM:all;
+ const Y=P.month.slice(0,4),Mo=+P.month.slice(5,7);
+ $('pgt').textContent=(it.n||('#'+id))+' — صور قبل وبعد';
+ $('pgm').textContent=inM.length?('صور صيانة '+MON[Mo-1]+' '+N(Y)+' · '+N(inM.length)+' صورة')
+   :(all.length?('مفيش صور متسجلة على '+MON[Mo-1]+' — دي كل صور المحول ('+N(all.length)+')'):'مفيش صور للمحول ده لسه');
+ const ord=l=>l==='قبل'?0:l==='بعد'?1:2;
+ use.sort((a,b)=>String(b.d||'').localeCompare(String(a.d||''))||(ord(a.l)-ord(b.l))||String(a.f).localeCompare(String(b.f),undefined,{numeric:true}));
+ const by={};use.forEach(e=>{const k=(e.d||'')+'|'+(e.l||'');(by[k]=by[k]||[]).push(e)});
+ $('pgb').innerHTML=Object.keys(by).map(k=>`<div class="pgd">${ADp(k.split('|')[0])}${k.split('|')[1]?' — '+esc2(k.split('|')[1]):''}</div><div class="pgg">${by[k].map(e=>`<div class="t" data-f="${esc2(e.f)}"></div>`).join('')}</div>`).join('')||'<div class="mu" style="padding:10px 2px">مفيش صور</div>';
+ $('pgx').classList.add('on');document.body.style.overflow='hidden';
+ for(const el of $('pgb').querySelectorAll('.t')){try{const b=await decF(el.dataset.f.replace('.bin','.txt'));el.dataset.u=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));el.style.backgroundImage='url('+el.dataset.u+')'}catch(_){}}
+}
+function closePh(){$('pgx').classList.remove('on');$('pgl').classList.remove('on');document.body.style.overflow=''}
+function phLb(i){PGL=[...$('pgb').querySelectorAll('.t')].filter(x=>x.dataset.u);if(!PGL.length)return;PGLI=(i+PGL.length)%PGL.length;$('pgi').src=PGL[PGLI].dataset.u;$('pglc').textContent=N(PGLI+1)+' / '+N(PGL.length);$('pgl').classList.add('on')}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-ph]')){e.preventDefault();e.stopPropagation();openPh(+e.target.closest('[data-ph]').dataset.ph);return}
+ if(e.target.closest('#pgz')||e.target.closest('#pgq')){e.preventDefault();closePh();return}
+ const t=e.target.closest('#pgb .t');if(t){const L=[...$('pgb').querySelectorAll('.t')].filter(x=>x.dataset.u);const i=L.indexOf(t);if(i>=0)phLb(i);return}
+ if(e.target.closest('#pgln')){phLb(PGLI+1);return}
+ if(e.target.closest('#pglp')){phLb(PGLI-1);return}
+ if(e.target.id=='pgl'||e.target.id=='pgx'){closePh();return}
+});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('pgl').classList.contains('on')){$('pgl').classList.remove('on');return}if($('pgx').classList.contains('on'))closePh()});
+
 async function loadPh(){try{const m=JSON.parse(new TextDecoder().decode(await decF('m.txt')));PH={};m.forEach(e=>{(PH[e.t]=PH[e.t]||[]).push(e)});render()}catch(e){PH={}}}
 function render(){const A=items();
  const KN={};const nrmN=v=>String(v||'').replace(/[أإآ]/g,'ا').replace(/\s+/g,' ').trim();A.filter(i=>i.g=='sk').forEach(i=>{const st2=stat(i);KN[nrmN(i.n)+'|'+nrmN(i.f)]=(okd(i.k)||(st2.n>0&&st2.d==st2.n))});
@@ -262,7 +326,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(b
  const wb=e.target.closest('[data-mpw]');if(wb){e.preventDefault();const ks=wb.dataset.mpw.split(',');const fl2=ks.filter(k=>S[k]&&S[k].n&&S[k].n[0]);const ad=fl2.length>0&&fl2.every(k=>S[k].ok&&S[k].ok[0]);fl2.forEach(k=>{S[k].ok=ad?['',Date.now()]:[todayStr(),Date.now()]});queue();renderMP();return}
  const cd=e.target.closest('[data-cat]');if(cd){tab=cd.dataset.cat;render();return}
  const t=e.target.closest('[data-t]');if(t&&t.closest('#tabs')){tab=t.dataset.t;render();return}
- const h=e.target.closest('.hd');if(h){const k=h.parentNode.dataset.k;OP[k]=!OP[k];saveOP();render()}});
+ const h=e.target.closest('.hd');if(h&&!e.target.closest('[data-ph]')){const k=h.parentNode.dataset.k;OP[k]=!OP[k];saveOP();render()}});
 document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.mp&&e.key==='Enter'){e.preventDefault();t.blur()}});
 document.addEventListener('change',e=>{const c=e.target;if(c.id=='fs'){flt=c.value;render();return}if(c.dataset.mp){const k=c.dataset.mp;const st2=S[k]=S[k]||{t:{}};st2.n=[c.value.trim(),Date.now()];queue();const cell=c.closest('.mvw');if(cell&&c.value.trim()){cell.classList.remove('fri');cell.classList.add('our');const mk=cell.querySelector('.mpk');if(mk)mk.textContent='○'}return}
  if(c.type=='checkbox'){const s=S[c.dataset.k]=S[c.dataset.k]||{t:{}};s.t=s.t||{};s.t[c.dataset.t]=[c.checked?todayStr():'',Date.now()];if(!c.checked&&s.ok&&s.ok[0])s.ok=['',Date.now()];OP[c.dataset.k]=true;saveOP();queue();render()}
