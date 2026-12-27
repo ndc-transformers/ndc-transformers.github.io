@@ -62,10 +62,10 @@ async function decData(){
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function secLine(s){
   const parts=[];
-  if(s.s) parts.push(s.s);
-  if(s.l) parts.push(s.l+' م');
-  if(s.ty) parts.push(s.ty);
-  if(s.a) parts.push(s.a+' A');
+  if(s.s) parts.push('مقطع '+s.s);
+  if(s.l) parts.push('طول '+s.l+' م');
+  if(s.ty) parts.push('نوع '+s.ty);
+  if(s.a) parts.push('قاطع '+s.a+' A');
   return parts.join(' · ');
 }
 function kv(label,val){return val?`<div class="kv"><b>${label}</b><span>${esc(val)}</span></div>`:''}
@@ -78,7 +78,7 @@ function row(x,i){
   return `<div class="it" data-i="${i}">
     <button class="hd"><span class="w"><span class="nm">${esc(x.n)}</span>
       <span class="meta">${esc(x.mg)} · ${esc(x.mk)}${x.t?' · '+esc(x.t):''}</span></span>
-      <span class="k">${esc(x.k||'—')} kVA</span><span class="cv">▾</span></button>
+      <span class="k" dir="ltr">${esc(x.k||'—')} kVA</span><span class="cv">▾</span></button>
     <div class="l1">
       <div class="sh">السورتيهات (${secs.length}) · كابلات خارجة ${cab}</div>
       ${secHtml}
