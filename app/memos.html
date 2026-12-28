@@ -1,0 +1,118 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>المذكرات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<script>try{if(sessionStorage.getItem('tf_k'))document.documentElement.classList.add('auth')}catch(e){}</script>
+<style>
+:root{--bg:#08090B;--card:#131519;--bd:#1f2429;--tx:#F2F5F8;--mu:#8b949e;--ac:#17E0C4;--ac2:#FFC53D}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 Tajawal,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+html.auth #login{display:none!important}
+html:not(.auth) #app{display:none!important}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.lbf{width:100%;max-width:320px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:22px;text-align:center}
+.lbf h1{margin:8px 0 2px;font-size:17px;color:var(--ac2)}
+.lbf p{margin:0 0 16px;color:var(--mu);font-size:12px}
+.lbf input{width:100%;margin-bottom:10px;padding:10px 12px;background:var(--bg);border:1px solid var(--bd);border-radius:9px;direction:ltr;text-align:left}
+.lbf button{width:100%;padding:10px;border:0;border-radius:9px;background:var(--ac);color:#08221e;font-weight:700;cursor:pointer}
+#err{color:#ff6b6b;font-size:12px;min-height:16px;margin-top:8px}
+.w{max-width:900px;margin:0 auto;padding:12px 10px 34px}
+.ttl{font-size:19px;font-weight:700;margin:4px 0 2px;color:var(--ac2)}
+.sub{color:var(--mu);font-size:12px;margin-bottom:12px}
+.mc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:11px 12px;margin-bottom:10px}
+.mh{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.dt{font-size:11px;font-weight:700;color:#08221e;background:var(--ac);border-radius:6px;padding:1px 7px;flex:none}
+.mn{font-size:14px;font-weight:700}
+.ml{font-size:12px;color:var(--mu);margin:0 2px 8px}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 9px}
+.tag{font-size:11px;color:var(--ac);border:1px solid var(--bd);background:#0d0f12;border-radius:7px;padding:2px 7px}
+.tag b{color:var(--ac2);font-weight:700}
+.doc{width:100%;padding:0;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:#0d0f12;cursor:zoom-in;line-height:0;display:block}
+.doc img{width:100%;height:auto;display:block}
+.doc .ph{height:150px}
+.stn{font-size:13px;font-weight:700;color:var(--ac);margin:20px 2px 8px;padding-inline-start:8px;border-inline-start:3px solid var(--ac)}
+.ol{display:flex;flex-direction:column;gap:6px}
+.ol a{display:block;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;color:var(--tx);text-decoration:none;font-size:13px}
+.ol a span{display:block;font-size:11px;color:var(--mu);margin-top:2px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;z-index:50;padding:10px}
+#lb.on{display:flex}
+#lbi{max-width:100%;max-height:88vh;object-fit:contain}
+#cnt{position:fixed;bottom:12px;left:0;right:0;text-align:center;font-size:12px;color:var(--mu)}
+#cl{position:fixed;top:10px;left:10px;background:#1b1f24;border:1px solid var(--bd);border-radius:8px;padding:6px 10px;color:var(--tx);cursor:pointer}
+.foot{margin-top:26px;padding:12px 0;border-top:1px solid var(--bd);text-align:center;direction:ltr}
+.foot .credit{font-family:'Great Vibes',cursive;font-size:20px;line-height:1.2;color:rgba(255,197,61,.65)}
+.foot .credit b{color:var(--ac2);font-weight:400}
+</style></head><body>
+<div id="login"><form class="lbf" id="lf"><h1>المذكرات</h1><p>أدخل كلمة المرور</p><input id="p" type="password" autocomplete="current-password" placeholder="كلمة المرور"><button type="submit">دخول</button><div id="err"></div></form></div>
+<div id="app"><div class="w">
+ <div class="ttl">المذكرات</div>
+ <div class="sub">مذكرات رسمية — الأحدث أولًا. مرفوعة مؤقتًا للعرض، والترتيب النهائي لسه.</div>
+ <div id="list"></div>
+ <div class="stn">مذكرات موجودة في أقسامها</div>
+ <div class="ol">
+  <a href="/app/plan.html?m=perf">مذكرة تحسين الأداء<span>محول الوصيف ٥٠٠ ومحمد عبد الخالق — قسم تحسين الأداء</span></a>
+  <a href="/app/plan.html?m=inv">أمر تشغيلي ٢٠٢٦/١/٦١ — خطة الإحلال والتجديد والتوسعات ٢٠٢٦/٢٠٢٧<span>قسم الخطة الاستثمارية</span></a>
+ </div>
+ <div class="foot"><div class="credit">Designed by <b>Eng. Hassan El-Tamimy</b></div></div>
+</div></div>
+<div id="lb"><button id="cl">✕</button><img id="lbi" alt=""><div id="cnt"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const AR=['١','٢','٣','٤','٥','٦','٧','٨','٩','١٠','١١','١٢'];
+let KEY=null,SRC=[],cur=0;
+async function unlock(pw){
+ const r=await fetch('/data.txt',{cache:'no-cache'});if(!r.ok)throw 0;
+ const u=b64((await r.text()).trim());
+ const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u.slice(0,16),iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(16,28)},k,u.slice(28));KEY=k;return k;
+}
+async function decBuf(b){const iv=b.slice(0,12),ct=b.slice(12);return await crypto.subtle.decrypt({name:'AES-GCM',iv},KEY,ct);}
+async function imgUrl(p){const r=await fetch('/'+p.replace('.bin','.txt'),{cache:'no-cache'});if(!r.ok)throw 0;const buf=await decBuf(b64((await r.text()).trim()));return URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}));}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function show(i){if(!SRC.length)return;cur=(i+SRC.length)%SRC.length;$('lbi').src=SRC[cur];$('cnt').textContent=AR[cur]+' / '+AR[SRC.length-1];$('lb').classList.add('on');}
+const MEMOS=[
+ {d:'٢٨/١٢/٢٠٢٦',t:'مذكرة تركيب العدادات الذكية — المشترك مسعد شلباية',
+  l:'مذكرة بخصوص تركيب العدادات الذكية — محول خاص ٢٠٠ ك.ف.أ على مغذي الشيخ حمام، محطة محولات المنزلة — ٢٨/١٢/٢٠٢٦',
+  tr:['مسعد شلباية · #36 · مغذي الشيخ حمام · ٢٠٠ ك.ف.أ'],
+  f:['pmemo-20261228-1.bin']},
+ {d:'٢٨/١٢/٢٠٢٦',t:'جدول المحولات التي لم يتم تركيب عدادات ذكية لها وأسبابها',
+  l:'مذكرة بخصوص تركيب العدادات الذكية — جدول ٩ محولات وأسباب عدم التركيب — ٢٨/١٢/٢٠٢٦',
+  tr:['محمد احمد عمار · #89 · مغذي أبو الأخضر · ١٠٠ ك.ف.أ',
+      'البلاستيك · #129 · مغذي الشيخ حمام · ٣٠٠ ك.ف.أ',
+      'مدرسة السحاروة · #73 · مغذي النسايمة · ٦٣ ك.ف.أ',
+      'اتصالات مصر الجديدة · #169 · مغذي أبو الأخضر · ١٠٠ ك.ف.أ',
+      'فودافون مصر الجديدة · #170 · مغذي أبو الأخضر · ١٠٠ ك.ف.أ',
+      'شل · #211 · مغذي الشيخ حمام · ١٠٠ ك.ف.أ',
+      'الانارة العامة · #65 · مغذي الزيني · ٢٠٠ ك.ف.أ'],
+  f:['pmemo-20261228-2.bin']}
+];
+async function start(pw){
+ await unlock(pw);
+ let html='';
+ MEMOS.forEach((m,i)=>{
+  html+='<div class="mc"><div class="mh"><span class="dt">'+esc(m.d)+'</span><span class="mn">'+esc(m.t)+'</span></div>'+
+        '<div class="ml">'+esc(m.l)+'</div>'+
+        (m.tr&&m.tr.length?'<div class="tags">'+m.tr.map(x=>'<span class="tag">'+esc(x)+'</span>').join('')+'</div>':'')+
+        '<button class="doc" type="button" data-i="'+i+'"><img class="ph" alt="'+esc(m.t)+'" data-f="'+esc(m.f[0])+'"></button></div>';
+ });
+ $('list').innerHTML=html;
+ for(const b of $('list').querySelectorAll('.doc')){
+  const i=+b.dataset.i;let u;try{u=await imgUrl(MEMOS[i].f[0])}catch(e){continue}
+  SRC.push(u);const idx=SRC.length-1;b.querySelector('img').src=u;b.onclick=()=>show(idx);
+ }
+}
+$('lf').onsubmit=async e=>{e.preventDefault();$('err').textContent='';const p=$('p').value;
+ try{await start(p);sessionStorage.setItem('tf_k',p);document.documentElement.classList.add('auth')}catch(x){$('err').textContent='كلمة المرور غلط'}};
+$('cl').onclick=()=>$('lb').classList.remove('on');
+$('lbi').onclick=e=>{e.stopPropagation();show(cur+1)};
+$('lb').onclick=()=>$('lb').classList.remove('on');
+const sk=(()=>{try{return sessionStorage.getItem('tf_k')}catch(e){return null}})();
+if(sk)start(sk).catch(()=>{try{sessionStorage.removeItem('tf_k')}catch(e){}document.documentElement.classList.remove('auth')});
+else if(window.top!==window){try{parent.postMessage('site-auth-needed','*')}catch(e){}}
+</script></body></html>
