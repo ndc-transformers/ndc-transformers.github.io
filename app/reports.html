@@ -41,6 +41,15 @@ body{padding:0 10px 30px;overflow-x:hidden}
 #vnum{flex:none;color:var(--mu);font-size:11.5px;min-width:52px;text-align:center;unicode-bidi:isolate}
 #vload{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--mu);font-size:12px;background:rgba(5,6,7,.7)}
 #vload.on{display:flex}
+/* gate */
+#gate{position:fixed;inset:0;background:rgba(5,6,7,.96);z-index:60;display:none;align-items:center;justify-content:center;padding:18px}
+#gate.on{display:flex}
+#gate .gb{width:100%;max-width:320px;background:#0f1215;border:1px solid var(--ln);border-radius:14px;padding:18px}
+#gate h2{margin:0 0 4px;font-size:15px;font-weight:800}
+#gate p{margin:0 0 12px;color:var(--mu);font-size:11.5px;line-height:1.6}
+#gate input{width:100%;padding:10px 12px;background:#08090B;border:1px solid var(--ln);border-radius:9px;color:var(--tx);font:inherit;font-size:13px;direction:ltr;text-align:left}
+#gate button{width:100%;margin-top:9px;padding:10px;border:0;border-radius:9px;background:var(--ac);color:#06231f;font:inherit;font-weight:800;font-size:13px;cursor:pointer}
+#gerr{color:#ff6b6b;font-size:11.5px;min-height:15px;margin-top:7px}
 </style>
 </head>
 <body>
@@ -48,6 +57,7 @@ body{padding:0 10px 30px;overflow-x:hidden}
 <main id="lst"></main>
 <div class="note">الترتيب من الأحدث إلى الأقدم. «عرض» يفتح شرائح التقرير داخل الموقع، و«تحميل» ينزّل ملف PowerPoint الأصلي.</div>
 
+<div id="gate"><div class="gb"><h2>تقارير</h2><p>الصفحة دي محتاجة تسجيل الدخول مرة واحدة. اكتب كلمة المرور اللي بتفتح بيها الموقع.</p><input id="gp" type="password" inputmode="text" autocomplete="current-password" placeholder="كلمة المرور"><div id="gerr"></div><button id="gok">دخول</button></div></div>
 <div id="vw">
   <div id="vbar"><button id="vx" aria-label="إغلاق">✕</button><span class="vt" id="vtitle"></span><button id="vd" aria-label="تحميل">⤓</button></div>
   <div id="vstage"><img id="vimg" alt=""><div id="vload">جارٍ التحميل…</div></div>
@@ -61,8 +71,8 @@ const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 let KEY=null;
 async function key(){
   if(KEY) return KEY;
-  const pw=sessionStorage.getItem('tf_k');
-  if(!pw) throw new Error('auth');
+  const pw=(()=>{try{return sessionStorage.getItem('tf_k')||localStorage.getItem('tf_k')}catch(_){return null}})();
+  if(!pw){ gateOn(); throw new Error('auth'); }
   const r=await fetch('/data.txt',{cache:'no-store'}); if(!r.ok) throw new Error('salt');
   const u=b64((await r.text()).trim());
   const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
@@ -92,6 +102,28 @@ async function loadRaw(path){
   rawCache.set(path,buf); return buf;
 }
 
+function gateOn(){ const g=$('gate'); if(!g.classList.contains('on')){ g.classList.add('on'); setTimeout(()=>{try{$('gp').focus()}catch(_){}} ,60); } }
+function gateOff(){ $('gate').classList.remove('on'); }
+async function tryPw(pw){
+  const r=await fetch('/data.txt',{cache:'no-store'}); if(!r.ok) throw new Error('salt');
+  const u=b64((await r.text()).trim());
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u.slice(0,16),iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(16,28)},k,u.slice(28));
+  KEY=k;
+}
+$('gok').onclick=async()=>{
+  const pw=$('gp').value.trim(); if(!pw) return;
+  $('gerr').textContent=''; $('gok').disabled=true;
+  try{
+    await tryPw(pw);
+    try{sessionStorage.setItem('tf_k',pw);localStorage.setItem('tf_k',pw)}catch(_){}
+    gateOff(); $('gp').value='';
+    if($('vw').classList.contains('on')) { cache.clear(); rawCache.clear(); show(POS); }
+  }catch(e){ $('gerr').textContent='بيانات الدخول غلط'; }
+  $('gok').disabled=false;
+};
+$('gp').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('gok').click(); } });
 const AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 function arDate(iso){const [y,m,d]=iso.split('-').map(Number);return d+' '+AR[m-1]+' '+y;}
 function arNum(n){return String(n).replace(/\d/g,c=>'٠١٢٣٤٥٦٧٨٩'[+c]);}
@@ -132,14 +164,14 @@ async function show(i){
   POS=i;
   $('vnum').textContent=arNum(i+1)+' / '+arNum(CUR.n);
   $('vprev').disabled=(i===0); $('vnext').disabled=(i===CUR.n-1);
-  $('vload').classList.add('on');
+  $('vload').textContent='جارٍ التحميل…'; $('vload').classList.add('on');
   const path=CUR.pre+String(i+1).padStart(2,'0')+'.txt';
   try{
     const url=await load(path);
     $('vimg').src=url;
     $('vload').classList.remove('on');
     if(i+1<CUR.n) load(CUR.pre+String(i+2).padStart(2,'0')+'.txt').catch(()=>{});
-  }catch(e){ $('vload').textContent='تعذّر تحميل الشريحة'; }
+  }catch(e){ $('vload').textContent = (String(e&&e.message)==='auth') ? 'سجّل الدخول لعرض الشرائح' : 'تعذّر تحميل الشريحة'; }
 }
 async function openViewer(id){
   CUR=R.find(r=>(r.id||r.pre)===id)||null;
@@ -178,6 +210,6 @@ $('vstage').addEventListener('touchend',e=>{
   const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
   if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){ dx>0?show(POS-1):show(POS+1); }
 },{passive:true});
-if(!sessionStorage.getItem('tf_k')){try{parent.postMessage('site-auth-needed','*')}catch(_){}}
+if(!(()=>{try{return sessionStorage.getItem('tf_k')||localStorage.getItem('tf_k')}catch(_){return null}})()){try{parent.postMessage('site-auth-needed','*')}catch(_){}}
 </script>
 </body></html>
