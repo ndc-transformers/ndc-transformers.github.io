@@ -73,7 +73,7 @@ const cache=new Map();
 async function load(path){
   if(cache.has(path)) return cache.get(path);
   const k=await key();
-  const r=await fetch('/'+path,{cache:'force-cache'}); if(!r.ok) throw new Error('load '+path);
+  const r=await fetch('/'+path,{cache:'no-cache'}); if(!r.ok) throw new Error('load '+path);
   const u=b64((await r.text()).trim());
   const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12));
   const url=URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}));
