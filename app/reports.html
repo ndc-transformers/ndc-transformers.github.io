@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تقارير</title>
+<style>
+:root{--bg:#08090B;--cd:#0f1215;--ln:#1d2429;--tx:#e8eef0;--mu:#8b9aa1;--ac:#17E0C4;--ac2:#0f6b5f;--am:#FFC53D}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+body{padding:0 10px 30px;overflow-x:hidden}
+.top{padding:12px 2px 8px}
+.top h1{margin:0;font-size:17px;font-weight:800}
+.top .sub{color:var(--mu);font-size:11.5px;margin-top:3px;line-height:1.6}
+.grp{margin:12px 0 0}
+.gh{display:flex;align-items:center;gap:8px;margin:0 2px 7px}
+.gh .gt{font-size:13.5px;font-weight:800}
+.gh .gc{background:#0c1512;border:1px solid var(--ac2);color:var(--ac);border-radius:7px;padding:1px 6px;font-size:10.5px;font-weight:700}
+.gh .ln{flex:1;height:1px;background:var(--ln)}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:11px;margin:8px 0}
+.card .ct{font-size:13.5px;font-weight:700;line-height:1.5}
+.card .cm{color:var(--mu);font-size:11px;margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.card .cm .p{unicode-bidi:isolate}
+.acts{display:flex;gap:7px;margin-top:10px}
+.btn{flex:1;font:inherit;font-size:12px;font-weight:700;border-radius:9px;padding:9px 6px;cursor:pointer;text-align:center;text-decoration:none;border:1px solid var(--ac2);background:#0c1512;color:var(--ac)}
+.btn.dl{border-color:#3a3220;background:#141007;color:var(--am)}
+.btn:active{transform:scale(.99)}
+.empty{color:var(--mu);font-size:12px;text-align:center;padding:20px 10px;border:1px dashed var(--ln);border-radius:12px;background:#0b0e11}
+.note{color:var(--mu);font-size:10.5px;margin:16px 2px 0;line-height:1.7}
+/* viewer */
+#vw{position:fixed;inset:0;background:#050607;z-index:50;display:none;flex-direction:column}
+#vw.on{display:flex}
+#vbar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--ln);background:#0b0e11}
+#vbar .vt{flex:1;min-width:0;font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vbar button{background:none;border:0;color:var(--tx);font:inherit;font-size:17px;padding:4px 6px;cursor:pointer}
+#vstage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px;overflow:hidden}
+#vimg{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;background:#111}
+#vfoot{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--ln);background:#0b0e11}
+#vfoot button{flex:1;font:inherit;font-size:12.5px;font-weight:700;border-radius:9px;padding:10px;border:1px solid var(--ln);background:#0f1215;color:var(--tx);cursor:pointer}
+#vfoot button:disabled{opacity:.35}
+#vnum{flex:none;color:var(--mu);font-size:11.5px;min-width:52px;text-align:center;unicode-bidi:isolate}
+#vload{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--mu);font-size:12px;background:rgba(5,6,7,.7)}
+#vload.on{display:flex}
+</style>
+</head>
+<body>
+<div class="top"><h1>تقارير</h1><div class="sub">تقارير المرور والتفتيش على محولات هندسة كهرباء قرى المنزلة</div></div>
+<main id="lst"></main>
+<div class="note">الترتيب من الأحدث إلى الأقدم. «عرض» يفتح شرائح التقرير داخل الموقع، و«تحميل» ينزّل ملف PowerPoint الأصلي.</div>
+
+<div id="vw">
+  <div id="vbar"><button id="vx" aria-label="إغلاق">✕</button><span class="vt" id="vtitle"></span><button id="vd" aria-label="تحميل">⤓</button></div>
+  <div id="vstage"><img id="vimg" alt=""><div id="vload">جارٍ التحميل…</div></div>
+  <div id="vfoot"><button id="vprev">‹ السابق</button><span id="vnum"></span><button id="vnext">التالي ›</button></div>
+</div>
+
+<script>
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let KEY=null;
+async function key(){
+  if(KEY) return KEY;
+  const pw=sessionStorage.getItem('tf_k');
+  if(!pw) throw new Error('auth');
+  const r=await fetch('/data.txt',{cache:'no-store'}); if(!r.ok) throw new Error('salt');
+  const u=b64((await r.text()).trim());
+  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  KEY=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u.slice(0,16),iterations:150000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  return KEY;
+}
+const cache=new Map();
+async function load(path){
+  if(cache.has(path)) return cache.get(path);
+  const k=await key();
+  const r=await fetch('/'+path,{cache:'force-cache'}); if(!r.ok) throw new Error('load '+path);
+  const u=b64((await r.text()).trim());
+  const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12));
+  const url=URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}));
+  cache.set(path,url); return url;
+}
+function fileUrl(path,type){
+  return loadRaw(path).then(buf=>URL.createObjectURL(new Blob([buf],{type})));
+}
+const rawCache=new Map();
+async function loadRaw(path){
+  if(rawCache.has(path)) return rawCache.get(path);
+  const k=await key();
+  const r=await fetch('/'+path); if(!r.ok) throw new Error('load '+path);
+  const u=b64((await r.text()).trim());
+  const buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},k,u.slice(12));
+  rawCache.set(path,buf); return buf;
+}
+
+const AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function arDate(iso){const [y,m,d]=iso.split('-').map(Number);return d+' '+AR[m-1]+' '+y;}
+function arNum(n){return String(n).replace(/\d/g,c=>'٠١٢٣٤٥٦٧٨٩'[+c]);}
+
+// كل تقرير: g = المجموعة، t = العنوان، d = التاريخ، n = عدد الشرائح، pre = بادئة ملفات الشرائح، f = ملف PowerPoint
+const R=[
+  {g:'gm', t:'الرد على تقرير مرور المدير العام على محولات هندسة قرى المنزلة', d:'2026-12-29', n:20, pre:'p-rep1-', f:'p-rep1-ppt.txt'}
+];
+const GROUPS=[
+  {id:'gm', name:'مرور المدير العام'},
+  {id:'ins', name:'مرور لجنة التفتيش'}
+];
+function card(r){
+  return `<div class="card">
+    <div class="ct">${esc(r.t)}</div>
+    <div class="cm"><span class="p">${arDate(r.d)}</span><span class="p">${arNum(r.n)} شريحة</span></div>
+    <div class="acts"><button class="btn" data-view="${esc(r.id||r.pre)}">عرض الشرائح</button>
+    <button class="btn dl" data-dl="${esc(r.f)}">تحميل PowerPoint</button></div></div>`;
+}
+function render(){
+  let h='';
+  for(const g of GROUPS){
+    const list=R.filter(r=>r.g===g.id).sort((a,b)=>b.d.localeCompare(a.d));
+    h+=`<div class="grp"><div class="gh"><span class="gt">${esc(g.name)}</span><span class="gc">${arNum(list.length)}</span><span class="ln"></span></div>`;
+    h+= list.length ? list.map(card).join('') : '<div class="empty">لا توجد تقارير في هذا القسم بعد</div>';
+    h+='</div>';
+  }
+  $('lst').innerHTML=h;
+}
+render();
+
+// viewer
+let CUR=null,POS=0;
+function cur(){return CUR;}
+async function show(i){
+  if(!CUR) return;
+  if(i<0||i>=CUR.n) return;
+  POS=i;
+  $('vnum').textContent=arNum(i+1)+' / '+arNum(CUR.n);
+  $('vprev').disabled=(i===0); $('vnext').disabled=(i===CUR.n-1);
+  $('vload').classList.add('on');
+  const path=CUR.pre+String(i+1).padStart(2,'0')+'.txt';
+  try{
+    const url=await load(path);
+    $('vimg').src=url;
+    $('vload').classList.remove('on');
+    if(i+1<CUR.n) load(CUR.pre+String(i+2).padStart(2,'0')+'.txt').catch(()=>{});
+  }catch(e){ $('vload').textContent='تعذّر تحميل الشريحة'; }
+}
+async function openViewer(id){
+  CUR=R.find(r=>(r.id||r.pre)===id)||null;
+  if(!CUR) return;
+  POS=0; $('vtitle').textContent=CUR.t; $('vw').classList.add('on');
+  $('vimg').removeAttribute('src');
+  await show(0);
+}
+function closeViewer(){ $('vw').classList.remove('on'); $('vimg').removeAttribute('src'); }
+async function download(f){
+  try{
+    const url=await fileUrl(f,'application/vnd.openxmlformats-officedocument.presentationml.presentation');
+    const a=document.createElement('a');
+    a.href=url; a.download='تقرير مرور المدير العام - محولات قرى المنزلة - 2026-12-29.pptx';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }catch(e){ alert('تعذّر تجهيز الملف — أعد تسجيل الدخول وحاول مرة أخرى.'); }
+}
+document.addEventListener('click',e=>{
+  const v=e.target.closest('[data-view]'); if(v){openViewer(v.dataset.view);return}
+  const d=e.target.closest('[data-dl]'); if(d){download(d.dataset.dl);return}
+});
+$('vx').onclick=closeViewer;
+$('vprev').onclick=()=>show(POS-1);
+$('vnext').onclick=()=>show(POS+1);
+$('vd').onclick=()=>{ if(CUR) download(CUR.f); };
+document.addEventListener('keydown',e=>{
+  if(!$('vw').classList.contains('on')) return;
+  if(e.key==='ArrowRight') show(POS-1);
+  if(e.key==='ArrowLeft') show(POS+1);
+  if(e.key==='Escape') closeViewer();
+});
+let sx=0,sy=0;
+$('vstage').addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$('vstage').addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)){ dx>0?show(POS-1):show(POS+1); }
+},{passive:true});
+if(!sessionStorage.getItem('tf_k')){try{parent.postMessage('site-auth-needed','*')}catch(_){}}
+</script>
+</body></html>
